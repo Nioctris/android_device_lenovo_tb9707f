@@ -6,10 +6,11 @@
 package org.lineageos.lenovoparts.display
 
 import android.content.Context
-import android.os.Bundle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,8 +44,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.android.settingslib.spa.framework.common.SettingsPageProvider
-import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import com.android.settingslib.spa.widget.ui.Footer
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -55,15 +55,16 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import lineageos.hardware.LiveDisplayManager
 import org.lineageos.lenovoparts.R
-import org.lineageos.lenovoparts.ui.PartsScaffold
 
 /** Strongest tint: the channels away from the chosen hue go down to 1 - this. */
 private const val MAX_CUT = 0.4f
 
-/** A point on the wheel: hue in degrees and strength 0..1 from the centre. */
+private val NEUTRAL = floatArrayOf(1f, 1f, 1f)
+
+/** A point on the wheel: hue in degrees and strength 0..1 from the center. */
 private data class Tint(val hue: Float, val strength: Float)
 
-/** The fully saturated colour of [hue] as RGB 0..1. */
+/** The fully saturated color of [hue] as RGB 0..1. */
 private fun hueRgb(hue: Float): FloatArray {
     val c = android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f))
     return floatArrayOf(
@@ -100,74 +101,91 @@ private fun liveDisplay(context: Context): LiveDisplayManager? =
         it.config?.hasFeature(LiveDisplayManager.FEATURE_COLOR_ADJUSTMENT) == true
     }
 
-object ColorPageProvider : SettingsPageProvider {
-    override val name = "Color"
+private fun pct(v: Float) = "${(v * 100).roundToInt()} %"
 
-    override fun getTitle(arguments: Bundle?): String =
-        SpaEnvironmentFactory.instance.appContext.getString(R.string.color_title)
-
-    @Composable
-    override fun Page(arguments: Bundle?) {
-        val context = LocalContext.current
-        val manager = remember { liveDisplay(context) }
-        var tint by remember {
-            mutableStateOf(manager?.colorAdjustment?.let { tintOf(it) } ?: Tint(0f, 0f))
+/** Color wheel with its saturation slider, and the test images below. */
+@Composable
+fun ColorSettings() {
+    val context = LocalContext.current
+    val manager = remember { liveDisplay(context) }
+    if (manager == null) {
+        Footer(stringResource(R.string.color_unsupported))
+        return
+    }
+    var tint by remember {
+        mutableStateOf(manager.colorAdjustment?.let { tintOf(it) } ?: Tint(0f, 0f))
+    }
+    val compare = remember { MutableInteractionSource() }
+    val comparing by compare.collectIsPressedAsState()
+    LaunchedEffect(manager) {
+        snapshotFlow { if (comparing) NEUTRAL else tint.gains() }.collectLatest {
+            withContext(Dispatchers.IO) { manager.setColorAdjustment(it) }
         }
-        LaunchedEffect(manager) {
-            if (manager == null) return@LaunchedEffect
-            snapshotFlow { tint }.collectLatest {
-                withContext(Dispatchers.IO) { manager.setColorAdjustment(it.gains()) }
-            }
-        }
+    }
 
-        PartsScaffold(stringResource(R.string.color_title)) {
-            if (manager == null) {
-                Footer(stringResource(R.string.color_unsupported))
-                return@PartsScaffold
+    ColorCard {
+        Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f)) {
+                ColorWheel(tint) { tint = it }
             }
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                shape = MaterialTheme.shapes.large,
+            Spacer(Modifier.height(20.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.color_saturation),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.weight(1f))
+                Text(pct(tint.strength), style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+            // Moves the point along its ray only; the hue stays.
+            Slider(
+                value = tint.strength,
+                onValueChange = { tint = tint.copy(strength = (it * 100).roundToInt() / 100f) },
+            )
+            val g = tint.gains()
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                Text(
+                    "R ${pct(g[0])} · G ${pct(g[1])} · B ${pct(g[2])}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(
+                    onClick = { tint = tint.copy(strength = 0f) },
+                    enabled = tint.strength > 0f,
                 ) {
-                    Box(Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f)) {
-                        ColorWheel(tint) { tint = it }
-                    }
-                    Spacer(Modifier.height(20.dp))
-                    val g = tint.gains()
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "R ${pct(g[0])} · G ${pct(g[1])} · B ${pct(g[2])}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        OutlinedButton(
-                            onClick = { tint = Tint(tint.hue, 0f) },
-                            enabled = tint.strength > 0f,
-                        ) {
-                            Text(stringResource(R.string.color_reset))
-                        }
-                    }
+                    Text(stringResource(R.string.color_reset))
                 }
             }
-            Footer(stringResource(R.string.color_hint))
         }
+    }
+    Spacer(Modifier.height(12.dp))
+    ColorCard {
+        TestImages(compare, Modifier.padding(16.dp))
+    }
+    Footer(stringResource(R.string.color_hint))
+}
+
+@Composable
+private fun ColorCard(content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        content()
     }
 }
 
-private fun pct(v: Float) = "${(v * 100).roundToInt()} %"
-
 /**
- * Hue around the circle, strength from the centre outwards. Touching or
+ * Hue around the circle, strength from the center outwards. Touching or
  * dragging anywhere moves the point; outside the circle it stays on the edge.
  */
 @Composable
@@ -181,7 +199,8 @@ private fun ColorWheel(tint: Tint, onChange: (Tint) -> Unit) {
                 val dx = p.x - r
                 val dy = p.y - r
                 val hue = ((Math.toDegrees(atan2(dy, dx).toDouble()) + 360.0) % 360.0).toFloat()
-                onChange(Tint(hue, (hypot(dx, dy) / r).coerceIn(0f, 1f)))
+                onChange(Tint(hue, ((hypot(dx, dy) / r).coerceIn(0f, 1f) * 100)
+                    .roundToInt() / 100f))
             }
             awaitEachGesture {
                 val down = awaitFirstDown()
@@ -200,7 +219,9 @@ private fun ColorWheel(tint: Tint, onChange: (Tint) -> Unit) {
         val r = size.minDimension / 2f
         val c = Offset(size.width / 2f, size.height / 2f)
         // Sweep gradients start at 3 o'clock and run clockwise, like the hue angle.
-        val hues = List(13) { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f))) }
+        val hues = List(13) {
+            Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f)))
+        }
         drawCircle(Brush.sweepGradient(hues, c), r, c)
         drawCircle(Brush.radialGradient(listOf(Color.White, Color.White.copy(alpha = 0f)), c, r),
             r, c)

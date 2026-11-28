@@ -129,8 +129,13 @@ XQ up to %2$d kbps</string>
 
     <!-- Screen color -->
     <string name="color_title">Screen color</string>
-    <string name="color_summary">Color tint of the display</string>
-    <string name="color_hint">Tap or drag across the circle to tint the screen towards a color. The center leaves the colors unchanged. The adjustment works together with Night Light and LiveDisplay.</string>
+    <string name="color_hint">Tap or drag across the circle to pick a color, then set its strength with the saturation slider. The center leaves the colors unchanged. Hold the button under the images to see them without the adjustment. The adjustment works together with Night Light and LiveDisplay.</string>
     <string name="color_reset">Reset</string>
     <string name="color_unsupported">Color adjustment is not available on this device.</string>
+    <string name="display_title">Display</string>
+    <string name="display_summary">Refresh rate and screen color</string>
+    <string name="refresh_rate_overlay_title">Show refresh rate</string>
+    <string name="refresh_rate_overlay_summary">Show the current display refresh rate in a corner of the screen</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_compare">Hold to compare</string>
 </resources>

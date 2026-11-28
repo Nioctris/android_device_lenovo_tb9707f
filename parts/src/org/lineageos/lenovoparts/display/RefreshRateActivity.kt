@@ -7,4 +7,5 @@ package org.lineageos.lenovoparts.display
 
 import org.lineageos.lenovoparts.spa.SpaPageActivity
 
-class RefreshRateActivity : SpaPageActivity(RefreshRatePageProvider)
+/** The Display page, from the display category of Settings. */
+class RefreshRateActivity : SpaPageActivity(DisplayPageProvider)

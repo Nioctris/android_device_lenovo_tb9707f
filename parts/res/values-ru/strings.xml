@@ -129,8 +129,13 @@ XQ до %2$d кбит/с</string>
 
     <!-- Screen color -->
     <string name="color_title">Цвет экрана</string>
-    <string name="color_summary">Цветовой оттенок дисплея</string>
-    <string name="color_hint">Коснитесь круга или проведите по нему, чтобы сдвинуть оттенок экрана к выбранному цвету. В центре цвета не изменяются. Настройка действует вместе с ночным режимом и LiveDisplay.</string>
+    <string name="color_hint">Коснитесь круга или проведите по нему, чтобы выбрать цвет, затем задайте его силу ползунком насыщенности. В центре цвета не изменяются. Удерживайте кнопку под изображениями, чтобы увидеть их без настройки. Настройка действует вместе с ночным режимом и LiveDisplay.</string>
     <string name="color_reset">Сбросить</string>
     <string name="color_unsupported">Настройка цвета недоступна на этом устройстве.</string>
+    <string name="display_title">Дисплей</string>
+    <string name="display_summary">Частота обновления и цвет экрана</string>
+    <string name="refresh_rate_overlay_title">Показывать частоту обновления</string>
+    <string name="refresh_rate_overlay_summary">Показывать текущую частоту обновления в углу экрана</string>
+    <string name="color_saturation">Насыщенность</string>
+    <string name="color_compare">Удерживайте для сравнения</string>
 </resources>

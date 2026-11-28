@@ -10,7 +10,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_PRIVILEGED" />
     <uses-permission android:name="android.permission.DEVICE_POWER" />
+    <uses-permission android:name="android.permission.ACCESS_SURFACE_FLINGER" />
     <uses-permission android:name="lineageos.permission.MANAGE_LIVEDISPLAY" />
+
+    <queries>
+        <!-- Test images of the color mode page -->
+        <package android:name="com.android.settings" />
+    </queries>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -41,7 +47,7 @@
         <activity
             android:name=".display.RefreshRateActivity"
             android:exported="true"
-            android:label="@string/refresh_rate_title">
+            android:label="@string/display_title">
             <intent-filter>
                 <action android:name="com.android.settings.action.IA_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
