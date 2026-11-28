@@ -180,6 +180,10 @@
          non-zero amplitudes, to bring the vibrator amplitude down to zero using this timing. -->
     <integer name="config_vibrationWaveformRampDownDuration">50</integer>
 
+    <!-- The display processor applies color matrices (DSPP PCC), so
+         LiveDisplay can offer RGB color calibration on top of them. -->
+    <bool name="config_setColorTransformAccelerated">true</bool>
+
     <!-- TB-9707F: auto-brightness, values from the stock Lenovo framework-res -->
     <bool name="config_automatic_brightness_available">true</bool>
 

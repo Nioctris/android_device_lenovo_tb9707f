@@ -27,6 +27,7 @@ android_app {
         "SpaLib",
         "androidx.compose.runtime_runtime",
         "kotlinx_coroutines_android",
+        "org.lineageos.platform.internal",
     ],
 
     kotlincflags: ["-Xjvm-default=all"],

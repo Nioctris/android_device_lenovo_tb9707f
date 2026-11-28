@@ -126,4 +126,11 @@ XQ up to %2$d kbps</string>
     <string name="chart_now">now</string>
     <string name="chart_minutes">min</string>
     <string name="chart_ago">ago</string>
+
+    <!-- Screen color -->
+    <string name="color_title">Screen color</string>
+    <string name="color_summary">Color tint of the display</string>
+    <string name="color_hint">Tap or drag across the circle to tint the screen towards a color. The center leaves the colors unchanged. The adjustment works together with Night Light and LiveDisplay.</string>
+    <string name="color_reset">Reset</string>
+    <string name="color_unsupported">Color adjustment is not available on this device.</string>
 </resources>

@@ -126,4 +126,11 @@ XQ до %2$d кбит/с</string>
     <string name="chart_now">сейчас</string>
     <string name="chart_minutes">мин</string>
     <string name="chart_ago">назад</string>
+
+    <!-- Screen color -->
+    <string name="color_title">Цвет экрана</string>
+    <string name="color_summary">Цветовой оттенок дисплея</string>
+    <string name="color_hint">Коснитесь круга или проведите по нему, чтобы сдвинуть оттенок экрана к выбранному цвету. В центре цвета не изменяются. Настройка действует вместе с ночным режимом и LiveDisplay.</string>
+    <string name="color_reset">Сбросить</string>
+    <string name="color_unsupported">Настройка цвета недоступна на этом устройстве.</string>
 </resources>
