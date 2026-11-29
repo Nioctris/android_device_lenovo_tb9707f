@@ -340,3 +340,12 @@ PRODUCT_PACKAGES += \
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/lenovo/tb9707f/tb9707f-vendor.mk)
+
+# Face unlock (ParanoidSense via the front camera), when packages/apps/FaceUnlock
+# is synced. frameworks/base carries the matching SenseProvider patch.
+ifneq ($(wildcard packages/apps/FaceUnlock/Android.bp),)
+PRODUCT_PACKAGES += ParanoidSense
+PRODUCT_SYSTEM_EXT_PROPERTIES += ro.face.sense_service=true
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/android.hardware.biometrics.face.xml
+endif
