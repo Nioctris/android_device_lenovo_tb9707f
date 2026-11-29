@@ -36,13 +36,31 @@ running `extract-files.py`.
 
 A few LineageOS projects need local fixes (missing includes, `vendor_available`
 for libraries the stock blobs link against, recovery on the split DSI panel,
-a framework NPE). Apply them once after `repo sync`:
+a framework NPE, Bluetooth SBC XQ and dual SBC offload, the face unlock
+service). Apply them once after `repo sync`:
 
 ```bash
 device/lenovo/tb9707f/patches/apply.sh
 source build/envsetup.sh
 lunch lineage_tb9707f trunk_staging userdebug
 m bacon
+```
+
+### Optional: Google apps and face unlock
+
+Neither is part of a default build.
+
+- Google apps: add MindTheGapps and build with `WITH_GMS=true`
+  (the blobs are in Git LFS, run `git lfs pull` in `vendor/gapps`).
+- Face unlock: add ParanoidSense. It uses the front camera and is a weak
+  (Class 2) biometric, so it cannot authorize payments. The fork captures
+  frames with Camera2; the stock Camera1 path gets no frames from this CamX
+  HAL.
+
+```xml
+<remote name="mtg" fetch="https://gitlab.com/MindTheGapps" />
+<project path="vendor/gapps" name="vendor_gapps" remote="mtg" revision="cinnamonbun" clone-depth="1" />
+<project path="packages/apps/FaceUnlock" name="android_packages_apps_FaceUnlock" remote="nioctris" revision="17-tb9707f" clone-depth="1" />
 ```
 
 ## Boot and partitions
@@ -58,13 +76,14 @@ m bacon
 
 Working:
 
-- Display 60/120 Hz and adaptive refresh (down to 30 Hz on static content), brightness and auto-brightness,
-  LiveDisplay picture adjustment
+- Display 60/120 Hz and adaptive refresh (down to 30 Hz on static content),
+  brightness and auto-brightness, LiveDisplay picture adjustment and color
+  calibration
 - Touch (stock Novatek firmware), pen input, double-tap to wake
-- Wi-Fi, Bluetooth, sensors (SSC: accelerometer, gyro, compass, light,
-  proximity), dual haptic motors
-- Speakers (CS35L45), built-in microphones, 3.5 mm headphones, Dolby Atmos
-- Rear camera (photo, video), front camera
+- Wi-Fi, Bluetooth (A2DP offload including LDAC, SBC XQ), sensors (SSC:
+  accelerometer, gyro, compass, light, proximity), dual haptic motors
+- Speakers (CS35L45), built-in microphones, Dolby Atmos
+- Rear camera (photo, video), front camera, optional face unlock
 - Charging, charging limit, bypass charging, deep sleep
 - Side switch (rotation lock or Do Not Disturb)
 
@@ -74,13 +93,20 @@ LenovoParts (launcher app, also in Settings and quick settings):
   bypass charging, fast charging and a charging power cap
 - Performance profiles (power saving, balanced, performance) with live CPU,
   GPU, temperature and memory readings
-- Refresh rate, side switch action
+- Power and load charts keep recording in the background (last 10 minutes)
+- Display: refresh rate, refresh rate counter, color calibration wheel with
+  saturation, test images
+- Bluetooth audio: codec quality and per-headphone profiles
+- Side switch action
 
 Known issues:
 
 - USB-PD fast charging (PPS through the SMB1396 charge pumps) is being
   tuned: the pumps can trip their input current limit at full current.
-- Display output over USB-C reboots the tablet.
+- Display output over USB-C: the monitor is detected and works, but DP AUX
+  only comes up on some plug-ins (the stock ROM is more reliable).
+- 3.5 mm headphones are not re-tested: earlier builds hit a kernel panic on
+  the WCD938x headphone path.
 - Pen pressure/axis scale for WGP pens is not calibrated yet.
 - Headset button thresholds need calibration.
 
