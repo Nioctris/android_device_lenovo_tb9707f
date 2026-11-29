@@ -14,6 +14,12 @@ $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 # Inherit from the Y700 device tree.
 $(call inherit-product, device/lenovo/tb9707f/device.mk)
 
+# Google apps (MindTheGapps), only for builds made with WITH_GMS=true
+# and vendor/gapps synced. Public builds stay without them.
+ifeq ($(WITH_GMS),true)
+$(call inherit-product-if-exists, vendor/gapps/arm64/arm64-vendor.mk)
+endif
+
 PRODUCT_NAME := lineage_tb9707f
 PRODUCT_DEVICE := tb9707f
 PRODUCT_MANUFACTURER := Lenovo
