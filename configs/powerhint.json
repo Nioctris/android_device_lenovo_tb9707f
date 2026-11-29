@@ -319,6 +319,17 @@
       ],
       "DefaultIndex": 0,
       "ResetOnInit": true
+    },
+    {
+      "Name": "TASchedtuneBoost",
+      "Path": "/dev/stune/top-app/schedtune.boost",
+      "Values": [
+        "30",
+        "10",
+        "0"
+      ],
+      "DefaultIndex": 2,
+      "ResetOnInit": true
     }
   ],
   "Actions": [
@@ -399,6 +410,12 @@
       "Node": "LLCCBWMinFreq",
       "Duration": 0,
       "Value": "2597"
+    },
+    {
+      "PowerHint": "INTERACTION",
+      "Node": "TASchedtuneBoost",
+      "Duration": 0,
+      "Value": "10"
     },
     {
       "PowerHint": "LAUNCH",
@@ -501,6 +518,12 @@
       "Node": "L3BigPlusClusterMinFreq",
       "Duration": 5000,
       "Value": "1612800000"
+    },
+    {
+      "PowerHint": "LAUNCH",
+      "Node": "TASchedtuneBoost",
+      "Duration": 5000,
+      "Value": "30"
     },
     {
       "PowerHint": "CAMERA_LAUNCH",

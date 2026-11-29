@@ -1,2 +1,5 @@
 # Double-tap wake (DOUBLE_TAP_TO_WAKE hint in powerhint.json)
 allow hal_power_default proc_touchpanel:file rw_file_perms;
+
+# Top-app schedtune boost (TASchedtuneBoost in powerhint.json)
+allow hal_power_default cgroup:file rw_file_perms;
