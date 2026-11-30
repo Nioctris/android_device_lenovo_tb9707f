@@ -12,6 +12,8 @@ import android.os.Bundle;
 
 import org.lineageos.lenovoparts.spa.PartsMainActivity;
 import org.lineageos.lenovoparts.charging.ChargingActivity;
+import org.lineageos.lenovoparts.dolby.DolbyActivity;
+import org.lineageos.lenovoparts.dolby.DolbyTileService;
 import org.lineageos.lenovoparts.overlay.OverlayActivity;
 import org.lineageos.lenovoparts.perf.PerfProfileActivity;
 
@@ -32,6 +34,8 @@ public class TilePreferencesActivity extends Activity {
                 target = PerfProfileActivity.class;
             } else if (name.equals(OverlayTileService.class.getName())) {
                 target = OverlayActivity.class;
+            } else if (name.equals(DolbyTileService.class.getName())) {
+                target = DolbyActivity.class;
             }
         }
         startActivity(new Intent(this, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

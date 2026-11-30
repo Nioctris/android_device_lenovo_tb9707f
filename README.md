@@ -87,7 +87,7 @@ Working:
 - Charging, charging limit, bypass charging, deep sleep
 - Side switch (rotation lock or Do Not Disturb)
 
-LenovoParts (launcher app, also in Settings and quick settings):
+Legion Extras (LenovoParts; launcher app, also in Settings and quick settings):
 
 - Power: live charger, battery and charge pump readings, battery health,
   bypass charging, fast charging and a charging power cap
@@ -100,6 +100,9 @@ LenovoParts (launcher app, also in Settings and quick settings):
   rate of the app in front, CPU, GPU and memory load, charger power and
   signed battery power, each with a short graph; per-row colors, compact
   mode, update rate and corner
+- Dolby Atmos: profiles, intelligent and graphic equalizer, virtualization,
+  dialogue enhancer, volume leveler (also in Settings > Sound and as the
+  audio effect panel of music players)
 - Bluetooth audio: codec quality and per-headphone profiles
 - Side switch action
 

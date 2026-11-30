@@ -270,13 +270,9 @@ PRODUCT_PACKAGES += \
     vendor.lineage.livedisplay-service.sdm
 $(call soong_config_set_bool,livedisplay_sdm,enable_dm,false)
 
-# Device settings (refresh rate)
+# Legion Extras (device settings and Dolby Atmos)
 PRODUCT_PACKAGES += \
     LenovoParts
-
-# Dolby
-PRODUCT_PACKAGES += \
-    LenovoDolby
 
 # Sensors
 PRODUCT_PACKAGES += \

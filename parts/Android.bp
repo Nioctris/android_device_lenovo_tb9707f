@@ -5,6 +5,8 @@
 
 android_app {
     name: "LenovoParts",
+    // Dolby Atmos is the audio effect panel of the system.
+    overrides: ["MusicFX", "AudioFX"],
 
     srcs: [
         "src/**/*.java",
@@ -25,6 +27,8 @@ android_app {
     static_libs: [
         "pixel-power-ext-V2-java",
         "SpaLib",
+        "androidx.activity_activity-compose",
+        "androidx.compose.material3_material3",
         "androidx.compose.runtime_runtime",
         "kotlinx_coroutines_android",
         "org.lineageos.platform.internal",

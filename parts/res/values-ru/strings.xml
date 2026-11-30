@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LenovoParts</string>
+    <string name="app_name">Legion Extras</string>
     <string name="refresh_rate_title">Частота обновления</string>
     <string name="refresh_rate_fixed_title">Частота обновления</string>
     <string name="refresh_rate_adaptive_title">Адаптивная частота</string>
