@@ -30,8 +30,13 @@ for project in "${projects[@]}"; do
 	patch="$patches/${project//\//_}.patch"
 	if git -C "$top/$project" apply --reverse --check "$patch" 2>/dev/null; then
 		printf 'already applied: %s\n' "$project"
-	else
+	elif git -C "$top/$project" apply --check "$patch" 2>/dev/null; then
 		git -C "$top/$project" apply "$patch"
 		printf 'applied: %s\n' "$project"
+	else
+		# Partly applied, an older version of the patch, or local changes.
+		printf 'cannot apply %s: reset the project (git -C %s checkout .) and run again\n' \
+			"$project" "$project" >&2
+		exit 1
 	fi
 done
