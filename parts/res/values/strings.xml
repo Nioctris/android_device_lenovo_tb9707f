@@ -136,6 +136,34 @@ XQ up to %2$d kbps</string>
     <string name="display_summary">Refresh rate and screen color</string>
     <string name="refresh_rate_overlay_title">Show refresh rate</string>
     <string name="refresh_rate_overlay_summary">Show the current display refresh rate in a corner of the screen</string>
+    <string name="overlay_title">Performance overlay</string>
+    <string name="overlay_menu_summary">Frame rate, load and power over all apps</string>
+    <string name="overlay_tile">Overlay</string>
+    <string name="overlay_rows_title">Metrics</string>
+    <string name="overlay_row_input">Charger power</string>
+    <string name="overlay_row_battery">Battery</string>
+    <string name="overlay_enable_title">Show performance overlay</string>
+    <string name="overlay_enable_summary">A small panel over all apps with the real frame rate, load and power</string>
+    <string name="overlay_row_fps">Frame rate</string>
+    <string name="overlay_row_cpu">CPU load</string>
+    <string name="overlay_row_gpu">GPU load</string>
+    <string name="overlay_row_ram">Memory use</string>
+    <string name="overlay_compact_title">Compact</string>
+    <string name="overlay_compact_summary">Values in one line, without graphs</string>
+    <string name="overlay_rate_title">Update rate</string>
+    <string name="overlay_corner_title">Position</string>
+    <string name="overlay_corner_top_end">Top right</string>
+    <string name="overlay_corner_top_start">Top left</string>
+    <string name="overlay_corner_bottom_end">Bottom right</string>
+    <string name="overlay_corner_bottom_start">Bottom left</string>
+    <string name="color_lock">Lock the color</string>
+    <string name="color_unlock">Unlock</string>
+    <string name="color_unlock_title">Unlock the color?</string>
+    <string name="color_unlock_text">The color is locked so that a touch while scrolling does not change it.</string>
+    <plurals name="overlay_rate_value">
+        <item quantity="one">%1$d time per second</item>
+        <item quantity="other">%1$d times per second</item>
+    </plurals>
     <string name="color_saturation">Saturation</string>
     <string name="color_compare">Hold to compare</string>
 </resources>

@@ -69,7 +69,7 @@ object Monitor {
         // just a handful of nodes.
         val full = _latest.subscriptionCount.value > 0
         val p = if (full) PowerStats.read() else null
-        val watts = p?.batteryWatts() ?: PowerStats.readBatteryWatts()
+        val watts = p?.batteryWatts()?.takeUnless { it.isNaN() } ?: PowerStats.readBatteryWatts()
         val s = sampler.read(full)
         var cores = 0
         var total = 0f

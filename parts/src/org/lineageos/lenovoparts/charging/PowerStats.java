@@ -13,6 +13,15 @@ public final class PowerStats {
     private static final String PSY = "/sys/class/power_supply/";
     private static final Sysfs.Node CURRENT = new Sysfs.Node(PSY + "battery/current_now");
     private static final Sysfs.Node VOLTAGE = new Sysfs.Node(PSY + "battery/voltage_now");
+    private static final Sysfs.Node USB_PRESENT = new Sysfs.Node(PSY + "usb/present");
+    private static final Sysfs.Node VBUS = new Sysfs.Node(PSY + "usb/voltage_now");
+    private static final Sysfs.Node MAIN_INPUT = new Sysfs.Node(PSY + "usb/input_current_now");
+    private static final Sysfs.Node PUMP_ENABLED =
+            new Sysfs.Node(PSY + "charge_pump_master/cp_enable");
+    private static final Sysfs.Node PUMP_MASTER =
+            new Sysfs.Node(PSY + "charge_pump_master/cp_isns");
+    private static final Sysfs.Node PUMP_SLAVE =
+            new Sysfs.Node(PSY + "charge_pump_master/cp_isns_slave");
 
     /* Battery (FG Gen4 through the PMIC charger) */
     String status;
@@ -76,12 +85,40 @@ public final class PowerStats {
     public static double readBatteryWatts() {
         long ua = CURRENT.readLong();
         long uv = VOLTAGE.readLong();
+        return watts(ua, uv);
+    }
+
+    /** One rule for both readings: a failed node gives NaN, not a spike. */
+    private static double watts(long ua, long uv) {
         return valid(ua) && valid(uv) ? ua * (double) uv / 1e12 : Double.NaN;
     }
 
-    /** Battery power in watts, positive while charging. */
+    /**
+     * Charger output power alone (what the tablet takes from the adapter,
+     * including what runs the system), 0 without a charger.
+     */
+    public static double readInputWatts() {
+        if (USB_PRESENT.readLong() != 1) {
+            return 0;
+        }
+        long vbus = VBUS.readLong();
+        long main = MAIN_INPUT.readLong();
+        if (!valid(vbus) || !valid(main)) {
+            return Double.NaN;
+        }
+        long pumps = 0;
+        if (PUMP_ENABLED.readLong() == 1) {
+            long master = PUMP_MASTER.readLong();
+            long slave = PUMP_SLAVE.readLong();
+            pumps = (valid(master) ? Math.max(master, 0) : 0)
+                    + (valid(slave) ? Math.max(slave, 0) : 0);
+        }
+        return vbus * (double) (Math.max(main, 0) + pumps) / 1e12;
+    }
+
+    /** Battery power in watts, positive while charging; NaN if unreadable. */
     public double batteryWatts() {
-        return batteryUa * (double) batteryUv / 1e12;
+        return watts(batteryUa, batteryUv);
     }
 
     /** Charge pump input current, both chips. */
@@ -89,11 +126,14 @@ public final class PowerStats {
         if (!pumpEnabled) {
             return 0;
         }
-        return Math.max(pumpMasterUa, 0) + (valid(pumpSlaveUa) ? Math.max(pumpSlaveUa, 0) : 0);
+        return (valid(pumpMasterUa) ? Math.max(pumpMasterUa, 0) : 0) + (valid(pumpSlaveUa) ? Math.max(pumpSlaveUa, 0) : 0);
     }
 
     /** Charger output power in watts: VBUS times the main and pump inputs. */
     double inputWatts() {
+        if (!valid(vbusUv) || !valid(mainInputUa)) {
+            return Double.NaN;
+        }
         return vbusUv * (double) (Math.max(mainInputUa, 0) + pumpInputUa()) / 1e12;
     }
 

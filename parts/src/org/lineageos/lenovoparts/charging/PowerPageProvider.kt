@@ -199,8 +199,10 @@ private fun powerMetrics(context: Context, s: PowerStats?): List<Metric> {
     )
 }
 
-private fun signedWatts(w: Double) = String.format(Locale.getDefault(), "%+.1f\u00a0W", w)
-private fun watts(w: Double) = String.format(Locale.getDefault(), "%.1f\u00a0W", w)
+private fun signedWatts(w: Double) =
+    if (w.isNaN()) "—" else String.format(Locale.getDefault(), "%+.1f\u00a0W", w)
+private fun watts(w: Double) =
+    if (w.isNaN()) "—" else String.format(Locale.getDefault(), "%.1f\u00a0W", w)
 private fun amps(ua: Long) = String.format(Locale.getDefault(), "%+.2f\u00a0A", ua / 1e6)
 private fun volts(uv: Long) = String.format(Locale.getDefault(), "%.2f\u00a0V", uv / 1e6)
 private fun celsius(deci: Int) = String.format(Locale.getDefault(), "%.1f\u00a0°C", deci / 10.0)

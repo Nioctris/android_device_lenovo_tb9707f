@@ -31,4 +31,14 @@ android_app {
     ],
 
     kotlincflags: ["-Xjvm-default=all"],
+
+    required: ["privapp_whitelist_org.lineageos.lenovoparts"],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_org.lineageos.lenovoparts",
+    src: "privapp_whitelist_org.lineageos.lenovoparts.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
 }

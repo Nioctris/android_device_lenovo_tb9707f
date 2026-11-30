@@ -95,7 +95,11 @@ LenovoParts (launcher app, also in Settings and quick settings):
   GPU, temperature and memory readings
 - Power and load charts keep recording in the background (last 10 minutes)
 - Display: refresh rate, refresh rate counter, color calibration wheel with
-  saturation, test images
+  saturation and a lock, test images
+- Performance overlay over all apps (also a quick settings tile): real frame
+  rate of the app in front, CPU, GPU and memory load, charger power and
+  signed battery power, each with a short graph; per-row colors, compact
+  mode, update rate and corner
 - Bluetooth audio: codec quality and per-headphone profiles
 - Side switch action
 

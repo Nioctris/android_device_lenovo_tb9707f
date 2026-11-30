@@ -9,6 +9,9 @@ import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -22,29 +25,37 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.widget.ui.Footer
+import android.provider.Settings
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -52,6 +63,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import lineageos.hardware.LiveDisplayManager
 import org.lineageos.lenovoparts.R
@@ -112,13 +124,28 @@ fun ColorSettings() {
         Footer(stringResource(R.string.color_unsupported))
         return
     }
-    var tint by remember {
-        mutableStateOf(manager.colorAdjustment?.let { tintOf(it) } ?: Tint(0f, 0f))
+    // The stored gains are written back exactly until the user edits them:
+    // the wheel cannot represent every RGB triple, so a round trip through
+    // it would change the calibration just by opening the page.
+    val saved = remember { manager.colorAdjustment?.copyOf() ?: NEUTRAL }
+    var tint by remember { mutableStateOf(tintOf(saved)) }
+    var edited by remember { mutableStateOf(false) }
+    val edit: (Tint) -> Unit = {
+        tint = it
+        edited = true
     }
+    var locked by remember { mutableStateOf(isLocked(context)) }
+    var askUnlock by remember { mutableStateOf(false) }
     val compare = remember { MutableInteractionSource() }
     val comparing by compare.collectIsPressedAsState()
     LaunchedEffect(manager) {
-        snapshotFlow { if (comparing) NEUTRAL else tint.gains() }.collectLatest {
+        snapshotFlow {
+            when {
+                comparing -> NEUTRAL
+                edited -> tint.gains()
+                else -> saved
+            }
+        }.drop(1).collectLatest {
             withContext(Dispatchers.IO) { manager.setColorAdjustment(it) }
         }
     }
@@ -128,8 +155,30 @@ fun ColorSettings() {
             Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.widthIn(max = 360.dp).fillMaxWidth().aspectRatio(1f)) {
-                ColorWheel(tint) { tint = it }
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier.align(Alignment.Center).widthIn(max = 360.dp).fillMaxWidth()
+                        .aspectRatio(1f).alpha(if (locked) 0.6f else 1f)
+                ) {
+                    ColorWheel(tint, locked, onLockedTap = { askUnlock = true }, onChange = edit)
+                }
+                // Locked keeps the calibration from being changed by a stray
+                // touch while scrolling the page.
+                IconButton(
+                    onClick = {
+                        locked = !locked
+                        setLocked(context, locked)
+                    },
+                    modifier = Modifier.align(Alignment.TopEnd),
+                ) {
+                    Icon(
+                        painterResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open),
+                        contentDescription = stringResource(
+                            if (locked) R.string.color_unlock else R.string.color_lock),
+                        tint = if (locked) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             Spacer(Modifier.height(20.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -142,8 +191,9 @@ fun ColorSettings() {
             }
             // Moves the point along its ray only; the hue stays.
             Slider(
+                enabled = !locked,
                 value = tint.strength,
-                onValueChange = { tint = tint.copy(strength = (it * 100).roundToInt() / 100f) },
+                onValueChange = { edit(tint.copy(strength = (it * 100).roundToInt() / 100f)) },
             )
             val g = tint.gains()
             Row(
@@ -157,8 +207,8 @@ fun ColorSettings() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedButton(
-                    onClick = { tint = tint.copy(strength = 0f) },
-                    enabled = tint.strength > 0f,
+                    onClick = { edit(tint.copy(strength = 0f)) },
+                    enabled = !locked && tint.strength > 0f,
                 ) {
                     Text(stringResource(R.string.color_reset))
                 }
@@ -170,7 +220,35 @@ fun ColorSettings() {
         TestImages(compare, Modifier.padding(16.dp))
     }
     Footer(stringResource(R.string.color_hint))
+
+    if (askUnlock) {
+        AlertDialog(
+            onDismissRequest = { askUnlock = false },
+            title = { Text(stringResource(R.string.color_unlock_title)) },
+            text = { Text(stringResource(R.string.color_unlock_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    locked = false
+                    setLocked(context, false)
+                    askUnlock = false
+                }) { Text(stringResource(R.string.color_unlock)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askUnlock = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
 }
+
+private const val LOCK_SETTING = "lenovo_color_locked"
+
+private fun isLocked(context: Context) =
+    Settings.System.getInt(context.contentResolver, LOCK_SETTING, 0) == 1
+
+private fun setLocked(context: Context, locked: Boolean) =
+    Settings.System.putInt(context.contentResolver, LOCK_SETTING, if (locked) 1 else 0)
 
 @Composable
 private fun ColorCard(content: @Composable () -> Unit) {
@@ -185,34 +263,59 @@ private fun ColorCard(content: @Composable () -> Unit) {
 }
 
 /**
- * Hue around the circle, strength from the center outwards. Touching or
- * dragging anywhere moves the point; outside the circle it stays on the edge.
+ * Hue around the circle, strength from the center outwards. A tap moves the
+ * point there; dragging only works from the point itself, so a swipe that
+ * starts elsewhere scrolls the page instead of changing the color. Outside
+ * the circle the point stays on the edge. When [locked], a tap asks to unlock.
  */
 @Composable
-private fun ColorWheel(tint: Tint, onChange: (Tint) -> Unit) {
+private fun ColorWheel(
+    tint: Tint,
+    locked: Boolean,
+    onLockedTap: () -> Unit,
+    onChange: (Tint) -> Unit,
+) {
     val outline = MaterialTheme.colorScheme.outline
     val knobBorder = MaterialTheme.colorScheme.surface
+    val currentTint by rememberUpdatedState(tint)
+    val currentLocked by rememberUpdatedState(locked)
     Canvas(
         Modifier.fillMaxWidth().aspectRatio(1f).pointerInput(Unit) {
+            val r = size.width / 2f
             fun at(p: Offset) {
-                val r = size.width / 2f
                 val dx = p.x - r
                 val dy = p.y - r
                 val hue = ((Math.toDegrees(atan2(dy, dx).toDouble()) + 360.0) % 360.0).toFloat()
                 onChange(Tint(hue, ((hypot(dx, dy) / r).coerceIn(0f, 1f) * 100)
                     .roundToInt() / 100f))
             }
+            fun knob(): Offset {
+                val a = Math.toRadians(currentTint.hue.toDouble())
+                return Offset(r + (cos(a) * currentTint.strength * r).toFloat(),
+                    r + (sin(a) * currentTint.strength * r).toFloat())
+            }
+            val grab = 36.dp.toPx()
             awaitEachGesture {
-                val down = awaitFirstDown()
-                at(down.position)
-                down.consume()
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull() ?: break
-                    if (!change.pressed) break
-                    at(change.position)
-                    change.consume()
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val onKnob = !currentLocked && (down.position - knob()).getDistance() <= grab
+                if (onKnob) {
+                    val slop = awaitTouchSlopOrCancellation(down.id) { change, _ ->
+                        change.consume()
+                    } ?: return@awaitEachGesture
+                    at(slop.position)
+                    drag(slop.id) { change ->
+                        at(change.position)
+                        change.consume()
+                    }
+                    return@awaitEachGesture
                 }
+                // Elsewhere only a tap counts. Nothing is consumed, so the
+                // page takes a swipe as a scroll and the wait is cancelled.
+                val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                    return@awaitEachGesture
+                }
+                if (currentLocked) onLockedTap() else at(up.position)
             }
         }
     ) {

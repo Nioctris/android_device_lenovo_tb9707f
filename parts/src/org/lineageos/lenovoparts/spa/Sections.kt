@@ -10,6 +10,7 @@ import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.audio.BluetoothAudioPageProvider
 import org.lineageos.lenovoparts.charging.PowerPageProvider
 import org.lineageos.lenovoparts.display.DisplayPageProvider
+import org.lineageos.lenovoparts.overlay.OverlayPageProvider
 import org.lineageos.lenovoparts.perf.PerformancePageProvider
 import org.lineageos.lenovoparts.sideswitch.SideSwitchPageProvider
 
@@ -29,6 +30,8 @@ object Sections {
             R.drawable.ic_perf_profile_mid, PerformancePageProvider),
         Section(R.string.display_title, R.string.display_summary,
             R.drawable.ic_display, DisplayPageProvider),
+        Section(R.string.overlay_title, R.string.overlay_menu_summary,
+            R.drawable.ic_overlay, OverlayPageProvider),
         Section(R.string.bt_audio_title, R.string.bt_audio_summary,
             R.drawable.ic_bluetooth_audio, BluetoothAudioPageProvider),
         Section(R.string.side_switch_title, R.string.side_switch_menu_summary,
