@@ -1,0 +1,17 @@
+diff --git a/services/surfaceflinger/FpsReporter.h b/services/surfaceflinger/FpsReporter.h
+index 48b3b97d73..b79bd90cda 100644
+--- a/services/surfaceflinger/FpsReporter.h
++++ b/services/surfaceflinger/FpsReporter.h
+@@ -59,8 +59,11 @@ private:
+     };
+ 
+     scheduler::FrameTimeline& mFrameTimeline;
++    // 100 ms (was 500) so that frame rate overlays can draw a live graph.
++    // The value is a rolling average over FrameTimeline's recent frames, so
++    // the faster reports are not noisier, and nothing runs without listeners.
+     static const constexpr std::chrono::steady_clock::duration kMinDispatchDuration =
+-            std::chrono::milliseconds(500);
++            std::chrono::milliseconds(100);
+     std::unique_ptr<Clock> mClock;
+     std::chrono::steady_clock::time_point mLastDispatch;
+     std::unordered_map<wp<IBinder>, TrackedListener, WpHash> mListeners GUARDED_BY(mMutex);

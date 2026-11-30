@@ -14,6 +14,7 @@ projects=(
 	external/google-highway
 	external/skia
 	frameworks/base
+	frameworks/native
 	hardware/interfaces
 	hardware/qcom-caf/sm8250/audio
 	hardware/qcom-caf/wlan
