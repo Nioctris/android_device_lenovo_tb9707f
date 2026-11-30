@@ -3,6 +3,17 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+package {
+    default_applicable_licenses: ["device_lenovo_tb9707f_parts_license"],
+}
+
+license {
+    name: "device_lenovo_tb9707f_parts_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["NOTICE"],
+}
+
 android_app {
     name: "LenovoParts",
     // Dolby Atmos is the audio effect panel of the system.

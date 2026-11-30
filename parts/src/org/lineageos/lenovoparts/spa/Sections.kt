@@ -7,6 +7,7 @@ package org.lineageos.lenovoparts.spa
 
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.about.AboutPageProvider
 import org.lineageos.lenovoparts.audio.BluetoothAudioPageProvider
 import org.lineageos.lenovoparts.charging.PowerPageProvider
 import org.lineageos.lenovoparts.display.DisplayPageProvider
@@ -39,5 +40,7 @@ object Sections {
             R.drawable.ic_bluetooth_audio, BluetoothAudioPageProvider),
         Section(R.string.side_switch_title, R.string.side_switch_menu_summary,
             R.drawable.ic_side_switch, SideSwitchPageProvider),
+        Section(R.string.about_title, R.string.about_summary,
+            R.drawable.ic_about, AboutPageProvider),
     )
 }

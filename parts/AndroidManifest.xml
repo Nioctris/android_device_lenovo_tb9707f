@@ -233,7 +233,7 @@
 
         <receiver
             android:name=".dolby.DolbyBootReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter android:priority="1000">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
