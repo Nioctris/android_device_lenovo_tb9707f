@@ -245,6 +245,7 @@ PRODUCT_PACKAGES += \
     libvndfwk_detect_jni.qti.vendor # Needed by CNE app
 
 # Rootdir
+# fstab.qcom.ramdisk is the ramdisk variant of fstab.qcom (first stage mount)
 PRODUCT_PACKAGES += \
     fstab.qcom \
     fstab.qcom.ramdisk

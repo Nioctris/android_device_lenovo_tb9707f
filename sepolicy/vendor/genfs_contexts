@@ -9,3 +9,7 @@ genfscon sysfs /devices/platform/soc/884000.i2c/i2c-4/4-0055/power_supply/bq2754
 
 # Novatek touch double-tap wake switch
 genfscon proc /gesture_control u:object_r:proc_touchpanel:s0
+
+# LenovoParts charging controls (see file.te)
+genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/battery/bypass_charging u:object_r:vendor_sysfs_lenovo_charge_ctl:s0
+genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/battery/charge_current_limit u:object_r:vendor_sysfs_lenovo_charge_ctl:s0
