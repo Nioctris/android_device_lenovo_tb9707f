@@ -104,7 +104,9 @@ Legion Extras (LenovoParts; launcher app, also in Settings and quick settings):
   dialogue enhancer, volume leveler (also in Settings > Sound and as the
   audio effect panel of music players)
 - Bluetooth audio: codec quality and per-headphone profiles
-- Side switch action
+- Side switch action: silent mode, Do not disturb, performance profile, game
+  mode (performance, Do not disturb, 120 Hz, overlay, bypass charging),
+  microphone off or rotation lock; switching back restores the previous state
 
 Known issues:
 

@@ -222,6 +222,15 @@
             android:exported="false"
             android:label="@string/dolby_preset" />
 
+        <!-- Side switch position, from the key handler in system_server. -->
+        <receiver
+            android:name=".sideswitch.SideSwitchReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.lineageos.lenovoparts.SIDE_SWITCH" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".dolby.DolbyBootReceiver"
             android:exported="true">
