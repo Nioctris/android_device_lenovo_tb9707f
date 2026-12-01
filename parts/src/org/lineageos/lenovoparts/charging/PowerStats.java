@@ -76,9 +76,28 @@ public final class PowerStats {
 
         s.health = str("bq27541-0/health");
         s.cycles = (int) num("bq27541-0/cycle_count");
-        s.chargeFullUah = num("bq27541-0/charge_full");
+        s.chargeFullUah = fullChargeUah(num("bq27541-0/charge_now"),
+                num("bq27541-0/capacity"), num("bq27541-0/charge_full"));
         s.chargeDesignUah = num("bq27541-0/charge_full_design");
         return s;
+    }
+
+    /* The last full charge estimate from a reliable reading (see below). */
+    private static volatile long sFullChargeUah = -1;
+
+    /*
+     * The BQ27541 full charge capacity register jumps (5340 -> 4340 mAh while
+     * charging, below the remaining charge), while its state of charge stays
+     * consistent with its remaining charge. Estimate the full capacity the way
+     * the gauge itself defines its state of charge: remaining / SOC. Only at
+     * 30% and above, where the rounding of the SOC is small; below, keep the
+     * last estimate, or the register if there is none yet.
+     */
+    private static long fullChargeUah(long nowUah, long soc, long registerUah) {
+        if (valid(nowUah) && soc >= 30 && soc <= 100) {
+            sFullChargeUah = nowUah * 100 / soc;
+        }
+        return sFullChargeUah > 0 ? sFullChargeUah : registerUah;
     }
 
     /** Battery power alone, for the background chart. */
