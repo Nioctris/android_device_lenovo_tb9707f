@@ -38,7 +38,7 @@
     <string name="side_switch_game_perf">Performance profile</string>
     <string name="side_switch_game_dnd">Do not disturb</string>
     <string name="side_switch_game_120hz">Constant 120 Hz</string>
-    <string name="side_switch_game_overlay">Performance overlay</string>
+    <string name="side_switch_game_overlay">Overlay</string>
     <string name="side_switch_game_bypass">Bypass charging</string>
     <string name="side_switch_msg_rotation_on">Screen rotation is locked</string>
     <string name="side_switch_msg_rotation_off">Screen rotation is unlocked</string>
@@ -183,13 +183,13 @@ XQ up to %2$d kbps</string>
     <string name="display_summary">Refresh rate and screen color</string>
     <string name="refresh_rate_overlay_title">Show refresh rate</string>
     <string name="refresh_rate_overlay_summary">Show the current display refresh rate in a corner of the screen</string>
-    <string name="overlay_title">Performance overlay</string>
+    <string name="overlay_title">Overlay</string>
     <string name="overlay_menu_summary">Frame rate, load and power over all apps</string>
     <string name="overlay_tile">Overlay</string>
     <string name="overlay_rows_title">Metrics</string>
     <string name="overlay_row_input">Charger power</string>
     <string name="overlay_row_battery">Battery</string>
-    <string name="overlay_enable_title">Show performance overlay</string>
+    <string name="overlay_enable_title">Show overlay</string>
     <string name="overlay_enable_summary">A small panel over all apps with the real frame rate, load and power</string>
     <string name="overlay_row_fps">Frame rate</string>
     <string name="overlay_row_cpu">CPU load</string>
@@ -213,4 +213,12 @@ XQ up to %2$d kbps</string>
     </plurals>
     <string name="color_saturation">Saturation</string>
     <string name="color_compare">Hold to compare</string>
+    <string name="charging_short">Charging and battery</string>
+    <string name="perf_short">Profiles and load</string>
+    <string name="display_short">Refresh rate and color</string>
+    <string name="overlay_short">FPS and load over games</string>
+    <string name="dolby_short">Profiles and equalizer</string>
+    <string name="bt_audio_short">Codecs and headphones</string>
+    <string name="side_switch_short">Switch action</string>
+    <string name="about_short">Version and credits</string>
 </resources>

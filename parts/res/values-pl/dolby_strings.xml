@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="dolby_menu_summary">Profile dźwięku, korektor i wirtualizacja</string>
+    <string name="dolby_preset_custom">Własny</string>
+    <string name="dolby_enable">Używaj Dolby Atmos</string>
+    <string name="dolby_profile_title">Profil</string>
+    <string name="dolby_preset">Korektor graficzny</string>
+    <string name="dolby_off">Wył.</string>
+    <string name="dolby_on">Wł.</string>
+    <string name="dolby_low">Niski</string>
+    <string name="dolby_medium">Średni</string>
+    <string name="dolby_high">Wysoki</string>
+    <string name="dolby_max">Maksymalny</string>
+    <string name="dolby_unknown">Nieznany</string>
+    <string name="dolby_on_with_profile">Wł. (%1$s)</string>
+    <string name="dolby_category_settings">Ustawienia</string>
+    <string name="dolby_bass_enhancer">Wzmocnienie basów</string>
+    <string name="dolby_dialogue_enhancer">Wzmocnienie dialogów</string>
+    <string name="dolby_spk_virtualizer">Wirtualizacja głośników</string>
+    <string name="dolby_hp_virtualizer">Wirtualizacja słuchawek</string>
+    <string name="dolby_stereo_widening">Poszerzenie stereo</string>
+    <string name="dolby_volume_leveler">Wyrównywanie głośności</string>
+    <string name="dolby_connect_headphones">Podłącz słuchawki</string>
+    <string name="dolby_reset_profile">Resetuj ustawienia profilu</string>
+    <string name="dolby_reset_profile_toast">Ustawienia profilu „%1$s” zostały zresetowane</string>
+    <string name="dolby_profile_dynamic">Dynamiczny</string>
+    <string name="dolby_profile_video">Filmy i wideo</string>
+    <string name="dolby_profile_music">Muzyka</string>
+    <string name="dolby_profile_voice">Głos</string>
+    <string name="dolby_preset_default">Płaski (wył.)</string>
+    <string name="dolby_preset_classical">Klasyczna</string>
+    <string name="dolby_preset_electronic">Elektroniczna</string>
+    <string name="dolby_preset_dance">Taneczna</string>
+    <string name="dolby_geq_slider_label_gain">Wzmocnienie</string>
+    <string name="dolby_geq_preset">Ustawienie</string>
+    <string name="dolby_geq_preset_name">Nazwa ustawienia</string>
+    <string name="dolby_geq_new_preset">Nowe ustawienie</string>
+    <string name="dolby_geq_rename_preset">Zmień nazwę ustawienia</string>
+    <string name="dolby_geq_delete_preset">Usuń ustawienie</string>
+    <string name="dolby_geq_delete_preset_prompt">Usunąć to ustawienie?</string>
+    <string name="dolby_geq_reset_gains">Resetuj wzmocnienie</string>
+    <string name="dolby_geq_reset_gains_prompt">Przywrócić wartości domyślne tego ustawienia?</string>
+    <string name="dolby_geq_preset_name_exists">Ustawienie o tej nazwie już istnieje</string>
+    <string name="dolby_geq_preset_name_too_long">Nazwa jest za długa</string>
+    <string name="dolby_ieq">Inteligentny korektor</string>
+    <string name="dolby_balanced">Zrównoważony</string>
+    <string name="dolby_warm">Ciepły</string>
+    <string name="dolby_detailed">Szczegółowy</string>
+</resources>

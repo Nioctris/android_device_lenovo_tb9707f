@@ -96,7 +96,7 @@ Legion Extras (LenovoParts; launcher app, also in Settings and quick settings):
 - Power and load charts keep recording in the background (last 10 minutes)
 - Display: refresh rate, refresh rate counter, color calibration wheel with
   saturation and a lock, test images
-- Performance overlay over all apps (also a quick settings tile): real frame
+- Overlay over all apps (also a quick settings tile): real frame
   rate of the app in front, CPU, GPU and memory load, charger power and
   signed battery power, each with a short graph; per-row colors, compact
   mode, update rate and corner

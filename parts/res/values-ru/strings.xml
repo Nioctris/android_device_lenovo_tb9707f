@@ -38,7 +38,7 @@
     <string name="side_switch_game_perf">Профиль «Производительность»</string>
     <string name="side_switch_game_dnd">Не беспокоить</string>
     <string name="side_switch_game_120hz">Постоянные 120 Гц</string>
-    <string name="side_switch_game_overlay">Оверлей производительности</string>
+    <string name="side_switch_game_overlay">Оверлей</string>
     <string name="side_switch_game_bypass">Байпас зарядки</string>
     <string name="side_switch_msg_rotation_on">Поворот экрана заблокирован</string>
     <string name="side_switch_msg_rotation_off">Поворот экрана разблокирован</string>
@@ -183,13 +183,13 @@ XQ до %2$d кбит/с</string>
     <string name="display_summary">Частота обновления и цвет экрана</string>
     <string name="refresh_rate_overlay_title">Показывать частоту обновления</string>
     <string name="refresh_rate_overlay_summary">Показывать текущую частоту обновления в углу экрана</string>
-    <string name="overlay_title">Оверлей производительности</string>
+    <string name="overlay_title">Оверлей</string>
     <string name="overlay_menu_summary">Частота кадров, нагрузка и мощность поверх приложений</string>
     <string name="overlay_tile">Оверлей</string>
     <string name="overlay_rows_title">Показатели</string>
     <string name="overlay_row_input">Питание от зарядки</string>
     <string name="overlay_row_battery">Аккумулятор</string>
-    <string name="overlay_enable_title">Показывать оверлей производительности</string>
+    <string name="overlay_enable_title">Показывать оверлей</string>
     <string name="overlay_enable_summary">Небольшая панель поверх всех приложений: реальная частота кадров, нагрузка и мощность</string>
     <string name="overlay_row_fps">Частота кадров</string>
     <string name="overlay_row_cpu">Нагрузка ЦП</string>
@@ -215,4 +215,12 @@ XQ до %2$d кбит/с</string>
     </plurals>
     <string name="color_saturation">Насыщенность</string>
     <string name="color_compare">Удерживайте для сравнения</string>
+    <string name="charging_short">Зарядка и аккумулятор</string>
+    <string name="perf_short">Профили и нагрузка</string>
+    <string name="display_short">Частота и цвет</string>
+    <string name="overlay_short">FPS и нагрузка поверх игр</string>
+    <string name="dolby_short">Профили и эквалайзер</string>
+    <string name="bt_audio_short">Кодеки и наушники</string>
+    <string name="side_switch_short">Действие переключателя</string>
+    <string name="about_short">Версия и авторы</string>
 </resources>

@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
@@ -50,7 +51,12 @@ object HomePageProvider : SettingsPageProvider {
 
 /** A section entry; [selected] highlights it in the two-pane list. */
 @Composable
-fun SectionRow(section: Section, selected: Boolean, onClick: () -> Unit) {
+fun SectionRow(
+    section: Section,
+    selected: Boolean,
+    short: Boolean = false,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(24.dp)
     Row(
         Modifier.fillMaxWidth()
@@ -72,12 +78,15 @@ fun SectionRow(section: Section, selected: Boolean, onClick: () -> Unit) {
         Column(Modifier.padding(start = 20.dp)) {
             Text(
                 stringResource(section.title),
+                maxLines = 2,
                 style = MaterialTheme.typography.titleMedium,
                 color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
                 else MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                stringResource(section.summary),
+                stringResource(if (short) section.short else section.summary),
+                maxLines = if (short) 1 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

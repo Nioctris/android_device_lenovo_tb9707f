@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="dolby_menu_summary">Klangprofile, Equalizer und Virtualisierung</string>
+    <string name="dolby_preset_custom">Benutzerdefiniert</string>
+    <string name="dolby_enable">Dolby Atmos verwenden</string>
+    <string name="dolby_profile_title">Profil</string>
+    <string name="dolby_preset">Grafischer Equalizer</string>
+    <string name="dolby_off">Aus</string>
+    <string name="dolby_on">An</string>
+    <string name="dolby_low">Niedrig</string>
+    <string name="dolby_medium">Mittel</string>
+    <string name="dolby_high">Hoch</string>
+    <string name="dolby_max">Maximal</string>
+    <string name="dolby_unknown">Unbekannt</string>
+    <string name="dolby_on_with_profile">An (%1$s)</string>
+    <string name="dolby_category_settings">Einstellungen</string>
+    <string name="dolby_bass_enhancer">Bassverstärkung</string>
+    <string name="dolby_dialogue_enhancer">Sprachverbesserung</string>
+    <string name="dolby_spk_virtualizer">Lautsprecher-Virtualisierung</string>
+    <string name="dolby_hp_virtualizer">Kopfhörer-Virtualisierung</string>
+    <string name="dolby_stereo_widening">Stereoverbreiterung</string>
+    <string name="dolby_volume_leveler">Lautstärkeausgleich</string>
+    <string name="dolby_connect_headphones">Kopfhörer anschließen</string>
+    <string name="dolby_reset_profile">Profil zurücksetzen</string>
+    <string name="dolby_reset_profile_toast">Einstellungen des Profils „%1$s“ wurden zurückgesetzt</string>
+    <string name="dolby_profile_dynamic">Dynamisch</string>
+    <string name="dolby_profile_video">Film und Video</string>
+    <string name="dolby_profile_music">Musik</string>
+    <string name="dolby_profile_voice">Sprache</string>
+    <string name="dolby_preset_default">Linear (aus)</string>
+    <string name="dolby_preset_classical">Klassik</string>
+    <string name="dolby_preset_electronic">Elektronisch</string>
+    <string name="dolby_geq_slider_label_gain">Verstärkung</string>
+    <string name="dolby_geq_preset">Voreinstellung</string>
+    <string name="dolby_geq_preset_name">Name der Voreinstellung</string>
+    <string name="dolby_geq_new_preset">Neue Voreinstellung</string>
+    <string name="dolby_geq_rename_preset">Voreinstellung umbenennen</string>
+    <string name="dolby_geq_delete_preset">Voreinstellung löschen</string>
+    <string name="dolby_geq_delete_preset_prompt">Diese Voreinstellung löschen?</string>
+    <string name="dolby_geq_reset_gains">Verstärkung zurücksetzen</string>
+    <string name="dolby_geq_reset_gains_prompt">Diese Voreinstellung auf die Standardwerte zurücksetzen?</string>
+    <string name="dolby_geq_preset_name_exists">Eine Voreinstellung mit diesem Namen gibt es bereits</string>
+    <string name="dolby_geq_preset_name_too_long">Der Name ist zu lang</string>
+    <string name="dolby_ieq">Intelligenter Equalizer</string>
+    <string name="dolby_balanced">Ausgewogen</string>
+    <string name="dolby_warm">Warm</string>
+    <string name="dolby_detailed">Detailliert</string>
+</resources>
