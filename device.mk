@@ -274,6 +274,11 @@ $(call soong_config_set_bool,livedisplay_sdm,enable_dm,false)
 PRODUCT_PACKAGES += \
     LenovoParts
 
+# Dolby: stock tuning with the volume leveler off in the Dynamic and Music
+# profiles (it audibly pumps music). Takes precedence over the vendor blob.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
+
 # Sensors
 PRODUCT_PACKAGES += \
     android.hardware.sensors@2.0-service.multihal \
