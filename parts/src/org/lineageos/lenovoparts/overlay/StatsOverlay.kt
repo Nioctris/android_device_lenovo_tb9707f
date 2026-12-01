@@ -361,6 +361,8 @@ object StatsOverlay {
         private val mValue = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 17 * d
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            // Tabular figures: every digit is as wide as any other.
+            fontFeatureSettings = "tnum"
         }
         private val mLabel = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(190, 255, 255, 255)
@@ -405,11 +407,7 @@ object StatsOverlay {
 
         fun panelWidth(): Int {
             if (!mCompact) return panelW.roundToInt()
-            // One line: "120 FPS  CPU 23%  GPU 8%  RAM 61%"
-            val sample = shown().joinToString("   ") {
-                (if (signed(it)) "+" else "") + compactText(it, 100f)
-            }
-            return (pad * 2 + mValue.measureText(sample) + 4 * d).roundToInt()
+            return (layoutCompact(null) + 4 * d).roundToInt()
         }
 
         fun panelHeight(): Int {
@@ -501,38 +499,60 @@ object StatsOverlay {
             return x + mValue.measureText(sign)
         }
 
-        private fun compactText(i: Int, value: Float) =
-            if (ROWS[i] == ROW_FPS) "${value.roundToInt()} FPS"
-            else "${name(i)} ${valueText(i, value)}"
-
         override fun onDraw(canvas: Canvas) {
             mRect.set(0f, 0f, width.toFloat(), height.toFloat())
             canvas.drawRoundRect(mRect, 10 * d, 10 * d, mBackground)
             if (mCompact) drawCompact(canvas) else drawRows(canvas)
         }
 
-        private fun drawCompact(canvas: Canvas) {
+        /** Compact item: label, sign slot, number in a fixed-width field, unit. */
+        private fun prefix(i: Int) = if (ROWS[i] == ROW_FPS) "" else "${name(i)} "
+        private fun suffix(i: Int) = when {
+            ROWS[i] == ROW_FPS -> " FPS"
+            isWatts(i) -> " W"
+            else -> "%"
+        }
+        private fun number(i: Int, value: Float) = when {
+            isWatts(i) -> String.format(java.util.Locale.ROOT, "%.1f", abs(value))
+            else -> "${value.roundToInt()}"
+        }
+        /** The widest number a row can show, so the field never changes size. */
+        private fun widest(i: Int) = if (isWatts(i)) "88.8" else "888"
+        private fun signWidth() = maxOf(mValue.measureText("+"), mValue.measureText("\u2212"))
+
+        /**
+         * Lays the compact line out, drawing it when [canvas] is given, and
+         * returns its width. Every item keeps the same width whatever its
+         * value, so nothing shifts sideways when the numbers change.
+         */
+        private fun layoutCompact(canvas: Canvas?): Float {
             var x = pad
             val baseline = pad - mValue.ascent()
+            val gap = mValue.measureText("   ")
             for (i in shown()) {
                 val value = mShown[i]
+                mValue.color = color(i, value)
+                val label = prefix(i)
+                canvas?.drawText(label, x, baseline, mValue)
+                x += mValue.measureText(label)
                 if (signed(i)) {
-                    val label = "${name(i)} "
-                    mValue.color = color(i, value)
-                    canvas.drawText(label, x, baseline, mValue)
-                    x = drawSign(canvas, i, value, x + mValue.measureText(label), baseline)
-                    val text = valueText(i, value)
-                    mValue.color = color(i, value)
-                    canvas.drawText(text, x, baseline, mValue)
-                    x += mValue.measureText(text)
-                } else {
-                    val text = compactText(i, value)
-                    mValue.color = color(i, value)
-                    canvas.drawText(text, x, baseline, mValue)
-                    x += mValue.measureText(text)
+                    if (canvas != null) drawSign(canvas, i, value, x, baseline)
+                    x += signWidth()
                 }
-                x += mValue.measureText("   ")
+                val field = mValue.measureText(widest(i))
+                val text = number(i, value)
+                mValue.color = color(i, value)
+                canvas?.drawText(text, x + field - mValue.measureText(text), baseline, mValue)
+                x += field
+                val unit = suffix(i)
+                canvas?.drawText(unit, x, baseline, mValue)
+                x += mValue.measureText(unit) + gap
             }
+            return x - gap + pad
+        }
+
+        private fun drawCompact(canvas: Canvas) {
+            layoutCompact(canvas)
         }
 
         private fun drawRows(canvas: Canvas) {
