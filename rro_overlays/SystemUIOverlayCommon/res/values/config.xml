@@ -32,4 +32,11 @@
 
     <!-- Whether to show a alarm dialog when device's usb port is overheating. -->
     <integer name="config_showUsbPortAlarm">1</integer>
+
+    <!-- Status bar icons hidden by default (until the user picks icons).
+         AOSP hides rotate and headset; a tablet with a 3.5 mm jack should
+         show when wired headphones are plugged in. -->
+    <string-array name="config_statusBarIconsToExclude" translatable="false">
+        <item>@*android:string/status_bar_rotate</item>
+    </string-array>
 </resources>
