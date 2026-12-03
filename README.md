@@ -11,6 +11,63 @@
 
 Target: `lineage_tb9707f`, LineageOS 24.0.
 
+## Installation
+
+Unofficial builds are signed with their own keys. A release contains the
+signed zip and four images: `boot.img`, `dtbo.img`, `vbmeta.img` and
+`recovery.img` (check them against `SHA256SUMS`).
+
+Before you start:
+
+- An unlocked bootloader.
+- Stock ZUI 15.0.342 on the tablet. LineageOS uses the stock modem, DSP and
+  bootloader firmware, which are not part of the zip.
+- Installing wipes the tablet. Back up everything first.
+- You need `adb` and `fastboot` (Android platform tools) on a computer.
+
+First installation:
+
+1. Reboot to the bootloader (Volume down + Power) and flash the images:
+
+   ```bash
+   fastboot flash boot boot.img
+   fastboot flash dtbo dtbo.img
+   fastboot flash vbmeta vbmeta.img
+   fastboot flash recovery recovery.img
+   fastboot reboot recovery
+   ```
+
+2. In LineageOS Recovery: Factory reset > Format data / factory reset.
+   The stock data and encryption can't be kept.
+3. Apply update > Apply from ADB, then on the computer:
+
+   ```bash
+   adb sideload lineage-24.0-YYYYMMDD-UNOFFICIAL-tb9707f-signed.zip
+   ```
+
+   The recovery checks the zip signature against the build's key.
+4. Optional: Google apps. Before the first boot, sideload MindTheGapps
+   for Android 17 (arm64) the same way, and let the recovery reboot it.
+5. Reboot system. The first boot takes a few minutes.
+
+Updates: the built-in Updater installs new builds over the air (to the other
+A/B slot, keeping your data), or sideload the next zip from the recovery.
+A build signed with other keys (an official or another unofficial build)
+needs a data wipe.
+
+Going back to stock: flash the stock ZUI 15.0.342 package with the Lenovo
+tools (or QFIL) and relock the bootloader only after that.
+
+Notes:
+
+- Verified boot stays off (the bootloader stays unlocked): the Lenovo
+  bootloader does not accept custom AVB keys.
+- Play Integrity passes neither DEVICE nor STRONG with an unlocked
+  bootloader; some banking apps and Netflix in Play Store may refuse to work.
+  Widevine stays L1.
+- HDR10/HLG/HDR10+ video plays with tone mapping for the 500-nit panel, as
+  on stock.
+
 ## Sources
 
 ```xml
@@ -42,9 +99,17 @@ service). Apply them once after `repo sync`:
 ```bash
 device/lenovo/tb9707f/patches/apply.sh
 source build/envsetup.sh
-lunch lineage_tb9707f trunk_staging userdebug
+lunch lineage_tb9707f cp2a userdebug
 m bacon
 ```
+
+`cp2a` is the LineageOS 24.0 release configuration (stable flags, the
+current security patch level). Release builds are signed with private keys
+kept outside the repositories: build `m target-files-package otatools`, then
+`sign_target_files_apks -o -d <keys> ...` and `ota_from_target_files -k
+<keys>/releasekey ...` (each APEX needs its own key, see
+`META/apexkeys.txt`). `daxService` is signed with the platform key, so it is
+re-signed with the rest.
 
 ### Optional: Google apps and face unlock
 
@@ -82,10 +147,12 @@ Working:
 - Touch (stock Novatek firmware), pen input, double-tap to wake
 - Wi-Fi, Bluetooth (A2DP offload including LDAC, SBC XQ), sensors (SSC:
   accelerometer, gyro, compass, light, proximity), dual haptic motors
-- Speakers (CS35L45), built-in microphones, Dolby Atmos
+- Speakers (CS35L45, stock gain and speaker protection), built-in
+  microphones, 3.5 mm headset with microphone, Dolby Atmos
 - Rear camera (photo, video), front camera, optional face unlock
-- Charging, charging limit, bypass charging, deep sleep
-- Side switch (rotation lock or Do Not Disturb)
+- Charging, charging limit, bypass charging, deep sleep; the battery level
+  comes from the pack's BQ27541 gauge, as on stock
+- Side switch (see Legion Extras below)
 
 Legion Extras (LenovoParts; launcher app, also in Settings and quick settings):
 
@@ -114,8 +181,6 @@ Known issues:
   tuned: the pumps can trip their input current limit at full current.
 - Display output over USB-C: the monitor is detected and works, but DP AUX
   only comes up on some plug-ins (the stock ROM is more reliable).
-- 3.5 mm headphones are not re-tested: earlier builds hit a kernel panic on
-  the WCD938x headphone path.
 - Pen pressure/axis scale for WGP pens is not calibrated yet.
 - Headset button thresholds need calibration.
 
