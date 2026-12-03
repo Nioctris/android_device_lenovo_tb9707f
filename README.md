@@ -14,8 +14,9 @@ Target: `lineage_tb9707f`, LineageOS 24.0.
 ## Installation
 
 Unofficial builds are signed with their own keys. A release contains the
-signed zip and four images: `boot.img`, `dtbo.img`, `vbmeta.img` and
-`recovery.img` (check them against `SHA256SUMS`).
+signed zip, `copy-partitions-tb9707f-signed.zip` and four images: `boot.img`,
+`dtbo.img`, `vbmeta.img` and `recovery.img` (check them against
+`SHA256SUMS`).
 
 Before you start:
 
@@ -37,18 +38,24 @@ First installation:
    fastboot reboot recovery
    ```
 
-2. In LineageOS Recovery: Factory reset > Format data / factory reset.
+2. Make both A/B slots run the same stock firmware (modem, DSP, bootloader
+   and the rest; the LineageOS zip doesn't carry them): Apply update >
+   Apply from ADB, then on the computer
+   `adb sideload copy-partitions-tb9707f-signed.zip`. It copies the firmware
+   of the active slot to the other one and checks the copy. Then Advanced >
+   Reboot to recovery.
+3. In LineageOS Recovery: Factory reset > Format data / factory reset.
    The stock data and encryption can't be kept.
-3. Apply update > Apply from ADB, then on the computer:
+4. Apply update > Apply from ADB, then on the computer:
 
    ```bash
    adb sideload lineage-24.0-YYYYMMDD-UNOFFICIAL-tb9707f-signed.zip
    ```
 
    The recovery checks the zip signature against the build's key.
-4. Optional: Google apps. Before the first boot, sideload MindTheGapps
+5. Optional: Google apps. Before the first boot, sideload MindTheGapps
    for Android 17 (arm64) the same way, and let the recovery reboot it.
-5. Reboot system. The first boot takes a few minutes.
+6. Reboot system. The first boot takes a few minutes.
 
 Updates: the built-in Updater installs new builds over the air (to the other
 A/B slot, keeping your data), or sideload the next zip from the recovery.
@@ -188,6 +195,10 @@ Known issues:
 
 `patches/build_soong.patch` only limits soong's memory use (GOMEMLIMIT
 22 GiB); skip it on hosts with plenty of RAM.
+
+`tools/copy-partitions/` is the source of the copy-partitions zip (step 2
+of the installation): zip `META-INF` and sign it with the release key
+(`signapk -w`).
 
 `tools/ram-test/` holds the early kernel bring-up tools (U-Boot RAM boot with
 a diagnostic initramfs). The Lineage build does not use them.

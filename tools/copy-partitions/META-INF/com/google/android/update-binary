@@ -1,0 +1,54 @@
+#!/sbin/sh
+# Copy the device firmware of the active slot to the other slot, so both A/B
+# slots run the same stock firmware before LineageOS is installed (the
+# LineageOS zip only carries its own partitions). Run from LineageOS
+# Recovery with "Apply update" before the first installation.
+#
+# Arguments from the recovery: <api version> <output fd> <zip path>
+
+OUTFD=$2
+ui_print() { echo "ui_print $*" >&"$OUTFD"; echo "ui_print" >&"$OUTFD"; }
+
+PARTS="abl aop bluetooth cmnlib cmnlib64 devcfg dsp featenabler hyp imagefv
+keymaster mdtp mdtpsecapp modem multiimgoem multiimgqti qupfw tz uefisecapp
+xbl xbl_config"
+DEV=/dev/block/bootdevice/by-name
+
+ui_print "TB-9707F: copying the firmware to the other slot"
+cur=$(getprop ro.boot.slot_suffix)
+case "$cur" in
+	_a) other=_b ;;
+	_b) other=_a ;;
+	*) ui_print "Unknown active slot '$cur', nothing changed"; exit 1 ;;
+esac
+
+# Check every pair first: copy nothing unless all of them can be copied.
+for p in $PARTS; do
+	src=$DEV/$p$cur
+	dst=$DEV/$p$other
+	if [ ! -e "$src" ] || [ ! -e "$dst" ]; then
+		ui_print "Missing $p$cur or $p$other, nothing changed"; exit 1
+	fi
+	if [ "$(blockdev --getsize64 "$src")" != "$(blockdev --getsize64 "$dst")" ]; then
+		ui_print "$p: the slots differ in size, nothing changed"; exit 1
+	fi
+done
+
+for p in $PARTS; do
+	ui_print "  $p$cur -> $p$other"
+	if ! dd if="$DEV/$p$cur" of="$DEV/$p$other" bs=1M 2>/dev/null; then
+		ui_print "Copying $p failed"; exit 1
+	fi
+done
+sync
+
+# Read back and compare.
+for p in $PARTS; do
+	a=$(sha256sum "$DEV/$p$cur" | cut -d' ' -f1)
+	b=$(sha256sum "$DEV/$p$other" | cut -d' ' -f1)
+	if [ "$a" != "$b" ]; then
+		ui_print "$p differs after the copy"; exit 1
+	fi
+done
+ui_print "Done: both slots run the firmware of slot ${cur#_}"
+exit 0
