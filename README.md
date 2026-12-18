@@ -101,8 +101,7 @@ running `extract-files.py`.
 ## Build
 
 A few LineageOS projects need local fixes (missing includes, `vendor_available`
-for libraries the stock blobs link against, recovery on the split DSI panel
-and a separate recovery kernel,
+for libraries the stock blobs link against, recovery on the split DSI panel,
 a framework NPE, Bluetooth SBC XQ and dual SBC offload, the face unlock
 service). Apply them once after `repo sync`:
 
@@ -144,8 +143,6 @@ Neither is part of a default build.
 - A/B, dynamic partitions in the stock `super` (`system`, `system_ext`,
   `product`, `vendor`, `odm`).
 - The ABL-selected dtbo is the stock ZUI one (`prebuilt/dtbo.img`).
-- The recovery boots the stock ZUI 15.0.418 recovery kernel, DTB and DTBO
-  (vendor `prebuilt/recovery`): on our kernel the panel stays dark there.
 - The precompiled SELinux policy lives in `odm`: flash `odm` together with
   `vendor` after sepolicy changes.
 

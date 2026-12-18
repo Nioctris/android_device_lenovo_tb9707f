@@ -1,5 +1,5 @@
 diff --git a/minui/graphics_drm.cpp b/minui/graphics_drm.cpp
-index bc732119..5ece747f 100644
+index bc732119..f787ce40 100644
 --- a/minui/graphics_drm.cpp
 +++ b/minui/graphics_drm.cpp
 @@ -20,13 +20,16 @@
@@ -185,7 +185,7 @@ index bc732119..5ece747f 100644
      DrmDisableCrtc(drm_fd, drmInterface->monitor_crtc);
    } else {
      DrmEnableCrtc(drm_fd, drmInterface->monitor_crtc,
-@@ -305,6 +458,18 @@ bool MinuiBackendDrm::FindAndSetMonitor(int fd, drmModeRes* resources) {
+@@ -305,6 +458,31 @@ bool MinuiBackendDrm::FindAndSetMonitor(int fd, drmModeRes* resources) {
      drm[drm_index].monitor_connector = drmConnectors[drm_index];
  
      drm[drm_index].selected_mode = 0;
@@ -193,9 +193,22 @@ index bc732119..5ece747f 100644
 +      const auto* connector = drmConnectors[drm_index];
 +      const auto* begin = connector->modes;
 +      const auto* end = begin + connector->count_modes;
-+      const auto* mode = std::find_if(begin, end, [&](const drmModeModeInfo& candidate) {
-+        return candidate.vrefresh == 60 && IsY700SplitPanel(*connector, candidate);
++      // Keep the refresh rate the bootloader left the panel in: a mode change
++      // on the first frame makes the kernel power-cycle the panel, and the
++      // panel stays dark after that. Fall back to 60 Hz.
++      uint32_t refresh = 60;
++      if (drmModeCrtc* crtc = find_crtc_for_connector(fd, resources, drmConnectors[drm_index])) {
++        if (crtc->mode_valid && crtc->mode.vrefresh) refresh = crtc->mode.vrefresh;
++        drmModeFreeCrtc(crtc);
++      }
++      auto* mode = std::find_if(begin, end, [&](const drmModeModeInfo& candidate) {
++        return candidate.vrefresh == refresh && IsY700SplitPanel(*connector, candidate);
 +      });
++      if (mode == end) {
++        mode = std::find_if(begin, end, [&](const drmModeModeInfo& candidate) {
++          return candidate.vrefresh == 60 && IsY700SplitPanel(*connector, candidate);
++        });
++      }
 +      if (mode != end) {
 +        drm[drm_index].selected_mode = mode - begin;
 +        continue;
@@ -204,7 +217,7 @@ index bc732119..5ece747f 100644
      for (int modes = 0; modes < drmConnectors[drm_index]->count_modes; modes++) {
        printf("Display Mode %d resolution: %d x %d @ %d FPS\n", modes,
               drmConnectors[drm_index]->modes[modes].hdisplay,
-@@ -403,6 +568,25 @@ GRSurface* MinuiBackendDrm::Init() {
+@@ -403,6 +581,25 @@ GRSurface* MinuiBackendDrm::Init() {
  
    DisableNonMainCrtcs(drm_fd, res, drm[DRM_MAIN].monitor_crtc);
  
@@ -230,7 +243,7 @@ index bc732119..5ece747f 100644
    drmModeFreeResources(res);
  
    // We will likely encounter errors in the backend functions (i.e. Flip) if EnableCrtc fails.
-@@ -432,6 +616,16 @@ GRSurface* MinuiBackendDrm::Flip() {
+@@ -432,6 +629,16 @@ GRSurface* MinuiBackendDrm::Flip() {
      return nullptr;
    }
  
@@ -247,7 +260,7 @@ index bc732119..5ece747f 100644
    if (drmModePageFlip(drm_fd, current_drm->monitor_crtc->crtc_id,
                        current_drm->GRSurfaceDrms[current_drm->current_buffer]->fb_id,
                        DRM_MODE_PAGE_FLIP_EVENT, &ongoing_flip) != 0) {
-@@ -469,7 +663,12 @@ GRSurface* MinuiBackendDrm::Flip() {
+@@ -469,7 +676,12 @@ GRSurface* MinuiBackendDrm::Flip() {
  MinuiBackendDrm::~MinuiBackendDrm() {
    for (int i = 0; i < DRM_MAX; i++) {
      if (drm[i].monitor_connector) {
