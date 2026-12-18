@@ -7,7 +7,12 @@
 # Arguments from the recovery: <api version> <output fd> <zip path>
 
 OUTFD=$2
-ui_print() { echo "ui_print $*" >&"$OUTFD"; echo "ui_print" >&"$OUTFD"; }
+# mksh in the recovery only takes single-digit fd redirections; the
+# recovery's fd is larger, so write through /proc.
+ui_print() {
+	echo "ui_print $*" > /proc/self/fd/"$OUTFD"
+	echo "ui_print" > /proc/self/fd/"$OUTFD"
+}
 
 PARTS="abl aop bluetooth cmnlib cmnlib64 devcfg dsp featenabler hyp imagefv
 keymaster mdtp mdtpsecapp modem multiimgoem multiimgqti qupfw tz uefisecapp
