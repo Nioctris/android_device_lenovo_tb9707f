@@ -21,8 +21,9 @@ signed zip, `copy-partitions-tb9707f-signed.zip` and four images: `boot.img`,
 Before you start:
 
 - An unlocked bootloader.
-- Stock ZUI 15.0.342 on the tablet. LineageOS uses the stock modem, DSP and
-  bootloader firmware, which are not part of the zip.
+- Stock ZUI 15.0.342 or 15.0.418 on the tablet (both are tested). LineageOS
+  uses the stock modem, DSP and bootloader firmware, which are not part of
+  the zip.
 - Installing wipes the tablet. Back up everything first.
 - You need `adb` and `fastboot` (Android platform tools) on a computer.
 
@@ -57,12 +58,13 @@ First installation:
    for Android 17 (arm64) the same way, and let the recovery reboot it.
 6. Reboot system. The first boot takes a few minutes.
 
-Updates: the built-in Updater installs new builds over the air (to the other
-A/B slot, keeping your data), or sideload the next zip from the recovery.
+Updates: sideload the next zip from the recovery. It goes to the other A/B
+slot and keeps your data. Over-the-air updates through the built-in Updater
+are not set up yet.
 A build signed with other keys (an official or another unofficial build)
 needs a data wipe.
 
-Going back to stock: flash the stock ZUI 15.0.342 package with the Lenovo
+Going back to stock: flash a stock ZUI package with the Lenovo
 tools (or QFIL) and relock the bootloader only after that.
 
 Notes:
@@ -99,7 +101,8 @@ running `extract-files.py`.
 ## Build
 
 A few LineageOS projects need local fixes (missing includes, `vendor_available`
-for libraries the stock blobs link against, recovery on the split DSI panel,
+for libraries the stock blobs link against, recovery on the split DSI panel
+and a separate recovery kernel,
 a framework NPE, Bluetooth SBC XQ and dual SBC offload, the face unlock
 service). Apply them once after `repo sync`:
 
@@ -141,6 +144,8 @@ Neither is part of a default build.
 - A/B, dynamic partitions in the stock `super` (`system`, `system_ext`,
   `product`, `vendor`, `odm`).
 - The ABL-selected dtbo is the stock ZUI one (`prebuilt/dtbo.img`).
+- The recovery boots the stock ZUI 15.0.418 recovery kernel, DTB and DTBO
+  (vendor `prebuilt/recovery`): on our kernel the panel stays dark there.
 - The precompiled SELinux policy lives in `odm`: flash `odm` together with
   `vendor` after sepolicy changes.
 
