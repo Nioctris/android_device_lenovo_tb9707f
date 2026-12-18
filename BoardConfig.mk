@@ -128,6 +128,13 @@ BOARD_INCLUDE_RECOVERY_DTBO := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_DEFAULT_ROTATION := ROTATION_RIGHT
+TARGET_RECOVERY_DEFAULT_TOUCH_ROTATION := ROTATION_RIGHT
+# On our kernel the dual-DSI panel stays dark in the recovery; boot the
+# recovery with the stock ZUI 15.0.418 kernel, DTB and DTBO instead
+# (build/make patch adds the two BOARD_PREBUILT_RECOVERY_* knobs).
+BOARD_PREBUILT_RECOVERY_KERNEL := vendor/lenovo/tb9707f/prebuilt/recovery/kernel
+BOARD_PREBUILT_RECOVERY_DTB := vendor/lenovo/tb9707f/prebuilt/recovery/dtb
+BOARD_PREBUILT_RECOVERY_DTBOIMAGE := vendor/lenovo/tb9707f/prebuilt/recovery/dtbo.img
 TARGET_RECOVERY_UI_BRIGHTNESS_FILE := /sys/class/backlight/ktz8866-backlight/brightness
 TARGET_RECOVERY_UI_MAX_BRIGHTNESS_FILE := /sys/class/backlight/ktz8866-backlight/max_brightness
 TARGET_USERIMAGES_USE_EXT4 := true

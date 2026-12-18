@@ -268,6 +268,11 @@ PRODUCT_PACKAGES += \
     init.tb9707f.rc \
     ueventd.qcom.rc
 
+# Touchscreen in the recovery: the Novatek driver downloads its firmware at
+# probe, and the recovery has no /vendor/firmware.
+PRODUCT_COPY_FILES += \
+    vendor/lenovo/tb9707f/proprietary/vendor/firmware/novatek_ts_fw.bin:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware/novatek_ts_fw.bin
+
 # LiveDisplay: picture adjustment through SDM. The QDCM modes are left to
 # the platform color modes (they are content modes, not user presets).
 PRODUCT_PACKAGES += \

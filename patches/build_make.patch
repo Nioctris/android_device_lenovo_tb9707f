@@ -1,0 +1,55 @@
+diff --git a/core/Makefile b/core/Makefile
+index 65c45cb835..a5d796f8e6 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -2473,6 +2473,14 @@ IGNORE_RECOVERY_SEPOLICY := $(patsubst $(TARGET_RECOVERY_OUT)/%,--exclude=/%,$(r
+ # if building multiple boot images from multiple kernels, use the first kernel listed
+ # for the recovery image
+ recovery_kernel := $(firstword $(INSTALLED_KERNEL_TARGET))
++# A device can boot its recovery with another kernel and DTB than the system.
++ifdef BOARD_PREBUILT_RECOVERY_KERNEL
++  recovery_kernel := $(BOARD_PREBUILT_RECOVERY_KERNEL)
++endif
++recovery_dtb := $(INSTALLED_DTBIMAGE_TARGET)
++ifdef BOARD_PREBUILT_RECOVERY_DTB
++  recovery_dtb := $(BOARD_PREBUILT_RECOVERY_DTB)
++endif
+ recovery_ramdisk := $(PRODUCT_OUT)/ramdisk-recovery.img
+ recovery_uncompressed_ramdisk := $(PRODUCT_OUT)/ramdisk-recovery.cpio
+ recovery_resources_common := bootable/recovery/res
+@@ -2735,7 +2743,7 @@ ifdef BOARD_INCLUDE_RECOVERY_ACPIO
+   INTERNAL_RECOVERYIMAGE_ARGS += --recovery_acpio $(BOARD_RECOVERY_ACPIO)
+ endif
+ ifdef BOARD_INCLUDE_DTB_IN_BOOTIMG
+-  INTERNAL_RECOVERYIMAGE_ARGS += --dtb $(INSTALLED_DTBIMAGE_TARGET)
++  INTERNAL_RECOVERYIMAGE_ARGS += --dtb $(recovery_dtb)
+ endif
+ endif # (BUILDING_VENDOR_BOOT_IMAGE and BOARD_USES_RECOVERY_AS_BOOT)
+ ifndef BOARD_RECOVERY_MKBOOTIMG_ARGS
+@@ -2819,7 +2827,7 @@ ifdef BOARD_INCLUDE_RECOVERY_ACPIO
+   recoveryimage-deps += $(BOARD_RECOVERY_ACPIO)
+ endif
+ ifdef BOARD_INCLUDE_DTB_IN_BOOTIMG
+-  recoveryimage-deps += $(INSTALLED_DTBIMAGE_TARGET)
++  recoveryimage-deps += $(recovery_dtb)
+ endif
+ 
+ ifeq ($(BOARD_USES_RECOVERY_AS_BOOT),true)
+@@ -6767,7 +6775,7 @@ ifdef INSTALLED_KERNEL_TARGET
+ ifneq (,$(filter true,$(BOARD_USES_RECOVERY_AS_BOOT)))
+ 	cp $(INSTALLED_KERNEL_TARGET) $(zip_root)/$(PRIVATE_RECOVERY_OUT)/
+ else ifneq (true,$(BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE))
+-	cp $(firstword $(INSTALLED_KERNEL_TARGET)) $(zip_root)/$(PRIVATE_RECOVERY_OUT)/kernel
++	cp $(recovery_kernel) $(zip_root)/$(PRIVATE_RECOVERY_OUT)/kernel
+ endif
+ endif
+ ifneq (truetrue,$(strip $(BUILDING_VENDOR_BOOT_IMAGE))$(strip $(BOARD_USES_RECOVERY_AS_BOOT)))
+@@ -6785,7 +6793,7 @@ ifdef BOARD_INCLUDE_RECOVERY_ACPIO
+ 	cp $(BOARD_RECOVERY_ACPIO) $(zip_root)/$(PRIVATE_RECOVERY_OUT)/recovery_acpio
+ endif
+ ifdef INSTALLED_DTBIMAGE_TARGET
+-	cp $(INSTALLED_DTBIMAGE_TARGET) $(zip_root)/$(PRIVATE_RECOVERY_OUT)/dtb
++	cp $(recovery_dtb) $(zip_root)/$(PRIVATE_RECOVERY_OUT)/dtb
+ endif
+ ifneq (true,$(BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE))
+ ifdef INTERNAL_KERNEL_CMDLINE

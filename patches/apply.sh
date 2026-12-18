@@ -9,6 +9,7 @@ patches=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 top=${ANDROID_BUILD_TOP:-$(pwd)}
 projects=(
 	bootable/recovery
+	build/make
 	build/soong
 	external/XMP-Toolkit-SDK
 	external/google-highway
