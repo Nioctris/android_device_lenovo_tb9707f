@@ -4,12 +4,10 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="refresh_rate_title">刷新率</string>
     <string name="refresh_rate_fixed_title">刷新率</string>
     <string name="refresh_rate_adaptive_title">自适应刷新率</string>
     <string name="refresh_rate_adaptive_summary">画面静止时将刷新率降至 30 Hz</string>
     <string name="refresh_rate_adaptive_disabled">仅在 120 Hz 时可用</string>
-    <string name="refresh_rate_summary_adaptive">120 Hz，自适应</string>
     <string name="side_switch_title">侧边开关</string>
     <string name="side_switch_action_title">操作</string>
     <string name="side_switch_none">无</string>
@@ -78,7 +76,6 @@
     <string name="charging_title">电源</string>
     <string name="charging_summary">充电、旁路充电和电池健康</string>
     <string name="perf_profile_menu_summary">省电、均衡或性能</string>
-    <string name="refresh_rate_menu_summary">60 或 120 Hz，自适应</string>
     <string name="side_switch_menu_summary">机身侧边拨动开关的功能</string>
     <string name="power_status_charging">正在充电</string>
     <string name="power_status_full">已充满</string>
@@ -145,11 +142,7 @@
     <string name="bt_ldac_adaptive">自适应码率</string>
     <string name="sbc_xq_bitrate_title">SBC XQ 码率</string>
     <string name="sbc_xq_bitrate_552">552 kbps（bitpool 47，推荐）</string>
-    <string name="sbc_xq_bitrate_summary">%1$s。耳机可能会进一步限制码率。</string>
-    <string name="bt_codec_title">编解码器</string>
     <string name="bt_codec_auto">自动</string>
-    <string name="bt_codec_auto_summary">自动：两台设备都支持的最佳编解码器</string>
-    <string name="bt_peer_codecs_title">耳机支持</string>
     <string name="ldac_quality_title">LDAC 音质</string>
     <string name="bt_ldac_default">默认</string>
     <string name="bt_profile_hint">以上设置已为 %1$s 保存，每次连接时自动应用。</string>

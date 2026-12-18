@@ -10,13 +10,11 @@
     <string name="dolby_profile_title">Profil</string>
     <string name="dolby_preset">Grafischer Equalizer</string>
     <string name="dolby_off">Aus</string>
-    <string name="dolby_on">An</string>
     <string name="dolby_low">Niedrig</string>
     <string name="dolby_medium">Mittel</string>
     <string name="dolby_high">Hoch</string>
     <string name="dolby_max">Maximal</string>
     <string name="dolby_unknown">Unbekannt</string>
-    <string name="dolby_on_with_profile">An (%1$s)</string>
     <string name="dolby_category_settings">Einstellungen</string>
     <string name="dolby_bass_enhancer">Bassverstärkung</string>
     <string name="dolby_dialogue_enhancer">Sprachverbesserung</string>
@@ -30,7 +28,6 @@
     <string name="dolby_profile_dynamic">Dynamisch</string>
     <string name="dolby_profile_video">Film und Video</string>
     <string name="dolby_profile_music">Musik</string>
-    <string name="dolby_profile_voice">Sprache</string>
     <string name="dolby_preset_default">Linear (aus)</string>
     <string name="dolby_preset_classical">Klassik</string>
     <string name="dolby_preset_electronic">Elektronisch</string>

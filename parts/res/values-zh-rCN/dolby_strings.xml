@@ -11,13 +11,11 @@
     <string name="dolby_profile_title">音效模式</string>
     <string name="dolby_preset">图形均衡器</string>
     <string name="dolby_off">关</string>
-    <string name="dolby_on">开</string>
     <string name="dolby_low">低</string>
     <string name="dolby_medium">中</string>
     <string name="dolby_high">高</string>
     <string name="dolby_max">最大</string>
     <string name="dolby_unknown">未知</string>
-    <string name="dolby_on_with_profile">开（%1$s）</string>
     <string name="dolby_category_settings">设置</string>
     <string name="dolby_bass_enhancer">低音增强</string>
     <string name="dolby_dialogue_enhancer">对白增强</string>
@@ -31,7 +29,6 @@
     <string name="dolby_profile_dynamic">动态</string>
     <string name="dolby_profile_video">电影/视频</string>
     <string name="dolby_profile_music">音乐</string>
-    <string name="dolby_profile_voice">人声</string>
     <string name="dolby_preset_default">平直（关）</string>
     <string name="dolby_preset_rock">摇滚</string>
     <string name="dolby_preset_jazz">爵士</string>
@@ -40,8 +37,6 @@
     <string name="dolby_preset_hiphop">嘻哈</string>
     <string name="dolby_preset_blues">蓝调</string>
     <string name="dolby_preset_electronic">电子</string>
-    <string name="dolby_preset_country">乡村</string>
-    <string name="dolby_preset_dance">舞曲</string>
     <string name="dolby_preset_metal">金属</string>
     <string name="dolby_geq_slider_label_gain">增益</string>
     <string name="dolby_geq_preset">预设</string>

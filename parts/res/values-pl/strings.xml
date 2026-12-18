@@ -4,12 +4,10 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="refresh_rate_title">Częstotliwość odświeżania</string>
     <string name="refresh_rate_fixed_title">Częstotliwość odświeżania</string>
     <string name="refresh_rate_adaptive_title">Adaptacyjna częstotliwość</string>
     <string name="refresh_rate_adaptive_summary">Obniżaj do 30 Hz, gdy obraz się nie zmienia</string>
     <string name="refresh_rate_adaptive_disabled">Dostępne tylko przy 120 Hz</string>
-    <string name="refresh_rate_summary_adaptive">120 Hz, adaptacyjna</string>
     <string name="side_switch_title">Przełącznik boczny</string>
     <string name="side_switch_action_title">Działanie</string>
     <string name="side_switch_none">Nic</string>
@@ -78,7 +76,6 @@
     <string name="charging_title">Zasilanie</string>
     <string name="charging_summary">Ładowanie, bypass i stan baterii</string>
     <string name="perf_profile_menu_summary">Oszczędzanie energii, zrównoważony lub wydajność</string>
-    <string name="refresh_rate_menu_summary">60 lub 120 Hz, adaptacyjna</string>
     <string name="side_switch_menu_summary">Co robi przełącznik na krawędzi</string>
     <string name="power_status_charging">Ładowanie</string>
     <string name="power_status_full">Naładowana</string>
@@ -146,11 +143,7 @@
     <string name="sbc_xq_bitrate_512">512 kb/s (bitpool 43)</string>
     <string name="sbc_xq_bitrate_552">552 kb/s (bitpool 47, zalecane)</string>
     <string name="sbc_xq_bitrate_617">617 kb/s (bitpool 53)</string>
-    <string name="sbc_xq_bitrate_summary">%1$s. Słuchawki mogą dodatkowo ograniczyć przepływność.</string>
-    <string name="bt_codec_title">Kodek</string>
     <string name="bt_codec_auto">Automatycznie</string>
-    <string name="bt_codec_auto_summary">Automatycznie: najlepszy kodek obsługiwany przez oba urządzenia</string>
-    <string name="bt_peer_codecs_title">Obsługiwane przez słuchawki</string>
     <string name="ldac_quality_title">Jakość LDAC</string>
     <string name="bt_ldac_default">Domyślna</string>
     <string name="bt_profile_hint">Powyższe ustawienia są zapisane dla %1$s i stosowane przy każdym połączeniu.</string>

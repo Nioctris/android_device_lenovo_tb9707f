@@ -4,12 +4,10 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="refresh_rate_title">Bildwiederholrate</string>
     <string name="refresh_rate_fixed_title">Bildwiederholrate</string>
     <string name="refresh_rate_adaptive_title">Adaptive Bildwiederholrate</string>
     <string name="refresh_rate_adaptive_summary">Auf 30 Hz senken, wenn sich das Bild nicht ändert</string>
     <string name="refresh_rate_adaptive_disabled">Nur bei 120 Hz verfügbar</string>
-    <string name="refresh_rate_summary_adaptive">120 Hz, adaptiv</string>
     <string name="side_switch_title">Seitlicher Schalter</string>
     <string name="side_switch_action_title">Aktion</string>
     <string name="side_switch_none">Keine</string>
@@ -78,7 +76,6 @@
     <string name="charging_title">Energie</string>
     <string name="charging_summary">Laden, Bypass-Laden und Akkuzustand</string>
     <string name="perf_profile_menu_summary">Energiesparen, ausgewogen oder Leistung</string>
-    <string name="refresh_rate_menu_summary">60 oder 120 Hz, adaptiv</string>
     <string name="side_switch_menu_summary">Was der Schiebeschalter an der Kante tut</string>
     <string name="power_status_charging">Wird geladen</string>
     <string name="power_status_full">Voll</string>
@@ -146,11 +143,7 @@
     <string name="sbc_xq_bitrate_512">512 kbit/s (Bitpool 43)</string>
     <string name="sbc_xq_bitrate_552">552 kbit/s (Bitpool 47, empfohlen)</string>
     <string name="sbc_xq_bitrate_617">617 kbit/s (Bitpool 53)</string>
-    <string name="sbc_xq_bitrate_summary">%1$s. Die Kopfhörer können die Bitrate weiter begrenzen.</string>
-    <string name="bt_codec_title">Codec</string>
     <string name="bt_codec_auto">Automatisch</string>
-    <string name="bt_codec_auto_summary">Automatisch: der beste Codec, den beide Geräte unterstützen</string>
-    <string name="bt_peer_codecs_title">Von den Kopfhörern unterstützt</string>
     <string name="ldac_quality_title">LDAC-Qualität</string>
     <string name="bt_ldac_default">Standard</string>
     <string name="bt_profile_hint">Die Einstellungen oben sind für %1$s gespeichert und werden bei jeder Verbindung angewendet.</string>

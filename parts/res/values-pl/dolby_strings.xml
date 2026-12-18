@@ -10,13 +10,11 @@
     <string name="dolby_profile_title">Profil</string>
     <string name="dolby_preset">Korektor graficzny</string>
     <string name="dolby_off">Wył.</string>
-    <string name="dolby_on">Wł.</string>
     <string name="dolby_low">Niski</string>
     <string name="dolby_medium">Średni</string>
     <string name="dolby_high">Wysoki</string>
     <string name="dolby_max">Maksymalny</string>
     <string name="dolby_unknown">Nieznany</string>
-    <string name="dolby_on_with_profile">Wł. (%1$s)</string>
     <string name="dolby_category_settings">Ustawienia</string>
     <string name="dolby_bass_enhancer">Wzmocnienie basów</string>
     <string name="dolby_dialogue_enhancer">Wzmocnienie dialogów</string>
@@ -30,11 +28,9 @@
     <string name="dolby_profile_dynamic">Dynamiczny</string>
     <string name="dolby_profile_video">Filmy i wideo</string>
     <string name="dolby_profile_music">Muzyka</string>
-    <string name="dolby_profile_voice">Głos</string>
     <string name="dolby_preset_default">Płaski (wył.)</string>
     <string name="dolby_preset_classical">Klasyczna</string>
     <string name="dolby_preset_electronic">Elektroniczna</string>
-    <string name="dolby_preset_dance">Taneczna</string>
     <string name="dolby_geq_slider_label_gain">Wzmocnienie</string>
     <string name="dolby_geq_preset">Ustawienie</string>
     <string name="dolby_geq_preset_name">Nazwa ustawienia</string>

@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Legion Extras</string>
-    <string name="refresh_rate_title">Частота обновления</string>
     <string name="refresh_rate_fixed_title">Частота обновления</string>
     <string name="refresh_rate_adaptive_title">Адаптивная частота</string>
     <string name="refresh_rate_adaptive_summary">Снижать частоту до 30 Гц, когда изображение не меняется</string>
     <string name="refresh_rate_adaptive_disabled">Доступно только при 120 Гц</string>
     <string name="refresh_rate_60">60 Гц</string>
     <string name="refresh_rate_120">120 Гц</string>
-    <string name="refresh_rate_summary_adaptive">120 Гц, адаптивная</string>
     <string name="side_switch_title">Переключатель на торце</string>
     <string name="side_switch_action_title">Действие</string>
     <string name="side_switch_none">Ничего</string>
@@ -77,7 +75,6 @@
     <string name="charging_title">Питание</string>
     <string name="charging_summary">Зарядка, обходная зарядка и состояние батареи</string>
     <string name="perf_profile_menu_summary">Энергосбережение, баланс или производительность</string>
-    <string name="refresh_rate_menu_summary">60 или 120 Гц, адаптивная</string>
     <string name="side_switch_menu_summary">Что делает переключатель на торце</string>
     <string name="power_status_charging">Заряжается</string>
     <string name="power_status_full">Заряжен</string>
@@ -150,11 +147,7 @@
     <string name="sbc_xq_bitrate_512">512 кбит/с (bitpool 43)</string>
     <string name="sbc_xq_bitrate_552">552 кбит/с (bitpool 47, рекомендуется)</string>
     <string name="sbc_xq_bitrate_617">617 кбит/с (bitpool 53)</string>
-    <string name="sbc_xq_bitrate_summary">%1$s. Наушники могут дополнительно ограничить битрейт.</string>
-    <string name="bt_codec_title">Кодек</string>
     <string name="bt_codec_auto">Автоматически</string>
-    <string name="bt_codec_auto_summary">Автоматически: лучший кодек, который поддерживают оба устройства</string>
-    <string name="bt_peer_codecs_title">Поддерживают наушники</string>
     <string name="ldac_quality_title">Качество LDAC</string>
     <string name="bt_ldac_default">По умолчанию</string>
     <string name="bt_profile_hint">Настройки выше сохраняются для устройства %1$s и применяются при каждом его подключении.</string>

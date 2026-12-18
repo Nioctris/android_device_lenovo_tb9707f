@@ -4,14 +4,12 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="refresh_rate_title">Частота оновлення</string>
     <string name="refresh_rate_fixed_title">Частота оновлення</string>
     <string name="refresh_rate_adaptive_title">Адаптивна частота</string>
     <string name="refresh_rate_adaptive_summary">Знижувати частоту до 30 Гц, коли зображення не змінюється</string>
     <string name="refresh_rate_adaptive_disabled">Доступно лише за 120 Гц</string>
     <string name="refresh_rate_60">60 Гц</string>
     <string name="refresh_rate_120">120 Гц</string>
-    <string name="refresh_rate_summary_adaptive">120 Гц, адаптивна</string>
     <string name="side_switch_title">Перемикач на торці</string>
     <string name="side_switch_action_title">Дія</string>
     <string name="side_switch_none">Нічого</string>
@@ -80,7 +78,6 @@
     <string name="charging_title">Живлення</string>
     <string name="charging_summary">Заряджання, байпас і стан акумулятора</string>
     <string name="perf_profile_menu_summary">Енергозбереження, збалансований або продуктивність</string>
-    <string name="refresh_rate_menu_summary">60 або 120 Гц, адаптивна</string>
     <string name="side_switch_menu_summary">Що робить перемикач на торці</string>
     <string name="power_status_charging">Заряджається</string>
     <string name="power_status_full">Заряджено</string>
@@ -151,11 +148,7 @@
     <string name="sbc_xq_bitrate_512">512 кбіт/с (bitpool 43)</string>
     <string name="sbc_xq_bitrate_552">552 кбіт/с (bitpool 47, рекомендовано)</string>
     <string name="sbc_xq_bitrate_617">617 кбіт/с (bitpool 53)</string>
-    <string name="sbc_xq_bitrate_summary">%1$s. Навушники можуть додатково обмежувати бітрейт.</string>
-    <string name="bt_codec_title">Кодек</string>
     <string name="bt_codec_auto">Автоматично</string>
-    <string name="bt_codec_auto_summary">Автоматично: найкращий кодек, який підтримують обидва пристрої</string>
-    <string name="bt_peer_codecs_title">Підтримують навушники</string>
     <string name="ldac_quality_title">Якість LDAC</string>
     <string name="bt_ldac_default">За замовчуванням</string>
     <string name="bt_profile_hint">Налаштування вище збережено для %1$s і застосовуються під час кожного підключення.</string>

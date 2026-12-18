@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Legion Extras</string>
-    <string name="refresh_rate_title">Refresh rate</string>
     <string name="refresh_rate_fixed_title">Refresh rate</string>
     <string name="refresh_rate_adaptive_title">Adaptive refresh rate</string>
     <string name="refresh_rate_adaptive_summary">Lower the rate to 30 Hz when the image does not change</string>
     <string name="refresh_rate_adaptive_disabled">Only available at 120 Hz</string>
     <string name="refresh_rate_60">60 Hz</string>
     <string name="refresh_rate_120">120 Hz</string>
-    <string name="refresh_rate_summary_adaptive">120 Hz, adaptive</string>
     <string name="side_switch_title">Side switch</string>
     <string name="side_switch_action_title">Action</string>
     <string name="side_switch_none">Nothing</string>
@@ -77,7 +75,6 @@
     <string name="charging_title">Power</string>
     <string name="charging_summary">Charging, bypass charging and battery health</string>
     <string name="perf_profile_menu_summary">Power saving, balanced or performance</string>
-    <string name="refresh_rate_menu_summary">60 or 120 Hz, adaptive</string>
     <string name="side_switch_menu_summary">What the slide switch on the edge does</string>
     <string name="power_status_charging">Charging</string>
     <string name="power_status_full">Full</string>
@@ -150,11 +147,7 @@
     <string name="sbc_xq_bitrate_512">512 kbps (bitpool 43)</string>
     <string name="sbc_xq_bitrate_552">552 kbps (bitpool 47, recommended)</string>
     <string name="sbc_xq_bitrate_617">617 kbps (bitpool 53)</string>
-    <string name="sbc_xq_bitrate_summary">%1$s. The headphones may limit the bitrate further.</string>
-    <string name="bt_codec_title">Codec</string>
     <string name="bt_codec_auto">Automatic</string>
-    <string name="bt_codec_auto_summary">Automatic: the best codec supported by both devices</string>
-    <string name="bt_peer_codecs_title">Supported by the headphones</string>
     <string name="ldac_quality_title">LDAC quality</string>
     <string name="bt_ldac_default">Default</string>
     <string name="bt_profile_hint">The settings above are saved for %1$s and applied each time it connects.</string>
