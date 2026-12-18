@@ -56,6 +56,10 @@ PRODUCT_COPY_FILES += \
 # Virtual A/B without vendor_boot (stock: ro.virtual_ab.enabled=true, no compression).
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
 
+# The 4.19 kernel has no ufs-bsg node: switch the boot LUN through the UFS
+# query ioctl instead, or setting the active slot fails (OTA and sideload).
+$(call soong_config_set_bool,QTI_GPT_UTILS,USE_BSG_FRAMEWORK,false)
+
 PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti \
     android.hardware.boot-service.qti.recovery \
