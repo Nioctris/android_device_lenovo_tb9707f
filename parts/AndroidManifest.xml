@@ -50,45 +50,18 @@
 
         <activity
             android:name=".display.RefreshRateActivity"
-            android:exported="true"
-            android:label="@string/display_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.display" />
-        </activity>
+            android:exported="false"
+            android:label="@string/display_title" />
 
         <activity
             android:name=".audio.BluetoothAudioActivity"
-            android:exported="true"
-            android:label="@string/bt_audio_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.connect" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/bt_audio_summary" />
-        </activity>
+            android:exported="false"
+            android:label="@string/bt_audio_title" />
 
         <activity
             android:name=".sideswitch.SideSwitchActivity"
-            android:exported="true"
-            android:label="@string/side_switch_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.system" />
-        </activity>
+            android:exported="false"
+            android:label="@string/side_switch_title" />
 
         <!-- Applies the saved headphones profile on connection -->
         <receiver
@@ -111,32 +84,13 @@
 
         <activity
             android:name=".perf.PerfProfileActivity"
-            android:exported="true"
-            android:label="@string/perf_profile_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.battery" />
-        </activity>
+            android:exported="false"
+            android:label="@string/perf_profile_title" />
 
         <activity
             android:name=".charging.ChargingActivity"
-            android:exported="true"
-            android:label="@string/charging_title">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.battery" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/charging_summary" />
-        </activity>
+            android:exported="false"
+            android:label="@string/charging_title" />
 
         <!-- Long press on any of our tiles. SystemUI resolves this action per
              package, not per tile, so a single activity routes by tile. -->
