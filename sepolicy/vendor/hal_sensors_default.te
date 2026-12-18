@@ -1,0 +1,4 @@
+# The stock SAR sensor driver mirrors every proximity sample into
+# persist.vendor.radio.psensor.rawdata for the modem. Persistent props are
+# written to /data on each change, so keep it denied and quiet.
+dontaudit hal_sensors_default property_socket:sock_file write;

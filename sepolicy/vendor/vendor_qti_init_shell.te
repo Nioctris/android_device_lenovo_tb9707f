@@ -1,0 +1,3 @@
+# init.qti.chg_policy.sh hands every battery node to system, including
+# the two charging controls LenovoParts writes.
+allow vendor_qti_init_shell vendor_sysfs_lenovo_charge_ctl:file setattr;

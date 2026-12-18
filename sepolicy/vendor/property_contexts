@@ -6,3 +6,7 @@ persist.vendor.main_front_awb.   u:object_r:vendor_camera_prop:s0
 
 # Dolby
 vendor.dolby.                    u:object_r:vendor_dolby_prop:s0
+
+# Lenovo camera feature switches (read by vendor init triggers)
+persist.lenovo.camera.           u:object_r:vendor_camera_prop:s0
+persist.lenovo.tblenovo.         u:object_r:vendor_camera_prop:s0

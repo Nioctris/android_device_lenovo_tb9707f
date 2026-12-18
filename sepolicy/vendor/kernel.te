@@ -1,0 +1,3 @@
+# devtmpfs creates its nodes before init relabels /dev.
+dontaudit kernel device:dir write;
+dontaudit kernel device:blk_file getattr;

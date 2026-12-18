@@ -3,3 +3,6 @@ allow hal_power_default proc_touchpanel:file rw_file_perms;
 
 # Top-app schedtune boost (TASchedtuneBoost in powerhint.json)
 allow hal_power_default cgroup:file rw_file_perms;
+
+# PM QoS requests from the power HAL (/dev/cpu_dma_latency)
+allow hal_power_default vendor_latency_device:chr_file rw_file_perms;
