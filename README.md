@@ -58,9 +58,12 @@ First installation:
    for Android 17 (arm64) the same way, and let the recovery reboot it.
 6. Reboot system. The first boot takes a few minutes.
 
-Updates: sideload the next zip from the recovery. It goes to the other A/B
-slot and keeps your data. Over-the-air updates through the built-in Updater
-are not set up yet.
+Updates: Settings > System > System update finds, downloads and installs new
+builds. Sideloading the next zip from the recovery works too. Either way the
+update goes to the other A/B slot and keeps your data. The Updater asks
+`y700-ota.duckdns.org` for the build list (that server sees the device's IP
+address, build type and current build number) and downloads the zip from
+GitHub Releases.
 A build signed with other keys (an official or another unofficial build)
 needs a data wipe.
 
