@@ -136,7 +136,8 @@ re-signed with the rest.
 
 ### Optional: Google apps and face unlock
 
-Neither is part of a default build.
+Neither is part of a build made from the manifest above. The released builds
+include face unlock, but no Google apps.
 
 - Google apps: add MindTheGapps and build with `WITH_GMS=true`
   (the blobs are in Git LFS, run `git lfs pull` in `vendor/gapps`).
@@ -172,7 +173,8 @@ Working:
   accelerometer, gyro, compass, light, proximity), dual haptic motors
 - Speakers (CS35L45, stock gain and speaker protection), built-in
   microphones, 3.5 mm headset with microphone, Dolby Atmos
-- Rear camera (photo, video), front camera, optional face unlock
+- Rear camera (photo, video), front camera, face unlock (in the released
+  builds, see above)
 - Charging, charging limit, bypass charging, deep sleep; the battery level
   comes from the pack's BQ27541 gauge, as on stock
 - Side switch (see Legion Extras below)
