@@ -1,0 +1,15 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+on post-fs-data
+    setprop sys.other_slot.os unknown
+    start other_slot_check
+
+service other_slot_check /system_ext/bin/other_slot_check.sh
+    user root
+    group root
+    disabled
+    oneshot

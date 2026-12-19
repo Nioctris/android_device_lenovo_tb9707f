@@ -1,0 +1,145 @@
+diff --git a/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt b/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt
+index 126a7a4..114aa6a 100644
+--- a/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt
++++ b/app/src/main/java/org/lineageos/updater/deviceinfo/DeviceInfoUtils.kt
+@@ -17,6 +17,7 @@ object DeviceInfoUtils : SettingsLibDeviceInfoUtils() {
+     private const val PROP_BUILD_VERSION = "ro.lineage.build.version"
+     private const val PROP_BUILD_VERSION_INCREMENTAL = "ro.build.version.incremental"
+     private const val PROP_DEVICE = "ro.lineage.device"
++    private const val PROP_OTHER_SLOT_OS = "sys.other_slot.os"
+     private const val PROP_NEXT_DEVICE = "ro.updater.next_device"
+     private const val PROP_RELEASE_TYPE = "ro.lineage.releasetype"
+     private const val PROP_UPDATER_ALLOW_DOWNGRADING = "lineage.updater.allow_downgrading"
+@@ -57,6 +58,14 @@ object DeviceInfoUtils : SettingsLibDeviceInfoUtils() {
+     val isMajorUpdateAllowed: Boolean
+         get() = SystemProperties.getBoolean(PROP_ALLOW_MAJOR_UPGRADES, false)
+ 
++    /**
++     * Whether the inactive slot may hold something else than Android. Installing an update would
++     * make it unbootable. Devices without the check don't set the property.
++     */
++    @JvmStatic
++    val isOtherSlotForeign: Boolean
++        get() = SystemProperties.get(PROP_OTHER_SLOT_OS, "") !in setOf("", "android", "empty")
++
+     @JvmStatic
+     var isRecoveryUpdateEnabled: Boolean
+         get() = SystemProperties.getBoolean(PROP_UPDATE_RECOVERY, false)
+diff --git a/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt b/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt
+index 8c0ab12..2d959e6 100644
+--- a/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt
++++ b/app/src/main/java/org/lineageos/updater/updates/action/UpdateActionHandler.kt
+@@ -165,6 +165,12 @@ class UpdateActionHandler(
+                         }
+                     }
+ 
++                    InstallUtils.BlockedReason.OTHER_SLOT_FOREIGN -> {
++                        title = activity.getString(R.string.blocked_update_dialog_title)
++                        message =
++                            AnnotatedString(activity.getString(R.string.blocked_update_dialog_message_other_slot))
++                    }
++
+                     InstallUtils.BlockedReason.NONE -> return
+                 }
+ 
+diff --git a/app/src/main/java/org/lineageos/updater/updates/state/UpdateItemStateMapper.kt b/app/src/main/java/org/lineageos/updater/updates/state/UpdateItemStateMapper.kt
+index 1b97368..91059d8 100644
+--- a/app/src/main/java/org/lineageos/updater/updates/state/UpdateItemStateMapper.kt
++++ b/app/src/main/java/org/lineageos/updater/updates/state/UpdateItemStateMapper.kt
+@@ -191,6 +191,7 @@ class UpdateItemStateMapper(
+             installNote = when (state.installBlockedReason) {
+                 InstallUtils.BlockedReason.DOWNGRADE -> R.string.list_downgrade_blocked
+                 InstallUtils.BlockedReason.VERSION_UNSUPPORTED -> R.string.list_major_upgrade_recovery_install
++                InstallUtils.BlockedReason.OTHER_SLOT_FOREIGN -> R.string.list_other_slot_blocked
+                 InstallUtils.BlockedReason.NONE -> R.string.list_full_install
+             },
+             progress = progress,
+diff --git a/app/src/main/java/org/lineageos/updater/util/InstallUtils.kt b/app/src/main/java/org/lineageos/updater/util/InstallUtils.kt
+index 4a0da3c..26d1929 100644
+--- a/app/src/main/java/org/lineageos/updater/util/InstallUtils.kt
++++ b/app/src/main/java/org/lineageos/updater/util/InstallUtils.kt
+@@ -18,7 +18,7 @@ object InstallUtils {
+     }.getOrDefault(false)
+ 
+     enum class BlockedReason {
+-        NONE, DOWNGRADE, VERSION_UNSUPPORTED
++        NONE, DOWNGRADE, VERSION_UNSUPPORTED, OTHER_SLOT_FOREIGN
+     }
+ 
+     @JvmStatic
+@@ -30,6 +30,9 @@ object InstallUtils {
+         !DeviceInfoUtils.isMajorUpdateAllowed &&
+                 update.osSdkLevel > DeviceInfoUtils.sdkLevel -> BlockedReason.VERSION_UNSUPPORTED
+ 
++        DeviceInfoUtils.isABDevice &&
++                DeviceInfoUtils.isOtherSlotForeign -> BlockedReason.OTHER_SLOT_FOREIGN
++
+         else -> BlockedReason.NONE
+     }
+ 
+diff --git a/app/src/main/res/values-de/strings.xml b/app/src/main/res/values-de/strings.xml
+index f14f52b..1d4c3a4 100644
+--- a/app/src/main/res/values-de/strings.xml
++++ b/app/src/main/res/values-de/strings.xml
+@@ -73,4 +73,6 @@
+     <string name="local_update_import_progress">Lokales Update wird importiert\u2026</string>
+     <string name="local_update_import_failure">Fehler beim Importieren des lokalen Updates</string>
+     <string name="local_update_name">Lokales Update</string>
++    <string name="list_other_slot_blocked">Der andere Slot enthält ein anderes Betriebssystem. Nach der Installation dieses Updates würde es nicht mehr starten.</string>
++    <string name="blocked_update_dialog_message_other_slot">Updates werden in den anderen System-Slot installiert. Dieser enthält ein anderes Betriebssystem oder konnte nicht geprüft werden. Dieses Update kann daher nicht über die Updater-App installiert werden.\n\nUm jenes System zu ersetzen, installiere das Update über das Recovery.</string>
+ </resources>
+diff --git a/app/src/main/res/values-pl/strings.xml b/app/src/main/res/values-pl/strings.xml
+index f37c3fb..911251b 100644
+--- a/app/src/main/res/values-pl/strings.xml
++++ b/app/src/main/res/values-pl/strings.xml
+@@ -133,4 +133,6 @@
+     <string name="local_update_import_success_message">Data kompilacji: <xliff:g id="build_date" example="Apr 27">%1$s</xliff:g>\n\nDotknij importowanej aktualizacji, aby wyświetlić dostępne możliwości.</string>
+     <string name="local_update_import_failure">Nie udało się zaimportować aktualizacji lokalnej</string>
+     <string name="local_update_name">Aktualizacja lokalna</string>
++    <string name="list_other_slot_blocked">Drugi slot zawiera inny system operacyjny. Po zainstalowaniu tej aktualizacji przestałby się uruchamiać.</string>
++    <string name="blocked_update_dialog_message_other_slot">Aktualizacje są instalowane w drugim slocie systemowym. Zawiera on inny system operacyjny lub nie udało się go sprawdzić, dlatego tej aktualizacji nie można zainstalować za pomocą aplikacji.\n\nAby zastąpić tamten system, zainstaluj aktualizację z poziomu recovery.</string>
+ </resources>
+diff --git a/app/src/main/res/values-ru/strings.xml b/app/src/main/res/values-ru/strings.xml
+index f40f688..ab95c9e 100644
+--- a/app/src/main/res/values-ru/strings.xml
++++ b/app/src/main/res/values-ru/strings.xml
+@@ -133,4 +133,6 @@
+     <string name="local_update_import_success_message">Дата сборки: <xliff:g id="build_date" example="Apr 27">%1$s</xliff:g>\n\tНажмите на импортированное обновление, чтобы просмотреть доступные действия.</string>
+     <string name="local_update_import_failure">Не удалось импортировать локальное обновление</string>
+     <string name="local_update_name">Локальное обновление</string>
++    <string name="list_other_slot_blocked">Во втором слоте находится другая операционная система. После установки этого обновления она перестанет загружаться.</string>
++    <string name="blocked_update_dialog_message_other_slot">Обновления устанавливаются во второй системный слот. В нём находится другая операционная система или его не удалось проверить, поэтому установить это обновление через приложение невозможно.\n\nЧтобы заменить ту систему, установите обновление через рекавери.</string>
+ </resources>
+diff --git a/app/src/main/res/values-uk/strings.xml b/app/src/main/res/values-uk/strings.xml
+index a56f2bb..f18a9ba 100644
+--- a/app/src/main/res/values-uk/strings.xml
++++ b/app/src/main/res/values-uk/strings.xml
+@@ -49,4 +49,6 @@
+     <string name="blocked_update_dialog_message">Це оновлення не можна інсталювати за допомогою штатного оновлювача.  Будь ласка, прочитайте <xliff:g id="info_url">%1$s</xliff:g> для отримання додаткової інформації.</string>
+     <string name="new_updates_channel_title">Нові оновлення</string>
+     <string name="ongoing_channel_title">Поточні завантаження</string>
++    <string name="list_other_slot_blocked">У другому слоті міститься інша операційна система. Після встановлення цього оновлення вона перестане завантажуватися.</string>
++    <string name="blocked_update_dialog_message_other_slot">Оновлення встановлюються в інший системний слот. У ньому міститься інша операційна система або його не вдалося перевірити, тому встановити це оновлення через застосунок неможливо.\n\nЩоб замінити ту систему, установіть оновлення через рекавері.</string>
+ </resources>
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index 435c066..71e5e85 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -132,4 +132,6 @@
+     <string name="local_update_import_success_message">构建日期：<xliff:g id="build_date" example="Apr 27">%1$s</xliff:g>\n\n点击已导入的更新以查看可用操作。</string>
+     <string name="local_update_import_failure">导入本地更新失败</string>
+     <string name="local_update_name">本地更新</string>
++    <string name="list_other_slot_blocked">另一个槽位中装有其他操作系统。安装此更新后，该系统将无法启动。</string>
++    <string name="blocked_update_dialog_message_other_slot">更新会安装到另一个系统槽位。该槽位中装有其他操作系统，或无法检查其内容，因此无法通过更新应用安装此更新。\n\n如需替换该系统，请通过 Recovery 安装更新。</string>
+ </resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index df56e15..ea565c1 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -191,4 +191,6 @@
+     <string name="local_update_import_success_message">Build date: <xliff:g id="build_date" example="Apr 27">%1$s</xliff:g>\n\nTap the imported update to view available actions.</string>
+     <string name="local_update_import_failure">Failed to import local update</string>
+     <string name="local_update_name">Local update</string>
++    <string name="list_other_slot_blocked">The other slot holds another operating system. Installing this update would make it unbootable.</string>
++    <string name="blocked_update_dialog_message_other_slot">Updates are installed to the other system slot. It holds another operating system, or it could not be checked, so this update cannot be installed using the updater app.\n\nTo replace that system, install the update from the recovery.</string>
+ </resources>

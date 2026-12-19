@@ -64,6 +64,17 @@ are not set up yet.
 A build signed with other keys (an official or another unofficial build)
 needs a data wipe.
 
+Another system in the other slot (for example U-Boot and a Linux
+distribution): an update replaces `boot`, `dtbo`, `vbmeta`, `vbmeta_system`
+and `recovery` of that slot, so the other system would no longer boot. The Updater refuses to
+install then, and the recovery asks first. To keep both systems, don't
+sideload: extract the images from the zip's `payload.bin` (for example with
+payload-dumper-go) and flash them to the slot LineageOS runs from. With
+LineageOS running, `adb reboot fastboot`, check that
+`fastboot getvar current-slot` names its slot, and `fastboot flash` each of
+`boot`, `dtbo`, `vbmeta`, `vbmeta_system`, `recovery`, `system`,
+`system_ext`, `product`, `vendor` and `odm`. Such an update has no fallback slot: back up first.
+
 Going back to stock: flash a stock ZUI package with the Lenovo
 tools (or QFIL) and relock the bootloader only after that.
 

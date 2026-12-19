@@ -266,6 +266,7 @@ PRODUCT_PACKAGES += \
     init.recovery.qcom.rc \
     init.target.rc \
     init.tb9707f.rc \
+    other_slot_check.sh \
     ueventd.qcom.rc
 
 # Touchscreen in the recovery: the Novatek driver downloads its firmware at

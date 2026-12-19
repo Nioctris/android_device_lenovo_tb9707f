@@ -1,3 +1,61 @@
+diff --git a/install/install.cpp b/install/install.cpp
+index 2e8b7655..f3fa3903 100644
+--- a/install/install.cpp
++++ b/install/install.cpp
+@@ -69,6 +69,7 @@ bool ask_to_cancel_ota(Device* device);
+ bool ask_to_continue_unverified(Device* device);
+ bool ask_to_continue_downgrade(Device* device);
+ bool ask_to_continue_spl_downgrade(Device* device);
++bool ask_to_overwrite_other_slot(Device* device);
+ 
+ static constexpr int kRecoveryApiVersion = 3;
+ // We define RECOVERY_API_VERSION in Android.mk, which will be picked up by build system and packed
+@@ -398,6 +399,32 @@ static bool PerformPowerwashIfRequired(ZipArchiveHandle zip, Device *device) {
+   return true;
+ }
+ 
++// Whether the inactive slot may hold something else than Android, like U-Boot for a Linux
++// distribution. U-Boot comes in an Android boot image too, but without a ramdisk and without the
++// androidboot options.
++static bool IsOtherSlotForeign() {
++  const auto slot = android::base::GetProperty("ro.boot.slot_suffix", "");
++  if (slot != "_a" && slot != "_b") {
++    LOG(ERROR) << "Unknown active slot '" << slot << "'";
++    return true;
++  }
++  const std::string path =
++      std::string("/dev/block/by-name/boot") + (slot == "_a" ? "_b" : "_a");
++  android::base::unique_fd fd(open(path.c_str(), O_RDONLY | O_CLOEXEC));
++  std::string header(4096, '\0');
++  if (fd == -1 || !android::base::ReadFully(fd, header.data(), header.size())) {
++    PLOG(ERROR) << "Failed to read " << path;
++    return true;
++  }
++
++  static constexpr size_t kRamdiskSizeOffset = 16;
++  const std::string zeros(header.size(), '\0');
++  if (header == zeros) return false;  // Nothing to lose.
++  return !android::base::StartsWith(header, "ANDROID!") ||
++         header.compare(kRamdiskSizeOffset, 4, zeros, 0, 4) == 0 ||
++         header.find("androidboot.") == std::string::npos;
++}
++
+ // If the package contains an update binary, extract it and run it.
+ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
+                                      std::vector<std::string>* log_buffer, int retry_count,
+@@ -472,6 +499,12 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
+     }
+   }
+ 
++  if (package_is_ab && IsOtherSlotForeign() &&
++      !(ui->IsTextVisible() && ask_to_overwrite_other_slot(device))) {
++    LOG(ERROR) << "Denying OTA because the other slot doesn't hold Android";
++    return INSTALL_ERROR;
++  }
++
+   if (!package_is_ab && !logical_partitions_mapped()) {
+     CreateSnapshotPartitions();
+     map_logical_partitions();
 diff --git a/minui/graphics_drm.cpp b/minui/graphics_drm.cpp
 index bc732119..f787ce40 100644
 --- a/minui/graphics_drm.cpp
@@ -304,6 +362,25 @@ index a8c9886e..8caba61e 100644
      int current_buffer{ 0 };
      drmModeCrtc* monitor_crtc{ nullptr };
      drmModeConnector* monitor_connector{ nullptr };
+diff --git a/recovery.cpp b/recovery.cpp
+index 44c7261f..e6a2625e 100644
+--- a/recovery.cpp
++++ b/recovery.cpp
+@@ -209,6 +209,14 @@ bool ask_to_continue_spl_downgrade(Device* device) {
+   }
+ }
+ 
++bool ask_to_overwrite_other_slot(Device* device) {
++  device->GetUI()->SetProgressType(RecoveryUI::EMPTY);
++  return yes_no(device,
++      "WARNING: The other slot holds another operating system, or it could not be checked. "
++      "This package installs to that slot, and the other system will no longer boot.",
++      "Install anyway?");
++}
++
+ static bool ask_to_wipe_data(Device* device) {
+   std::vector<std::string> headers{ "Format user data?", "This includes internal storage.", "THIS CANNOT BE UNDONE!" };
+   std::vector<std::string> items{ " Cancel", " Format data" };
 diff --git a/volclient.h b/volclient.h
 index e5340684..012a7def 100644
 --- a/volclient.h

@@ -35,6 +35,14 @@ sh_binary {
     vendor: true,
 }
 
+// What the inactive A/B slot boots, for the Updater
+sh_binary {
+    name: "other_slot_check.sh",
+    src: "bin/other_slot_check.sh",
+    init_rc: ["etc/other_slot_check.rc"],
+    system_ext_specific: true,
+}
+
 // fstab
 prebuilt_etc {
     name: "fstab.qcom",
