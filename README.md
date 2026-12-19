@@ -11,6 +11,8 @@
 
 Target: `lineage_tb9707f`, LineageOS 24.0.
 
+Questions and bug reports: [XDA thread](https://xdaforums.com/t/rom-unofficial-17-gen-1-lineageos-24-0-for-legion-y700-2022-tb-9707f.4813616/).
+
 ## Installation
 
 Unofficial builds are signed with their own keys. A release contains the
