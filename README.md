@@ -54,8 +54,12 @@ First installation:
    ```
 
    The recovery checks the zip signature against the build's key.
-5. Optional: Google apps. Before the first boot, sideload MindTheGapps
-   for Android 17 (arm64) the same way, and let the recovery reboot it.
+5. Optional: Google apps. Before the first boot, sideload
+   [MindTheGapps for Android 17 (arm64)](https://github.com/MindTheGapps/17.0.0-arm64/releases/latest)
+   the same way, and let the recovery reboot it. The zip is signed with the
+   MindTheGapps key, so the recovery warns about the signature: choose Yes.
+   This zip has not been tested here; a build with the same project's
+   Google apps built in was.
 6. Reboot system. The first boot takes a few minutes.
 
 Updates: Settings > System > System update finds, downloads and installs new
