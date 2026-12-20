@@ -104,6 +104,13 @@
     <string name="power_card_charger">Ładowarka</string>
     <string name="power_card_pumps">Układy szybkiego ładowania</string>
     <string name="power_card_temp">Temperatura baterii</string>
+    <string name="power_health_good">W normie</string>
+    <string name="power_health_cold">Zimna</string>
+    <string name="power_health_cool">Chłodna</string>
+    <string name="power_health_warm">Ciepła</string>
+    <string name="power_health_hot">Gorąca</string>
+    <string name="power_health_overheat">Przegrzanie</string>
+    <string name="power_health_fault">Usterka baterii</string>
     <string name="power_card_capacity">Pojemność baterii</string>
     <string name="power_capacity_detail">%1$d z %2$d mAh · %3$d cykli</string>
     <string name="power_pump_on">Pracują</string>

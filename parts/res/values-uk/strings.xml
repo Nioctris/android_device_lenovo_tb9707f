@@ -107,6 +107,13 @@
     <string name="power_card_charger">Зарядний пристрій</string>
     <string name="power_card_pumps">Мікросхеми швидкого заряджання</string>
     <string name="power_card_temp">Температура акумулятора</string>
+    <string name="power_health_good">У нормі</string>
+    <string name="power_health_cold">Холодний</string>
+    <string name="power_health_cool">Прохолодний</string>
+    <string name="power_health_warm">Теплий</string>
+    <string name="power_health_hot">Гарячий</string>
+    <string name="power_health_overheat">Перегрів</string>
+    <string name="power_health_fault">Несправність акумулятора</string>
     <string name="power_card_capacity">Ємність акумулятора</string>
     <string name="power_capacity_detail">%1$d з %2$d мА·год · %3$d циклів</string>
     <string name="power_pump_on">Працюють</string>

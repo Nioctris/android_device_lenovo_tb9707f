@@ -155,6 +155,17 @@ private fun powerMetrics(context: Context, s: PowerStats?): List<Metric> {
         "Not charging" -> str(R.string.power_status_not_charging)
         else -> str(R.string.power_status_discharging)
     }
+    // The kernel's power_supply_health_text
+    val health = when (s.health) {
+        null, "Unknown" -> null
+        "Good" -> str(R.string.power_health_good)
+        "Cold" -> str(R.string.power_health_cold)
+        "Cool" -> str(R.string.power_health_cool)
+        "Warm" -> str(R.string.power_health_warm)
+        "Hot" -> str(R.string.power_health_hot)
+        "Overheat" -> str(R.string.power_health_overheat)
+        else -> str(R.string.power_health_fault)
+    }
     val mode = when {
         !s.usbPresent -> null
         s.bypass -> str(R.string.power_mode_bypass)
@@ -194,7 +205,7 @@ private fun powerMetrics(context: Context, s: PowerStats?): List<Metric> {
             str(R.string.power_card_power_detail, amps(s.batteryUa), volts(s.batteryUv))),
         charger,
         pumps,
-        Metric(str(R.string.power_card_temp), celsius(s.batteryTemp), s.health),
+        Metric(str(R.string.power_card_temp), celsius(s.batteryTemp), health),
         capacity,
     )
 }

@@ -104,6 +104,13 @@
     <string name="power_card_charger">充电器</string>
     <string name="power_card_pumps">快充芯片</string>
     <string name="power_card_temp">电池温度</string>
+    <string name="power_health_good">正常</string>
+    <string name="power_health_cold">过冷</string>
+    <string name="power_health_cool">偏凉</string>
+    <string name="power_health_warm">偏热</string>
+    <string name="power_health_hot">很热</string>
+    <string name="power_health_overheat">过热</string>
+    <string name="power_health_fault">电池故障</string>
     <string name="power_card_capacity">电池容量</string>
     <string name="power_capacity_detail">%1$d / %2$d mAh · %3$d 次循环</string>
     <string name="power_pump_on">工作中</string>

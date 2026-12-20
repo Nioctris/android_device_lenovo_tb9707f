@@ -104,6 +104,13 @@
     <string name="power_card_charger">Ladegerät</string>
     <string name="power_card_pumps">Schnellladechips</string>
     <string name="power_card_temp">Akkutemperatur</string>
+    <string name="power_health_good">Normal</string>
+    <string name="power_health_cold">Kalt</string>
+    <string name="power_health_cool">Kühl</string>
+    <string name="power_health_warm">Warm</string>
+    <string name="power_health_hot">Heiß</string>
+    <string name="power_health_overheat">Überhitzt</string>
+    <string name="power_health_fault">Akkufehler</string>
     <string name="power_card_capacity">Akkukapazität</string>
     <string name="power_capacity_detail">%1$d von %2$d mAh · %3$d Zyklen</string>
     <string name="power_pump_on">In Betrieb</string>

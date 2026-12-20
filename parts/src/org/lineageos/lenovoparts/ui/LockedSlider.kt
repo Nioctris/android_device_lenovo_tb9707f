@@ -7,9 +7,8 @@ package org.lineageos.lenovoparts.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
@@ -32,7 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -56,7 +58,9 @@ fun LockedSlider(
 ) {
     var drag by remember(value, locked) { mutableFloatStateOf(value.toFloat()) }
     val haptic = LocalHapticFeedback.current
-    val hatch = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    // Warning yellow, darker on light surfaces to stay readable.
+    val hatch = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFFC98A00)
+        else Color(0xFFFAC846)
     val span = (range.last - range.first).toFloat()
     // Same surface as the SPA items around it in a category.
     Column(

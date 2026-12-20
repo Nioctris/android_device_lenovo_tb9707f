@@ -105,6 +105,13 @@
     <string name="power_card_charger">Charger</string>
     <string name="power_card_pumps">Fast charging chips</string>
     <string name="power_card_temp">Battery temperature</string>
+    <string name="power_health_good">Normal</string>
+    <string name="power_health_cold">Cold</string>
+    <string name="power_health_cool">Cool</string>
+    <string name="power_health_warm">Warm</string>
+    <string name="power_health_hot">Hot</string>
+    <string name="power_health_overheat">Overheating</string>
+    <string name="power_health_fault">Battery fault</string>
     <string name="power_card_capacity">Battery capacity</string>
     <string name="power_capacity_detail">%1$d of %2$d mAh · %3$d cycles</string>
     <string name="power_pump_on">Working</string>

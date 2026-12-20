@@ -105,6 +105,13 @@
     <string name="power_card_charger">Зарядное устройство</string>
     <string name="power_card_pumps">Чипы быстрой зарядки</string>
     <string name="power_card_temp">Температура батареи</string>
+    <string name="power_health_good">В норме</string>
+    <string name="power_health_cold">Холодная</string>
+    <string name="power_health_cool">Прохладная</string>
+    <string name="power_health_warm">Тёплая</string>
+    <string name="power_health_hot">Горячая</string>
+    <string name="power_health_overheat">Перегрев</string>
+    <string name="power_health_fault">Неисправность батареи</string>
     <string name="power_card_capacity">Ёмкость батареи</string>
     <string name="power_capacity_detail">%1$d из %2$d мА·ч · %3$d циклов</string>
     <string name="power_pump_on">Работают</string>
