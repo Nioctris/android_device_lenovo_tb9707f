@@ -6,8 +6,11 @@
 <resources>
     <string name="refresh_rate_fixed_title">Bildwiederholrate</string>
     <string name="refresh_rate_adaptive_title">Adaptive Bildwiederholrate</string>
-    <string name="refresh_rate_adaptive_summary">Auf 30 Hz senken, wenn sich das Bild nicht ändert</string>
+    <string name="refresh_rate_adaptive_summary">Auf 60 Hz senken, wenn sich das Bild nicht ändert</string>
     <string name="refresh_rate_adaptive_disabled">Nur bei 120 Hz verfügbar</string>
+    <string name="refresh_rate_idle_title">Auf 30 Hz senken</string>
+    <string name="refresh_rate_idle_summary">Spart etwas Energie. Deaktivieren, wenn der Bildschirm flackert</string>
+    <string name="refresh_rate_idle_disabled">Erfordert die adaptive Bildwiederholrate</string>
     <string name="side_switch_title">Seitlicher Schalter</string>
     <string name="side_switch_action_title">Aktion</string>
     <string name="side_switch_none">Keine</string>

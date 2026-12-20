@@ -6,8 +6,11 @@
 <resources>
     <string name="refresh_rate_fixed_title">Częstotliwość odświeżania</string>
     <string name="refresh_rate_adaptive_title">Adaptacyjna częstotliwość</string>
-    <string name="refresh_rate_adaptive_summary">Obniżaj do 30 Hz, gdy obraz się nie zmienia</string>
+    <string name="refresh_rate_adaptive_summary">Obniżaj do 60 Hz, gdy obraz się nie zmienia</string>
     <string name="refresh_rate_adaptive_disabled">Dostępne tylko przy 120 Hz</string>
+    <string name="refresh_rate_idle_title">Obniżaj do 30 Hz</string>
+    <string name="refresh_rate_idle_summary">Nieco oszczędza energię. Wyłącz, jeśli ekran migocze</string>
+    <string name="refresh_rate_idle_disabled">Wymaga adaptacyjnej częstotliwości</string>
     <string name="side_switch_title">Przełącznik boczny</string>
     <string name="side_switch_action_title">Działanie</string>
     <string name="side_switch_none">Nic</string>

@@ -11,6 +11,7 @@ import android.content.Intent;
 
 import org.lineageos.lenovoparts.charging.BypassCharging;
 import org.lineageos.lenovoparts.charging.ChargingPower;
+import org.lineageos.lenovoparts.display.RefreshRate;
 import org.lineageos.lenovoparts.display.RefreshRateOverlay;
 import org.lineageos.lenovoparts.perf.PerfProfile;
 
@@ -26,6 +27,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
             BypassCharging.restore(context);
             ChargingPower.restore(context);
             PerfProfile.restore(context);
+            RefreshRate.restore(context);
             RefreshRateOverlay.restore(context);
             result.finish();
         }).start();

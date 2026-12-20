@@ -5,9 +5,7 @@
 
 package org.lineageos.lenovoparts.display
 
-import android.content.Context
 import android.os.Bundle
-import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -38,30 +36,6 @@ import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.rememberSystemSettings
 
-private const val MIN_REFRESH_RATE = "min_refresh_rate"
-private const val PEAK_REFRESH_RATE = "peak_refresh_rate"
-private const val LOW = 60f
-private const val HIGH = 120f
-/* Lowest rate the panel's touch controller has a scan table for. */
-private const val IDLE = 30f
-
-private data class RefreshRate(val high: Boolean, val adaptive: Boolean)
-
-private fun read(context: Context): RefreshRate {
-    val cr = context.contentResolver
-    val peak = Settings.System.getFloat(cr, PEAK_REFRESH_RATE, HIGH)
-    val min = Settings.System.getFloat(cr, MIN_REFRESH_RATE, 0f)
-    val high = peak > LOW + 1f
-    return RefreshRate(high, high && min < HIGH - 1f)
-}
-
-private fun write(context: Context, rate: RefreshRate) {
-    val cr = context.contentResolver
-    val min = if (!rate.high) LOW else if (rate.adaptive) IDLE else HIGH
-    Settings.System.putFloat(cr, MIN_REFRESH_RATE, min)
-    Settings.System.putFloat(cr, PEAK_REFRESH_RATE, if (rate.high) HIGH else LOW)
-}
-
 /** Refresh rate, screen color and test images. */
 object DisplayPageProvider : SettingsPageProvider {
     override val name = "Display"
@@ -86,7 +60,8 @@ object DisplayPageProvider : SettingsPageProvider {
 @Composable
 private fun RefreshRateSettings() {
     val context = LocalContext.current
-    val rate by rememberSystemSettings(MIN_REFRESH_RATE, PEAK_REFRESH_RATE) { read(it) }
+    val rate by rememberSystemSettings(
+        RefreshRate.MIN_SETTING, RefreshRate.PEAK_SETTING) { RefreshRate.read(it) }
     val selected = remember { mutableIntStateOf(0) }
     selected.intValue = if (rate.high) 1 else 0
     var overlay by remember { mutableStateOf(RefreshRateOverlay.isShown()) }
@@ -99,7 +74,7 @@ private fun RefreshRateSettings() {
         )
         override val selectedId: IntState = selected
         override val onIdSelected: (Int) -> Unit = {
-            write(context, rate.copy(high = it == 1))
+            rate.copy(high = it == 1).write(context)
         }
     })
     Category {
@@ -112,7 +87,19 @@ private fun RefreshRateSettings() {
             override val checked = { rate.adaptive }
             override val changeable = { rate.high }
             override val onCheckedChange: (Boolean) -> Unit = {
-                write(context, rate.copy(adaptive = it))
+                rate.copy(adaptive = it).write(context)
+            }
+        })
+        SwitchPreference(object : SwitchPreferenceModel {
+            override val title = context.getString(R.string.refresh_rate_idle_title)
+            override val summary = {
+                context.getString(if (rate.adaptive) R.string.refresh_rate_idle_summary
+                    else R.string.refresh_rate_idle_disabled)
+            }
+            override val checked = { rate.deepIdle }
+            override val changeable = { rate.adaptive }
+            override val onCheckedChange: (Boolean) -> Unit = {
+                rate.copy(deepIdle = it).write(context)
             }
         })
         SwitchPreference(object : SwitchPreferenceModel {

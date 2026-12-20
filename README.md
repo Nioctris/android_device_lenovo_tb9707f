@@ -171,7 +171,7 @@ include face unlock, but no Google apps.
 
 Working:
 
-- Display 60/120 Hz and adaptive refresh (down to 30 Hz on static content),
+- Display 60/120 Hz and adaptive refresh (60 Hz on static content, 30 Hz optional),
   brightness and auto-brightness, LiveDisplay picture adjustment and color
   calibration
 - Touch (stock Novatek firmware), pen input, double-tap to wake

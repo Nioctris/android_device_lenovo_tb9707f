@@ -6,8 +6,11 @@
 <resources>
     <string name="refresh_rate_fixed_title">刷新率</string>
     <string name="refresh_rate_adaptive_title">自适应刷新率</string>
-    <string name="refresh_rate_adaptive_summary">画面静止时将刷新率降至 30 Hz</string>
+    <string name="refresh_rate_adaptive_summary">画面静止时将刷新率降至 60 Hz</string>
     <string name="refresh_rate_adaptive_disabled">仅在 120 Hz 时可用</string>
+    <string name="refresh_rate_idle_title">降至 30 Hz</string>
+    <string name="refresh_rate_idle_summary">可略微省电。如果屏幕闪烁，请关闭</string>
+    <string name="refresh_rate_idle_disabled">需要开启自适应刷新率</string>
     <string name="side_switch_title">侧边开关</string>
     <string name="side_switch_action_title">操作</string>
     <string name="side_switch_none">无</string>

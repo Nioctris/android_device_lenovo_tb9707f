@@ -6,8 +6,11 @@
 <resources>
     <string name="refresh_rate_fixed_title">Частота оновлення</string>
     <string name="refresh_rate_adaptive_title">Адаптивна частота</string>
-    <string name="refresh_rate_adaptive_summary">Знижувати частоту до 30 Гц, коли зображення не змінюється</string>
+    <string name="refresh_rate_adaptive_summary">Знижувати частоту до 60 Гц, коли зображення не змінюється</string>
     <string name="refresh_rate_adaptive_disabled">Доступно лише за 120 Гц</string>
+    <string name="refresh_rate_idle_title">Знижувати до 30 Гц</string>
+    <string name="refresh_rate_idle_summary">Трохи заощаджує заряд. Вимкніть, якщо екран мерехтить</string>
+    <string name="refresh_rate_idle_disabled">Потрібна адаптивна частота</string>
     <string name="refresh_rate_60">60 Гц</string>
     <string name="refresh_rate_120">120 Гц</string>
     <string name="side_switch_title">Перемикач на торці</string>

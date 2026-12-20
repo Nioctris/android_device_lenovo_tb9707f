@@ -18,6 +18,7 @@ import android.util.Log
 import android.widget.Toast
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.charging.BypassCharging
+import org.lineageos.lenovoparts.display.RefreshRate
 import org.lineageos.lenovoparts.overlay.StatsOverlay
 import org.lineageos.lenovoparts.perf.PerfProfile
 
@@ -174,6 +175,7 @@ object SideSwitchActions {
                 if (parts and GAME_120HZ != 0) {
                     Settings.System.putString(cr, MIN_REFRESH, prefs.getString("min_hz", null))
                     Settings.System.putString(cr, PEAK_REFRESH, prefs.getString("peak_hz", null))
+                    RefreshRate.restore(context)
                 }
                 if (parts and GAME_OVERLAY != 0)
                     StatsOverlay.setEnabled(context, prefs.getBoolean("overlay", false))
