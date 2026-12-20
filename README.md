@@ -122,8 +122,8 @@ running `extract-files.py`.
 
 A few LineageOS projects need local fixes (missing includes, `vendor_available`
 for libraries the stock blobs link against, recovery on the split DSI panel,
-a framework NPE, Bluetooth SBC XQ and dual SBC offload, the face unlock
-service). Apply them once after `repo sync`:
+a framework NPE, video recording in Aperture, Bluetooth SBC XQ and dual SBC
+offload, the face unlock service). Apply them once after `repo sync`:
 
 ```bash
 device/lenovo/tb9707f/patches/apply.sh

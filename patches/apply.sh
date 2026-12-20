@@ -19,6 +19,7 @@ projects=(
 	hardware/qcom-caf/sm8250/audio
 	hardware/qcom-caf/wlan
 	kernel/configs
+	packages/apps/Aperture
 	packages/apps/Updater
 	packages/modules/Bluetooth
 	system/vold

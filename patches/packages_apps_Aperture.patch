@@ -1,0 +1,39 @@
+diff --git a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+index 5d3c6fa..34a1d7a 100644
+--- a/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
++++ b/app/src/main/java/org/lineageos/aperture/CameraActivity.kt
+@@ -1623,6 +1623,16 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+             viewModel.cameraController.flashMode = FlashMode.OFF
+         }
+ 
++        // Some camera HALs can't stream a preview and a video of different aspect ratios
++        viewModel.cameraController.previewResolutionSelector = when (cameraConfiguration) {
++            is CameraConfiguration.Video -> when (cameraConfiguration.videoQuality) {
++                Quality.SD -> sdVideoPreviewResolutionSelector
++                else -> videoPreviewResolutionSelector
++            }
++
++            else -> null
++        }
++
+         // Bind use cases to camera
+         viewModel.cameraController.cameraSelector = cameraSelector
+         viewModel.cameraController.setEnabledUseCases(cameraUseCases)
+@@ -2085,6 +2095,17 @@ open class CameraActivity : AppCompatActivity(R.layout.activity_camera) {
+     companion object {
+         private val LOG_TAG = CameraActivity::class.simpleName!!
+ 
++        private val videoPreviewResolutionSelector = ResolutionSelector.Builder()
++            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
++            .build()
++
++        // SD videos are 720x480 where available, neither 4:3 nor 16:9
++        private val sdVideoPreviewResolutionSelector = ResolutionSelector.Builder()
++            .setResolutionFilter { sizes, _ ->
++                sizes.sortedByDescending { it.width == 720 && it.height == 480 }
++            }
++            .build()
++
+         private const val MSG_HIDE_ZOOM_SLIDER = 0
+         private const val MSG_HIDE_FOCUS_RING = 1
+         private const val MSG_HIDE_EXPOSURE_SLIDER = 2
