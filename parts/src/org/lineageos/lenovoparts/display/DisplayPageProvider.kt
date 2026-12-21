@@ -65,6 +65,7 @@ private fun RefreshRateSettings() {
     val selected = remember { mutableIntStateOf(0) }
     selected.intValue = if (rate.high) 1 else 0
     var overlay by remember { mutableStateOf(RefreshRateOverlay.isShown()) }
+    var cover by remember { mutableStateOf(SmartCover.isEnabled(context)) }
 
     RadioPreferences(object : ListPreferenceModel {
         override val title = context.getString(R.string.refresh_rate_fixed_title)
@@ -109,6 +110,15 @@ private fun RefreshRateSettings() {
             override val onCheckedChange: (Boolean) -> Unit = {
                 RefreshRateOverlay.set(context, it)
                 overlay = RefreshRateOverlay.isShown()
+            }
+        })
+        SwitchPreference(object : SwitchPreferenceModel {
+            override val title = context.getString(R.string.smart_cover_title)
+            override val summary = { context.getString(R.string.smart_cover_summary) }
+            override val checked = { cover }
+            override val onCheckedChange: (Boolean) -> Unit = {
+                SmartCover.setEnabled(context, it)
+                cover = SmartCover.isEnabled(context)
             }
         })
     }

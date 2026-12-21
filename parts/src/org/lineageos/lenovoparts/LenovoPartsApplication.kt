@@ -7,6 +7,7 @@ package org.lineageos.lenovoparts
 
 import android.app.Application
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
+import org.lineageos.lenovoparts.display.SmartCover
 import org.lineageos.lenovoparts.overlay.StatsOverlay
 import org.lineageos.lenovoparts.spa.PartsSpaEnvironment
 
@@ -16,5 +17,6 @@ class LenovoPartsApplication : Application() {
         SpaEnvironmentFactory.reset(PartsSpaEnvironment(this))
         Monitor.start(this)
         StatsOverlay.restore(this)
+        SmartCover.start(this)
     }
 }

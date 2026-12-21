@@ -5,6 +5,8 @@
     <string name="refresh_rate_adaptive_title">Adaptive refresh rate</string>
     <string name="refresh_rate_adaptive_summary">Lower the rate to 60 Hz when the image does not change</string>
     <string name="refresh_rate_adaptive_disabled">Only available at 120 Hz</string>
+    <string name="smart_cover_title">Sleep with the cover</string>
+    <string name="smart_cover_summary">Screen off when the magnetic cover closes, on when it opens</string>
     <string name="refresh_rate_idle_title">Lower to 30 Hz</string>
     <string name="refresh_rate_idle_summary">Saves a little more power. Turn off if the screen flickers</string>
     <string name="refresh_rate_idle_disabled">Requires the adaptive refresh rate</string>
