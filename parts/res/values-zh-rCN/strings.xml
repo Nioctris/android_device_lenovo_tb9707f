@@ -11,6 +11,9 @@
     <string name="refresh_rate_idle_title">降至 30 Hz</string>
     <string name="refresh_rate_idle_summary">可略微省电。如果屏幕闪烁，请关闭</string>
     <string name="refresh_rate_idle_disabled">需要开启自适应刷新率</string>
+    <string name="smart_cover_category">保护套</string>
+    <string name="smart_cover_title">保护套控制屏幕</string>
+    <string name="smart_cover_summary">合上磁吸保护套时关闭屏幕，打开时唤醒</string>
     <string name="side_switch_title">侧边开关</string>
     <string name="side_switch_action_title">操作</string>
     <string name="side_switch_none">无</string>

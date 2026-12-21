@@ -11,6 +11,9 @@
     <string name="refresh_rate_idle_title">Знижувати до 30 Гц</string>
     <string name="refresh_rate_idle_summary">Трохи заощаджує заряд. Вимкніть, якщо екран мерехтить</string>
     <string name="refresh_rate_idle_disabled">Потрібна адаптивна частота</string>
+    <string name="smart_cover_category">Чохол</string>
+    <string name="smart_cover_title">Вимикати екран чохлом</string>
+    <string name="smart_cover_summary">Екран вимикається, коли магнітний чохол закривається, і вмикається, коли відкривається</string>
     <string name="refresh_rate_60">60 Гц</string>
     <string name="refresh_rate_120">120 Гц</string>
     <string name="side_switch_title">Перемикач на торці</string>

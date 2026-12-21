@@ -8,6 +8,9 @@
     <string name="refresh_rate_idle_title">Снижать до 30 Гц</string>
     <string name="refresh_rate_idle_summary">Немного экономит заряд. Отключите, если экран мерцает</string>
     <string name="refresh_rate_idle_disabled">Требуется адаптивная частота</string>
+    <string name="smart_cover_category">Чехол</string>
+    <string name="smart_cover_title">Выключать экран чехлом</string>
+    <string name="smart_cover_summary">Экран выключается при закрытии магнитного чехла и включается при открытии</string>
     <string name="refresh_rate_60">60 Гц</string>
     <string name="refresh_rate_120">120 Гц</string>
     <string name="side_switch_title">Переключатель на торце</string>

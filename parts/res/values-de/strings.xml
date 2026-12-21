@@ -13,6 +13,7 @@
     <string name="refresh_rate_idle_title">Auf 30 Hz senken</string>
     <string name="refresh_rate_idle_summary">Spart etwas Energie. Deaktivieren, wenn der Bildschirm flackert</string>
     <string name="refresh_rate_idle_disabled">Erfordert die adaptive Bildwiederholrate</string>
+    <string name="smart_cover_category">Hülle</string>
     <string name="side_switch_title">Seitlicher Schalter</string>
     <string name="side_switch_action_title">Aktion</string>
     <string name="side_switch_none">Keine</string>

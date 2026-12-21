@@ -11,6 +11,9 @@
     <string name="refresh_rate_idle_title">Obniżaj do 30 Hz</string>
     <string name="refresh_rate_idle_summary">Nieco oszczędza energię. Wyłącz, jeśli ekran migocze</string>
     <string name="refresh_rate_idle_disabled">Wymaga adaptacyjnej częstotliwości</string>
+    <string name="smart_cover_category">Etui</string>
+    <string name="smart_cover_title">Wyłączanie ekranu etui</string>
+    <string name="smart_cover_summary">Ekran wyłącza się po zamknięciu etui magnetycznego i włącza po jego otwarciu</string>
     <string name="side_switch_title">Przełącznik boczny</string>
     <string name="side_switch_action_title">Działanie</string>
     <string name="side_switch_none">Nic</string>

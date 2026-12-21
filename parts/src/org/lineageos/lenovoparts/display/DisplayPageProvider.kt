@@ -47,6 +47,7 @@ object DisplayPageProvider : SettingsPageProvider {
     override fun Page(arguments: Bundle?) {
         PartsScaffold(stringResource(R.string.display_title)) {
             RefreshRateSettings()
+            CoverSettings()
             Spacer(Modifier.height(8.dp))
             // Indented like the titles a Category draws itself.
             Box(Modifier.padding(horizontal = SettingsSpace.small1)) {
@@ -65,7 +66,6 @@ private fun RefreshRateSettings() {
     val selected = remember { mutableIntStateOf(0) }
     selected.intValue = if (rate.high) 1 else 0
     var overlay by remember { mutableStateOf(RefreshRateOverlay.isShown()) }
-    var cover by remember { mutableStateOf(SmartCover.isEnabled(context)) }
 
     RadioPreferences(object : ListPreferenceModel {
         override val title = context.getString(R.string.refresh_rate_fixed_title)
@@ -112,6 +112,14 @@ private fun RefreshRateSettings() {
                 overlay = RefreshRateOverlay.isShown()
             }
         })
+    }
+}
+
+@Composable
+private fun CoverSettings() {
+    val context = LocalContext.current
+    var cover by remember { mutableStateOf(SmartCover.isEnabled(context)) }
+    Category(stringResource(R.string.smart_cover_category)) {
         SwitchPreference(object : SwitchPreferenceModel {
             override val title = context.getString(R.string.smart_cover_title)
             override val summary = { context.getString(R.string.smart_cover_summary) }
@@ -123,4 +131,3 @@ private fun RefreshRateSettings() {
         })
     }
 }
-
