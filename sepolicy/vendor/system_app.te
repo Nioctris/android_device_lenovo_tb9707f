@@ -13,4 +13,5 @@ r_dir_file(system_app, vendor_sysfs_usbpd_device)
 
 # LenovoParts performance: GPU clock and load, thermal zones
 r_dir_file(system_app, vendor_sysfs_kgsl)
+allow system_app vendor_sysfs_kgsl_gpuclk:file r_file_perms;
 r_dir_file(system_app, sysfs_thermal)
