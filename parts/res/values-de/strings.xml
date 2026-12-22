@@ -115,6 +115,9 @@
     <string name="power_health_fault">Akkufehler</string>
     <string name="power_card_capacity">Akkukapazität</string>
     <string name="power_capacity_detail">%1$d von %2$d mAh · %3$d Zyklen</string>
+    <string name="power_capacity_normal">%1$d%% · normal</string>
+    <string name="power_capacity_reduced">%1$d%% · verringert</string>
+    <string name="power_capacity_measured">%1$d von %2$d mAh · gemessen bei Zyklus %3$d · %4$d Zyklen</string>
     <string name="power_pump_on">In Betrieb</string>
     <string name="power_pump_on_detail">%1$s Eingang · %2$s</string>
     <string name="power_graph_title">Akkuleistung, letzte 10 Minuten</string>

@@ -116,6 +116,9 @@
     <string name="power_health_fault">Battery fault</string>
     <string name="power_card_capacity">Battery capacity</string>
     <string name="power_capacity_detail">%1$d of %2$d mAh · %3$d cycles</string>
+    <string name="power_capacity_normal">%1$d%% · normal</string>
+    <string name="power_capacity_reduced">%1$d%% · reduced</string>
+    <string name="power_capacity_measured">%1$d of %2$d mAh · measured at cycle %3$d · %4$d cycles</string>
     <string name="power_pump_on">Working</string>
     <string name="power_pump_on_detail">%1$s in · %2$s</string>
     <string name="power_graph_title">Battery power, last 10 minutes</string>
