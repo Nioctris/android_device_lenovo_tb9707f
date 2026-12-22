@@ -190,7 +190,14 @@ private fun powerMetrics(context: Context, s: PowerStats?): List<Metric> {
     } else {
         Metric(str(R.string.power_card_pumps), str(R.string.power_pump_off))
     }
-    val capacity = if (PowerStats.valid(s.chargeFullUah) && s.chargeDesignUah > 0) {
+    val estimate = BatteryHealth.get(context)
+    val capacity = if (estimate != null) {
+        Metric(str(R.string.power_card_capacity),
+            str(if (estimate.percent < 80) R.string.power_capacity_reduced
+                else R.string.power_capacity_normal, estimate.percent),
+            str(R.string.power_capacity_measured, estimate.uah / 1000,
+                estimate.designUah / 1000, estimate.cycle, s.cycles))
+    } else if (PowerStats.valid(s.chargeFullUah) && s.chargeDesignUah > 0) {
         Metric(str(R.string.power_card_capacity),
             "${Math.round(100.0 * s.chargeFullUah / s.chargeDesignUah)}%",
             str(R.string.power_capacity_detail, s.chargeFullUah / 1000,
