@@ -148,6 +148,7 @@
     <string name="bt_rate_sbc">do %1$d kb/s, XQ do %2$d</string>
     <string name="chart_now">teraz</string>
     <string name="chart_minutes">min</string>
+    <string name="chart_seconds">s</string>
     <string name="chart_ago">temu</string>
     <string name="color_title">Kolor ekranu</string>
     <string name="color_reset">Resetuj</string>
