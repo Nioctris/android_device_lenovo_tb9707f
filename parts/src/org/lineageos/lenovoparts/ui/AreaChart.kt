@@ -5,46 +5,53 @@
 
 package org.lineageos.lenovoparts.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import kotlin.math.ceil
 import org.lineageos.lenovoparts.Monitor
 import org.lineageos.lenovoparts.R
 
 /**
  * A time series drawn as a smoothed line with a gradient fill towards
- * [base]. The right edge is [now] and the full width spans [window] ms.
+ * [base]; a pale band behind it reaches from the lowest to the highest
+ * sample, so that short peaks stay visible. The right edge is [now] and
+ * the full width spans [window] ms.
  * Samples are averaged into buckets fixed in time, so a new sample only
  * changes the newest point and the rest of the line just moves left.
  * Gaps in the samples (the device was asleep) break the line. Values
  * below [base] use [negativeColor] when given. Dragging across the chart
- * shows the value at that moment.
+ * shows the value at that moment; [markPeak] rings the highest sample.
+ *
+ * Everything is worked out once per reading. A finger on the chart only draws
+ * the bubble anew.
  */
 @Composable
 fun AreaChart(
@@ -60,7 +67,11 @@ fun AreaChart(
     height: Dp = 160.dp,
     base: Float = min,
     negativeColor: Color? = null,
+    markPeak: Boolean = false,
 ) {
+    // The scale glides to a new range instead of jumping.
+    val top by animateFloatAsState(max, label = "max")
+    val low by animateFloatAsState(min, label = "min")
     val grid = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
@@ -74,7 +85,7 @@ fun AreaChart(
     val ago = stringResource(R.string.chart_ago)
     var touchX by remember { mutableStateOf<Float?>(null) }
 
-    Canvas(
+    Spacer(
         modifier.fillMaxWidth().height(height)
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -90,142 +101,175 @@ fun AreaChart(
                     touchX = null
                 }
             }
-    ) {
-        val labelWidth = gridLines.maxOfOrNull {
-            measurer.measure(it.second, labelStyle).size.width
-        } ?: 0
-        val axisHeight = measurer.measure(nowLabel, labelStyle).size.height
-        val right = size.width - labelWidth - 10.dp.toPx()
-        val top = 10.dp.toPx()
-        val bottom = size.height - axisHeight - 10.dp.toPx()
-        fun y(v: Float) = (bottom - (v - min) / (max - min) * (bottom - top)).coerceIn(top, bottom)
-        val baseY = y(base)
-        val pxPerMs = right / window
-        fun x(t: Long) = right - (now - t) * pxPerMs
+            .drawWithCache {
+                val labelWidth = gridLines.maxOfOrNull {
+                    measurer.measure(it.second, labelStyle).size.width
+                } ?: 0
+                val axisHeight = measurer.measure(nowLabel, labelStyle).size.height
+                val right = size.width - labelWidth - 10.dp.toPx()
+                val topY = 10.dp.toPx()
+                val bottom = size.height - axisHeight - 10.dp.toPx()
+                fun y(v: Float) =
+                    (bottom - (v - low) / (top - low) * (bottom - topY)).coerceIn(topY, bottom)
+                val baseY = y(base)
+                val pxPerMs = right / window
+                fun x(t: Long) = right - (now - t) * pxPerMs
 
-        // Grid and scale.
-        for ((value, label) in gridLines) {
-            val gy = y(value)
-            drawLine(
-                if (value == base) labelColor.copy(alpha = 0.5f) else grid,
-                Offset(0f, gy), Offset(right, gy), strokeWidth = 1.dp.toPx(),
-            )
-            val text = measurer.measure(label, labelStyle)
-            drawText(text, topLeft = Offset(right + 10.dp.toPx(), gy - text.size.height / 2f))
-        }
-        // Time axis.
-        val axisY = size.height - axisHeight
-        val windowMin = (window / 60000).toInt()
-        val marks = listOf(0f to "−$windowMin $minutes", 0.5f to "−${windowMin / 2} $minutes",
-            1f to nowLabel)
-        for ((f, label) in marks) {
-            val text = measurer.measure(label, labelStyle)
-            val tx = (f * right - f * text.size.width).coerceIn(0f, right - text.size.width)
-            drawText(text, topLeft = Offset(tx, axisY))
-        }
+                // Texts are laid out here, once.
+                val scale = gridLines.map { (value, label) ->
+                    Triple(value, y(value), measurer.measure(label, labelStyle))
+                }
+                val axisY = size.height - axisHeight
+                val windowMin = (window / 60000).toInt()
+                val marks = listOf(0f to "−$windowMin $minutes",
+                    0.5f to "−${windowMin / 2} $minutes", 1f to nowLabel).map { (f, label) ->
+                    val text = measurer.measure(label, labelStyle)
+                    text to (f * right - f * text.size.width).coerceIn(0f, right - text.size.width)
+                }
 
-        // Average into buckets about 2 px wide, aligned to whole multiples
-        // of the bucket length so they stay the same between frames.
-        val bucketMs = (ceil(2.dp.toPx() / pxPerMs / Monitor.PERIOD_MS).toLong()
-            .coerceAtLeast(1)) * Monitor.PERIOD_MS
-        val gapMs = 3 * Monitor.PERIOD_MS + bucketMs
-        val from = now - window - bucketMs
-        val ts = ArrayList<Long>()
-        val vs = ArrayList<Float>()
-        val segStart = ArrayList<Int>()
-        var i = 0
-        val times = samples.times
-        val values = samples.values
-        while (i < samples.size && times[i] < from) i++
-        var lastTime = Long.MIN_VALUE
-        while (i < samples.size) {
-            val k = times[i] / bucketMs
-            var sumT = 0.0
-            var sumV = 0.0
-            var n = 0
-            val firstTime = times[i]
-            while (i < samples.size && times[i] / bucketMs == k) {
-                sumT += times[i]
-                sumV += values[i]
-                n++
-                lastTime = times[i]
-                i++
+                // Average into buckets about 2 px wide, aligned to whole multiples
+                // of the bucket length so they stay the same between frames.
+                val bucketMs = (ceil(2.dp.toPx() / pxPerMs / Monitor.PERIOD_MS).toLong()
+                    .coerceAtLeast(1)) * Monitor.PERIOD_MS
+                val gapMs = 3 * Monitor.PERIOD_MS + bucketMs
+                val from = now - window - bucketMs
+                val ts = ArrayList<Long>()
+                val vs = ArrayList<Float>()
+                val lows = ArrayList<Float>()
+                val highs = ArrayList<Float>()
+                val segStart = ArrayList<Int>()
+                var i = 0
+                val times = samples.times
+                val values = samples.values
+                while (i < samples.size && times[i] < from) i++
+                var lastTime = Long.MIN_VALUE
+                while (i < samples.size) {
+                    val k = times[i] / bucketMs
+                    var sumT = 0.0
+                    var sumV = 0.0
+                    var n = 0
+                    var lo = Float.MAX_VALUE
+                    var hi = -Float.MAX_VALUE
+                    val firstTime = times[i]
+                    while (i < samples.size && times[i] / bucketMs == k) {
+                        sumT += times[i]
+                        sumV += values[i]
+                        lo = minOf(lo, values[i])
+                        hi = maxOf(hi, values[i])
+                        n++
+                        lastTime = times[i]
+                        i++
+                    }
+                    if (ts.isEmpty() || firstTime - prevTime(times, i - n) > gapMs) {
+                        segStart += ts.size
+                    }
+                    ts += (sumT / n).toLong()
+                    vs += (sumV / n).toFloat()
+                    lows += lo
+                    highs += hi
+                }
+                val xs = FloatArray(ts.size) { x(ts[it]) }
+                val ys = FloatArray(ts.size) { y(vs[it]) }
+
+                val line = Path()
+                val area = Path()
+                val band = Path()
+                for (s in segStart.indices) {
+                    val a = segStart[s]
+                    val b = if (s + 1 < segStart.size) segStart[s + 1] else ts.size
+                    val seg = Path()
+                    monotone(seg, xs, ys, a, b)
+                    line.addPath(seg)
+                    area.addPath(seg)
+                    area.lineTo(xs[b - 1], baseY)
+                    area.lineTo(xs[a], baseY)
+                    area.close()
+                    band.moveTo(xs[a], y(highs[a]))
+                    for (k in a + 1 until b) band.lineTo(xs[k], y(highs[k]))
+                    for (k in b - 1 downTo a) band.lineTo(xs[k], y(lows[k]))
+                    band.close()
+                }
+                val stroke = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+                val below = negativeColor ?: color
+                fun fill(c: Color, edge: Float) = Brush.verticalGradient(
+                    listOf(c.copy(alpha = 0.34f), c.copy(alpha = 0.03f)),
+                    startY = edge, endY = baseY)
+                val fillAbove = fill(color, topY)
+                val fillBelow = fill(below, bottom)
+                // Not on a flat line, where the highest sample means nothing.
+                val peak = if (!markPeak) null else highs.indices.maxByOrNull { highs[it] }
+                    ?.takeIf { highs[it] - lows.min() > (max - min) / 10 }
+
+                onDrawBehind {
+                    for ((value, gy, text) in scale) {
+                        drawLine(if (value == base) labelColor.copy(alpha = 0.5f) else grid,
+                            Offset(0f, gy), Offset(right, gy), strokeWidth = 1.dp.toPx())
+                        drawText(text, topLeft = Offset(right + 10.dp.toPx(),
+                            gy - text.size.height / 2f))
+                    }
+                    for ((text, tx) in marks) drawText(text, topLeft = Offset(tx, axisY))
+                    if (ts.isEmpty()) return@onDrawBehind
+
+                    // Above the base line in [color], below it in [negativeColor].
+                    fun drawSide(c: Color, fill: Brush, clipTop: Float, clipBottom: Float) {
+                        clipRect(0f, clipTop, right + stroke.width, clipBottom) {
+                            drawPath(area, fill)
+                            drawPath(band, c.copy(alpha = 0.3f))
+                            drawPath(line, c, style = stroke)
+                        }
+                    }
+                    drawSide(color, fillAbove, 0f, baseY)
+                    if (baseY < bottom) drawSide(below, fillBelow, baseY, size.height)
+
+                    fun colorAt(v: Float) = if (v < base) below else color
+                    fun dot(x: Float, y: Float, c: Color) {
+                        drawCircle(cardColor, 5.dp.toPx(), Offset(x, y))
+                        drawCircle(c, 3.5.dp.toPx(), Offset(x, y))
+                    }
+
+                    // Newest value: a dot with a soft halo, only while the line is live.
+                    val n = ts.size - 1
+                    if (peak != null && peak != n) {
+                        val at = Offset(xs[peak], y(highs[peak]))
+                        drawCircle(cardColor, 4.dp.toPx(), at)
+                        drawCircle(color, 3.dp.toPx(), at, style = Stroke(1.5.dp.toPx()))
+                    }
+                    if (now - lastTime <= gapMs) {
+                        val c = colorAt(vs[n])
+                        drawCircle(c.copy(alpha = 0.3f), 7.dp.toPx(), Offset(xs[n], ys[n]))
+                        dot(xs[n], ys[n], c)
+                    }
+
+                    // Scrubbing: the point under the finger.
+                    val px = (touchX ?: return@onDrawBehind).coerceIn(0f, right)
+                    var nearest = xs.binarySearch(px).let { if (it < 0) -it - 1 else it }
+                    if (nearest >= xs.size ||
+                            (nearest > 0 && px - xs[nearest - 1] < xs[nearest] - px)) {
+                        nearest--
+                    }
+                    if (nearest < 0 || kotlin.math.abs(xs[nearest] - px) > gapMs * pxPerMs) {
+                        return@onDrawBehind
+                    }
+                    val qx = xs[nearest]
+                    drawLine(labelColor.copy(alpha = 0.6f), Offset(qx, topY), Offset(qx, bottom),
+                        strokeWidth = 1.dp.toPx())
+                    dot(qx, ys[nearest], colorAt(vs[nearest]))
+                    val minutesAgo = ((now - ts[nearest]) / 60000).toInt()
+                    val whenText = if (minutesAgo < 1) nowLabel else "$minutesAgo $minutes $ago"
+                    val lowText = format(lows[nearest])
+                    val highText = format(highs[nearest])
+                    val range = if (lowText == highText) lowText else "$lowText … $highText"
+                    val text = measurer.measure("$range · $whenText", bubbleText)
+                    val pad = 8.dp.toPx()
+                    val w = text.size.width + 2 * pad
+                    val h = text.size.height + pad
+                    val bx = (qx - w / 2).coerceIn(0f, (right - w).coerceAtLeast(0f))
+                    drawRoundRect(bubbleColor, Offset(bx, topY), Size(w, h), CornerRadius(h / 2))
+                    drawText(text, topLeft = Offset(bx + pad, topY + pad / 2))
+                }
             }
-            if (ts.isEmpty() || firstTime - prevTime(times, i - n) > gapMs) {
-                segStart += ts.size
-            }
-            ts += (sumT / n).toLong()
-            vs += (sumV / n).toFloat()
-        }
-        if (ts.isEmpty()) return@Canvas
-        val xs = FloatArray(ts.size) { x(ts[it]) }
-        val ys = FloatArray(ts.size) { y(vs[it]) }
-
-        val line = Path()
-        val area = Path()
-        for (s in segStart.indices) {
-            val a = segStart[s]
-            val b = if (s + 1 < segStart.size) segStart[s + 1] else ts.size
-            val seg = Path()
-            monotone(seg, xs, ys, a, b)
-            line.addPath(seg)
-            area.addPath(seg)
-            area.lineTo(xs[b - 1], baseY)
-            area.lineTo(xs[a], baseY)
-            area.close()
-        }
-        val stroke = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-
-        // Above the base line in [color], below it in [negativeColor].
-        fun drawSide(c: Color, clipTop: Float, clipBottom: Float, towardsTop: Boolean) {
-            clipRect(0f, clipTop, right + stroke.width, clipBottom) {
-                val edge = if (towardsTop) top else bottom
-                drawPath(area, Brush.verticalGradient(
-                    listOf(c.copy(alpha = 0.42f), c.copy(alpha = 0.03f)),
-                    startY = edge, endY = baseY))
-                drawPath(line, c, style = stroke)
-            }
-        }
-        val below = negativeColor ?: color
-        drawSide(color, 0f, baseY, towardsTop = true)
-        if (baseY < bottom) drawSide(below, baseY, size.height, towardsTop = false)
-
-        fun colorAt(v: Float) = if (v < base) below else color
-
-        // Newest value: a dot with a soft halo, only while the line is live.
-        val n = ts.size - 1
-        if (now - lastTime <= gapMs) {
-            val c = colorAt(vs[n])
-            drawCircle(c.copy(alpha = 0.25f), 8.dp.toPx(), Offset(xs[n], ys[n]))
-            drawCircle(cardColor, 4.5.dp.toPx(), Offset(xs[n], ys[n]))
-            drawCircle(c, 3.dp.toPx(), Offset(xs[n], ys[n]))
-        }
-
-        // Scrubbing: the point under the finger.
-        val tx = touchX ?: return@Canvas
-        val px = tx.coerceIn(0f, right)
-        var nearest = xs.binarySearch(px).let { if (it < 0) -it - 1 else it }
-        if (nearest >= xs.size || (nearest > 0 && px - xs[nearest - 1] < xs[nearest] - px)) {
-            nearest--
-        }
-        if (nearest < 0 || kotlin.math.abs(xs[nearest] - px) > gapMs * pxPerMs) return@Canvas
-        val value = vs[nearest]
-        val qx = xs[nearest]
-        val qy = ys[nearest]
-        drawLine(labelColor.copy(alpha = 0.6f), Offset(qx, top), Offset(qx, bottom),
-            strokeWidth = 1.dp.toPx())
-        drawCircle(cardColor, 5.dp.toPx(), Offset(qx, qy))
-        drawCircle(colorAt(value), 3.5.dp.toPx(), Offset(qx, qy))
-        val minutesAgo = ((now - ts[nearest]) / 60000).toInt()
-        val whenText = if (minutesAgo < 1) nowLabel else "$minutesAgo $minutes $ago"
-        val text = measurer.measure("${format(value)} · $whenText", bubbleText)
-        val pad = 8.dp.toPx()
-        val w = text.size.width + 2 * pad
-        val h = text.size.height + pad
-        val bx = (qx - w / 2).coerceIn(0f, (right - w).coerceAtLeast(0f))
-        drawRoundRect(bubbleColor, Offset(bx, top), Size(w, h), CornerRadius(h / 2))
-        drawText(text, topLeft = Offset(bx + pad, top + pad / 2))
-    }
+    )
 }
 
 /** Time of the sample before index [i], or a very old time if there is none. */

@@ -147,6 +147,7 @@
     <string name="load_graph_title">Навантаження за 10 хвилин</string>
     <string name="load_cpu">Процесор</string>
     <string name="load_gpu">Графіка</string>
+    <string name="load_average_peak">середнє %1$d%% · пік %2$d%%</string>
     <string name="load_ram">Пам’ять</string>
     <string name="bt_codec_category">Кодек</string>
     <string name="bt_codec_auto_detail">Найкращий зі спільних</string>

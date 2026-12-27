@@ -140,6 +140,7 @@
     <string name="bt_profile_hint">Ustawienia są zapamiętywane dla %1$s i stosowane przy każdym połączeniu.</string>
     <string name="bt_profile_hint_none">Kodek i jakość można wybrać po podłączeniu słuchawek</string>
     <string name="load_graph_title">Obciążenie, ostatnie 10 minut</string>
+    <string name="load_average_peak">średnio %1$d%% · szczyt %2$d%%</string>
     <string name="load_ram">Pamięć</string>
     <string name="bt_codec_category">Kodek</string>
     <string name="bt_codec_auto_detail">Najlepszy obsługiwany przez oba urządzenia</string>

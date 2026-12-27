@@ -140,6 +140,7 @@
     <string name="bt_profile_hint">Die Einstellungen werden für %1$s gespeichert und bei jeder Verbindung angewendet.</string>
     <string name="bt_profile_hint_none">Codec und Qualität sind wählbar, sobald Kopfhörer verbunden sind</string>
     <string name="load_graph_title">Auslastung, letzte 10 Minuten</string>
+    <string name="load_average_peak">Mittel %1$d %% · Spitze %2$d %%</string>
     <string name="load_ram">Speicher</string>
     <string name="bt_codec_category">Codec</string>
     <string name="bt_codec_auto_detail">Der beste, den beide Geräte unterstützen</string>

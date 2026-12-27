@@ -146,6 +146,7 @@
     <string name="load_graph_title">Загрузка за 10 минут</string>
     <string name="load_cpu">Процессор</string>
     <string name="load_gpu">Графика</string>
+    <string name="load_average_peak">среднее %1$d%% · пик %2$d%%</string>
     <string name="load_ram">Память</string>
     <string name="bt_codec_category">Кодек</string>
     <string name="bt_sbc_category">SBC</string>

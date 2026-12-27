@@ -7,7 +7,9 @@ package org.lineageos.lenovoparts.perf
 
 import android.content.Context
 import android.os.Bundle
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,6 +29,7 @@ import kotlin.math.roundToInt
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AreaChart
 import org.lineageos.lenovoparts.ui.Cell
+import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Fact
 import org.lineageos.lenovoparts.ui.Facts
 import org.lineageos.lenovoparts.ui.Group
@@ -89,15 +93,25 @@ private fun LoadCell(label: String, history: Samples?, now: Long, color: Color) 
     val samples = history ?: Samples.EMPTY
     Cell {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TitleText(label, Modifier.weight(1f))
+            val summary = if (samples.size == 0) null else stringResource(
+                R.string.load_average_peak, samples.values.average().roundToInt(),
+                samples.values.max().roundToInt())
+            // A large font leaves no room for the summary beside the title.
+            val stacked = LocalDensity.current.fontScale >= 1.4f
+            Column(Modifier.weight(1f)) {
+                TitleText(label)
+                if (stacked && summary != null) DetailText(summary)
+            }
+            if (!stacked && summary != null) DetailText(summary, Modifier.padding(end = 14.dp))
             Text(samples.lastOrNull()?.let { "${it.roundToInt()}%" } ?: NO_VALUE,
                 style = partsText(20, 600), color = color)
         }
         AreaChart(
             samples = samples, now = now, min = 0f, max = 100f, color = color,
-            gridLines = listOf(100f to "100%", 0f to "0%"),
+            gridLines = listOf(100f to "100%", 50f to "50%", 0f to "0%"),
             format = { "${it.roundToInt()}%" },
             height = 112.dp,
+            markPeak = true,
         )
     }
 }

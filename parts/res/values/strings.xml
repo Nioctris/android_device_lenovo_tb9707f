@@ -146,6 +146,7 @@
     <string name="load_graph_title">Load, last 10 minutes</string>
     <string name="load_cpu">Processor</string>
     <string name="load_gpu">Graphics</string>
+    <string name="load_average_peak">average %1$d%% · peak %2$d%%</string>
     <string name="load_ram">Memory</string>
     <string name="bt_codec_category">Codec</string>
     <string name="bt_sbc_category">SBC</string>
