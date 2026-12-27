@@ -7,16 +7,15 @@ package org.lineageos.lenovoparts.spa
 
 import android.os.Bundle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,15 +23,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import com.android.settingslib.spa.framework.compose.navigator
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.TitleText
 
-/** The section list, as a page of its own on narrow screens. */
+/** The section list as a page, for deep links into the SPA. */
 object HomePageProvider : SettingsPageProvider {
     override val name = "Home"
 
@@ -42,31 +43,31 @@ object HomePageProvider : SettingsPageProvider {
     @Composable
     override fun Page(arguments: Bundle?) {
         PartsScaffold(stringResource(R.string.app_name)) {
-            for (section in Sections.all) {
-                SectionRow(section, selected = false, onClick = navigator(section.provider.name))
-            }
+            SectionList(selected = -1) { navigator(it.provider.name) }
         }
     }
 }
 
-/** A section entry; [selected] highlights it in the two-pane list. */
 @Composable
-fun SectionRow(
-    section: Section,
-    selected: Boolean,
-    short: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val shape = RoundedCornerShape(24.dp)
+fun SectionList(selected: Int, onClick: @Composable (Section) -> () -> Unit) {
+    Column {
+        Sections.all.forEachIndexed { i, section ->
+            SectionRow(section, i == selected, onClick(section))
+        }
+    }
+}
+
+@Composable
+private fun SectionRow(section: Section, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
-            .clip(shape)
+            .padding(vertical = 1.dp)
+            .clip(RoundedCornerShape(20.dp))
             .background(
                 if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
             )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .selectable(selected, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -75,21 +76,9 @@ fun SectionRow(
             tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
             else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(Modifier.padding(start = 20.dp)) {
-            Text(
-                stringResource(section.title),
-                maxLines = 2,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                stringResource(if (short) section.short else section.summary),
-                maxLines = if (short) 1 else Int.MAX_VALUE,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(Modifier.padding(start = 16.dp)) {
+            TitleText(stringResource(section.title))
+            DetailText(stringResource(section.summary))
         }
     }
 }

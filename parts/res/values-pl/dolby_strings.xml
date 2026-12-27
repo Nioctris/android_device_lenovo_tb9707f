@@ -6,23 +6,21 @@
 <resources>
     <string name="dolby_menu_summary">Profile dźwięku, korektor i wirtualizacja</string>
     <string name="dolby_preset_custom">Własny</string>
-    <string name="dolby_enable">Używaj Dolby Atmos</string>
+    <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Profil</string>
     <string name="dolby_preset">Korektor graficzny</string>
     <string name="dolby_off">Wył.</string>
-    <string name="dolby_low">Niski</string>
-    <string name="dolby_medium">Średni</string>
-    <string name="dolby_high">Wysoki</string>
-    <string name="dolby_max">Maksymalny</string>
+    <string name="dolby_low">Niskie</string>
+    <string name="dolby_medium">Średnie</string>
+    <string name="dolby_high">Wysokie</string>
+    <string name="dolby_max">Maks.</string>
     <string name="dolby_unknown">Nieznany</string>
-    <string name="dolby_category_settings">Ustawienia</string>
     <string name="dolby_bass_enhancer">Wzmocnienie basów</string>
     <string name="dolby_dialogue_enhancer">Wzmocnienie dialogów</string>
     <string name="dolby_spk_virtualizer">Wirtualizacja głośników</string>
     <string name="dolby_hp_virtualizer">Wirtualizacja słuchawek</string>
     <string name="dolby_stereo_widening">Poszerzenie stereo</string>
     <string name="dolby_volume_leveler">Wyrównywanie głośności</string>
-    <string name="dolby_connect_headphones">Podłącz słuchawki</string>
     <string name="dolby_reset_profile">Resetuj ustawienia profilu</string>
     <string name="dolby_reset_profile_toast">Ustawienia profilu „%1$s” zostały zresetowane</string>
     <string name="dolby_profile_dynamic">Dynamiczny</string>
@@ -46,4 +44,8 @@
     <string name="dolby_balanced">Zrównoważony</string>
     <string name="dolby_warm">Ciepły</string>
     <string name="dolby_detailed">Szczegółowy</string>
+    <string name="dolby_category_headphones">W słuchawkach</string>
+    <string name="dolby_no_headphones">Słuchawki niepodłączone</string>
+    <string name="dolby_no_headphones_summary">Tu pojawią się wirtualizacja, poszerzenie stereo i wzmocnienie basów</string>
+    <string name="dolby_reset_profile_summary">Tylko dla „%1$s”</string>
 </resources>

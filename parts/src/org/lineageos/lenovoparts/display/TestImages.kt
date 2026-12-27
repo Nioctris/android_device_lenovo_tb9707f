@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -43,10 +43,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.partsText
 
 private const val SETTINGS = "com.android.settings"
 private val SETTINGS_PREVIEWS = listOf("color_mode_preview1", "color_mode_preview2",
@@ -104,17 +106,19 @@ fun TestImages(compare: MutableInteractionSource, modifier: Modifier = Modifier)
                 pages.getOrNull(page)?.invoke()
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(pages.size) {
                 val color = if (it == pager.currentPage) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.outlineVariant
-                Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+                Box(Modifier.size(6.dp).clip(CircleShape).background(color))
             }
         }
-        Spacer(Modifier.height(12.dp))
-        FilledTonalButton(onClick = {}, interactionSource = compare) {
-            Text(stringResource(R.string.color_compare))
+        Spacer(Modifier.height(8.dp))
+        FilledTonalButton(onClick = {}, interactionSource = compare,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.color_compare), style = partsText(14, 500),
+                textAlign = TextAlign.Center)
         }
     }
 }

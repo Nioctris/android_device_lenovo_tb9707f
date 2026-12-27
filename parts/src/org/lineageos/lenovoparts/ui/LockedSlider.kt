@@ -6,11 +6,9 @@
 package org.lineageos.lenovoparts.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -62,19 +61,14 @@ fun LockedSlider(
     val hatch = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFFC98A00)
         else Color(0xFFFAC846)
     val span = (range.last - range.first).toFloat()
-    // Same surface as the SPA items around it in a category.
-    Column(
-        Modifier.fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceBright)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleMedium,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
-            Spacer(Modifier.weight(1f))
-            Text(format(drag.toInt()), style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary)
+    Cell {
+        Row(
+            Modifier.alpha(if (enabled) 1f else 0.38f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TitleText(title, Modifier.weight(1f))
+            Text(format(drag.toInt()), Modifier.padding(start = 12.dp),
+                style = partsText(20, 600), color = MaterialTheme.colorScheme.primary)
         }
         Box {
             Slider(
@@ -127,11 +121,8 @@ fun LockedSlider(
             }
         }
         Row {
-            Text(format(range.first), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.weight(1f))
-            Text(format(range.last), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            DetailText(format(range.first), Modifier.weight(1f))
+            DetailText(format(range.last))
         }
     }
 }

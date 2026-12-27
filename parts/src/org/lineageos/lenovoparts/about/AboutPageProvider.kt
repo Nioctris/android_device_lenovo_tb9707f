@@ -7,39 +7,32 @@ package org.lineageos.lenovoparts.about
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemProperties
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
-import com.android.settingslib.spa.widget.preference.Preference
-import com.android.settingslib.spa.widget.preference.PreferenceModel
-import com.android.settingslib.spa.widget.ui.Category
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.AppIcon
+import org.lineageos.lenovoparts.ui.Cell
+import org.lineageos.lenovoparts.ui.ClickItem
+import org.lineageos.lenovoparts.ui.DetailText
+import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.partsText
 
 private const val REPO = "https://github.com/Nioctris/android_device_lenovo_tb9707f"
 private const val AUTHOR = "https://github.com/Nioctris"
@@ -71,11 +64,7 @@ private fun open(context: Context, url: String) {
 @Composable
 private fun Link(title: String, summary: String, url: String) {
     val context = LocalContext.current
-    Preference(object : PreferenceModel {
-        override val title = title
-        override val summary = { summary }
-        override val onClick = { open(context, url) }
-    })
+    ClickItem(title, summary, onClick = { open(context, url) })
 }
 
 @Composable
@@ -86,31 +75,22 @@ private fun About() {
     }
 
     // The app icon, name and the build it ships with.
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        val icon = remember {
-            val drawable = context.packageManager.getApplicationIcon(context.packageName)
-            val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
-            drawable.setBounds(0, 0, 256, 256)
-            drawable.draw(Canvas(bitmap))
-            bitmap.asImageBitmap()
+    Group {
+        Cell(vertical = 18.dp) {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(84.dp)
+                Column {
+                    Text(stringResource(R.string.app_name), style = partsText(24, 500),
+                        color = MaterialTheme.colorScheme.onSurface)
+                    DetailText(stringResource(R.string.about_device))
+                    DetailText(version, size = 13)
+                }
+            }
         }
-        Image(icon, contentDescription = null,
-            modifier = Modifier.size(88.dp).clip(RoundedCornerShape(24.dp)))
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.about_device), style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(version, style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
-    Category {
+    Group {
         Link(stringResource(R.string.about_author), "Nioctris", AUTHOR)
         Link(stringResource(R.string.about_source), stringResource(R.string.about_source_summary),
             REPO)
@@ -119,8 +99,7 @@ private fun About() {
         Link(stringResource(R.string.about_license), "Apache License 2.0", LICENSE)
     }
 
-    Spacer(Modifier.height(8.dp))
-    Category(stringResource(R.string.about_credits)) {
+    Group(stringResource(R.string.about_credits)) {
         Link("LineageOS", stringResource(R.string.about_credit_lineage), LINEAGE)
         Link("Paranoid Android (AOSPA)", stringResource(R.string.about_credit_dolby),
             XIAOMI_DOLBY)

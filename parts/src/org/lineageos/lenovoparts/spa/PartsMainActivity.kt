@@ -11,7 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -27,16 +29,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -50,86 +50,76 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.framework.compose.NavControllerWrapper
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.android.settingslib.spa.framework.theme.settingsBackground
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.AppIcon
 import org.lineageos.lenovoparts.ui.LocalInPane
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.partsText
 
-/**
- * The window width picks the layout, so full screen, split screen and
- * free-form windows all follow it as they are resized:
- * - wide: a column of sections with names and short summaries;
- * - medium: a rail of section icons, the rest for the settings;
- * - narrow: the list of sections, a section opens over it (phone style).
- */
-private const val WIDE_DP = 600
+/** From this width on the sections are a full list, below it a rail. */
+private const val WIDE_DP = 840
+/** Below this width even the rail does not fit: the list opens pages over itself. */
 private const val NARROW_DP = 400
-private val PANE_WIDTH = 240.dp
-private val RAIL_WIDTH = 80.dp
+private val LIST_WIDTH = 320.dp
+private val RAIL_WIDTH = 92.dp
+/** The rail cannot grow with the text, so its labels stop at this scale. */
+private const val RAIL_FONT_SCALE = 1.15f
 
+/** All sections in one window, with the section list always at hand. */
 class PartsMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val activity = this
         setContent {
-            SettingsTheme {
-                val width = LocalConfiguration.current.screenWidthDp
-                var selected by rememberSaveable { mutableIntStateOf(0) }
-                // Narrow layout only: whether a section is open over the list.
-                var opened by rememberSaveable { mutableStateOf(false) }
-                val narrow = width < NARROW_DP
-                BackHandler(enabled = narrow && opened) { opened = false }
+            SettingsTheme { PartsMain(onExit = ::finish) }
+        }
+    }
+}
 
-                val nav = object : NavControllerWrapper {
-                    override fun navigate(route: String, popUpCurrent: Boolean) {
-                        val index = Sections.all.indexOfFirst { it.provider.name == route }
-                        if (index >= 0) {
-                            selected = index
-                            opened = true
-                        }
-                    }
+@Composable
+fun PartsMain(start: Int = 0, onExit: () -> Unit) {
+    val width = LocalConfiguration.current.screenWidthDp
+    var selected by rememberSaveable { mutableIntStateOf(start) }
+    // Narrow layout only: whether a section is open over the list.
+    var opened by rememberSaveable { mutableStateOf(false) }
+    val narrow = width < NARROW_DP
+    BackHandler(enabled = narrow && opened) { opened = false }
 
-                    override fun navigateBack() {
-                        if (narrow && opened) opened = false else activity.finish()
-                    }
-                }
-                CompositionLocalProvider(LocalNavController provides nav) {
-                    when {
-                        narrow && opened -> Page(selected, inPane = false)
-                        narrow -> PartsScaffold(stringResource(R.string.app_name)) {
-                            Sections.all.forEachIndexed { i, section ->
-                                SectionRow(section, selected = false) {
-                                    selected = i
-                                    opened = true
-                                }
-                            }
-                        }
-                        else -> Row {
-                            if (width >= WIDE_DP) {
-                                Box(Modifier.width(PANE_WIDTH).fillMaxHeight()) {
-                                    PartsScaffold(stringResource(R.string.app_name)) {
-                                        Sections.all.forEachIndexed { i, section ->
-                                            SectionRow(section, i == selected, short = true) {
-                                                selected = i
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                Rail(selected) { selected = it }
-                            }
-                            Box(Modifier.weight(1f).fillMaxHeight()) {
-                                Page(selected, inPane = true)
-                            }
-                        }
-                    }
+    val open = { index: Int ->
+        selected = index
+        opened = true
+    }
+    val nav = object : NavControllerWrapper {
+        override fun navigate(route: String, popUpCurrent: Boolean) {
+            val index = Sections.all.indexOfFirst { it.provider.name == route }
+            if (index >= 0) open(index)
+        }
+
+        override fun navigateBack() {
+            if (narrow && opened) opened = false else onExit()
+        }
+    }
+    CompositionLocalProvider(LocalNavController provides nav) {
+        when {
+            narrow && opened -> Page(selected, inPane = false)
+            narrow -> PartsScaffold(stringResource(R.string.app_name)) {
+                SectionList(selected = -1) { { open(Sections.all.indexOf(it)) } }
+            }
+            else -> Row(Modifier.background(MaterialTheme.colorScheme.settingsBackground)) {
+                if (width >= WIDE_DP) ListPane(selected, open) else Rail(selected, open)
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    Page(selected, inPane = true)
                 }
             }
         }
@@ -143,42 +133,70 @@ private fun Page(index: Int, inPane: Boolean) {
     }
 }
 
-/** Section icons only; a long press shows the name, TalkBack reads it. */
-@OptIn(ExperimentalMaterial3Api::class)
+private val PANE_INSETS
+    @Composable get() = WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)
+
+@Composable
+private fun ListPane(selected: Int, onSelect: (Int) -> Unit) {
+    Column(
+        Modifier.windowInsetsPadding(PANE_INSETS)
+            .width(LIST_WIDTH).fillMaxHeight()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 12.dp, end = 4.dp, bottom = 12.dp)
+            .selectableGroup(),
+    ) {
+        Text(stringResource(R.string.app_name),
+            Modifier.padding(start = 16.dp, top = 22.dp, bottom = 14.dp),
+            style = partsText(24, 500), color = MaterialTheme.colorScheme.onSurface)
+        SectionList(selected) { { onSelect(Sections.all.indexOf(it)) } }
+    }
+}
+
 @Composable
 private fun Rail(selected: Int, onSelect: (Int) -> Unit) {
-    Column(
-        Modifier.width(RAIL_WIDTH).fillMaxHeight()
-            .background(MaterialTheme.colorScheme.settingsBackground)
-            .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(24.dp))
-        Sections.all.forEachIndexed { i, section ->
-            val name = stringResource(section.title)
-            val active = i == selected
-            TooltipBox(
-                positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                tooltip = { PlainTooltip { Text(name) } },
-                state = rememberTooltipState(),
-            ) {
-                Box(
-                    Modifier.padding(vertical = 6.dp).size(width = 56.dp, height = 40.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(if (active) MaterialTheme.colorScheme.secondaryContainer
-                            else Color.Transparent)
-                        .clickable { onSelect(i) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painterResource(section.icon), contentDescription = name,
-                        tint = if (active) MaterialTheme.colorScheme.onSecondaryContainer
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides
+            Density(density.density, density.fontScale.coerceAtMost(RAIL_FONT_SCALE))) {
+        Column(
+            Modifier.windowInsetsPadding(PANE_INSETS)
+                .width(RAIL_WIDTH).fillMaxHeight()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 4.dp, top = 14.dp, bottom = 12.dp)
+                .selectableGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AppIcon(44.dp)
+            Spacer(Modifier.height(14.dp))
+            Sections.all.forEachIndexed { i, section ->
+                RailItem(section, i == selected) { onSelect(i) }
             }
         }
+    }
+}
+
+@Composable
+private fun RailItem(section: Section, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = 76.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .selectable(selected, role = Role.Tab, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            Modifier.size(width = 60.dp, height = 34.dp).clip(CircleShape)
+                .background(if (selected) colors.secondaryContainer else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(section.icon), contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant)
+        }
+        Text(stringResource(section.tab), Modifier.padding(top = 4.dp),
+            style = partsText(13, if (selected) 700 else 500),
+            color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -6,24 +6,22 @@
 <resources>
     <string name="dolby_menu_summary">Klangprofile, Equalizer und Virtualisierung</string>
     <string name="dolby_preset_custom">Benutzerdefiniert</string>
-    <string name="dolby_enable">Dolby Atmos verwenden</string>
+    <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Profil</string>
     <string name="dolby_preset">Grafischer Equalizer</string>
     <string name="dolby_off">Aus</string>
     <string name="dolby_low">Niedrig</string>
     <string name="dolby_medium">Mittel</string>
     <string name="dolby_high">Hoch</string>
-    <string name="dolby_max">Maximal</string>
+    <string name="dolby_max">Max.</string>
     <string name="dolby_unknown">Unbekannt</string>
-    <string name="dolby_category_settings">Einstellungen</string>
     <string name="dolby_bass_enhancer">Bassverstärkung</string>
     <string name="dolby_dialogue_enhancer">Sprachverbesserung</string>
     <string name="dolby_spk_virtualizer">Lautsprecher-Virtualisierung</string>
     <string name="dolby_hp_virtualizer">Kopfhörer-Virtualisierung</string>
     <string name="dolby_stereo_widening">Stereoverbreiterung</string>
     <string name="dolby_volume_leveler">Lautstärkeausgleich</string>
-    <string name="dolby_connect_headphones">Kopfhörer anschließen</string>
-    <string name="dolby_reset_profile">Profil zurücksetzen</string>
+    <string name="dolby_reset_profile">Profileinstellungen zurücksetzen</string>
     <string name="dolby_reset_profile_toast">Einstellungen des Profils „%1$s“ wurden zurückgesetzt</string>
     <string name="dolby_profile_dynamic">Dynamisch</string>
     <string name="dolby_profile_video">Film und Video</string>
@@ -46,4 +44,8 @@
     <string name="dolby_balanced">Ausgewogen</string>
     <string name="dolby_warm">Warm</string>
     <string name="dolby_detailed">Detailliert</string>
+    <string name="dolby_category_headphones">Mit Kopfhörern</string>
+    <string name="dolby_no_headphones">Kopfhörer nicht verbunden</string>
+    <string name="dolby_no_headphones_summary">Virtualisierung, Stereoverbreiterung und Bassverstärkung erscheinen hier</string>
+    <string name="dolby_reset_profile_summary">Nur für „%1$s“</string>
 </resources>

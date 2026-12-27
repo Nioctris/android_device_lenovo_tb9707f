@@ -6,7 +6,9 @@
 package org.lineageos.lenovoparts.display
 
 import android.content.Context
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
@@ -16,21 +18,23 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,13 +53,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.android.settingslib.spa.widget.ui.Footer
-import android.provider.Settings
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -67,9 +72,18 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import lineageos.hardware.LiveDisplayManager
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.Cell
+import org.lineageos.lenovoparts.ui.DetailText
+import org.lineageos.lenovoparts.ui.Group
+import org.lineageos.lenovoparts.ui.Item
+import org.lineageos.lenovoparts.ui.TitleText
+import org.lineageos.lenovoparts.ui.partsText
 
 /** Strongest tint: the channels away from the chosen hue go down to 1 - this. */
 private const val MAX_CUT = 0.4f
+
+/** From this width on the wheel and the test image share a row. */
+private val SIDE_BY_SIDE = 400.dp
 
 private val NEUTRAL = floatArrayOf(1f, 1f, 1f)
 
@@ -115,13 +129,15 @@ private fun liveDisplay(context: Context): LiveDisplayManager? =
 
 private fun pct(v: Float) = "${(v * 100).roundToInt()} %"
 
-/** Color wheel with its saturation slider, and the test images below. */
+/** Color wheel and test images with the saturation slider below. */
 @Composable
 fun ColorSettings() {
     val context = LocalContext.current
     val manager = remember { liveDisplay(context) }
     if (manager == null) {
-        Footer(stringResource(R.string.color_unsupported))
+        Group(stringResource(R.string.color_title)) {
+            Item(stringResource(R.string.color_unsupported))
+        }
         return
     }
     // The stored gains are written back exactly until the user edits them:
@@ -150,43 +166,36 @@ fun ColorSettings() {
         }
     }
 
-    ColorCard {
-        Column(
-            Modifier.fillMaxWidth().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(Modifier.fillMaxWidth()) {
-                Box(
-                    Modifier.align(Alignment.Center).widthIn(max = 360.dp).fillMaxWidth()
-                        .aspectRatio(1f).alpha(if (locked) 0.6f else 1f)
-                ) {
-                    ColorWheel(tint, locked, onLockedTap = { askUnlock = true }, onChange = edit)
+    Group(stringResource(R.string.color_title)) {
+        Cell(vertical = 16.dp) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val wheel: @Composable (Modifier) -> Unit = {
+                    Box(it.alpha(if (locked) 0.6f else 1f)) {
+                        ColorWheel(tint, locked, onLockedTap = { askUnlock = true },
+                            onChange = edit)
+                    }
                 }
-                // Locked keeps the calibration from being changed by a stray
-                // touch while scrolling the page.
-                IconButton(
-                    onClick = {
-                        locked = !locked
-                        setLocked(context, locked)
-                    },
-                    modifier = Modifier.align(Alignment.TopEnd),
-                ) {
-                    Icon(
-                        painterResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open),
-                        contentDescription = stringResource(
-                            if (locked) R.string.color_unlock else R.string.color_lock),
-                        tint = if (locked) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (maxWidth >= SIDE_BY_SIDE) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        wheel(Modifier.weight(0.8f))
+                        TestImages(compare, Modifier.weight(1f))
+                    }
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        wheel(Modifier.widthIn(max = 280.dp))
+                        TestImages(compare)
+                    }
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.color_saturation),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.weight(1f))
-                Text(pct(tint.strength), style = MaterialTheme.typography.titleMedium,
+            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    TitleText(stringResource(R.string.color_saturation))
+                    val g = tint.gains()
+                    DetailText("R ${pct(g[0])} · G ${pct(g[1])} · B ${pct(g[2])}")
+                }
+                Text(pct(tint.strength), style = partsText(20, 600),
                     color = MaterialTheme.colorScheme.primary)
             }
             // Moves the point along its ray only; the hue stays.
@@ -195,31 +204,30 @@ fun ColorSettings() {
                 value = tint.strength,
                 onValueChange = { edit(tint.copy(strength = (it * 100).roundToInt() / 100f)) },
             )
-            val g = tint.gains()
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+        }
+        Row(
+            Modifier.height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            // Locked keeps the calibration from being changed by a stray
+            // touch while scrolling the page.
+            ColorButton(
+                painterResource(if (locked) R.drawable.ic_lock else R.drawable.ic_lock_open),
+                stringResource(if (locked) R.string.color_unlock else R.string.color_lock),
+                enabled = true,
+                Modifier.weight(1f),
             ) {
-                Text(
-                    "R ${pct(g[0])} · G ${pct(g[1])} · B ${pct(g[2])}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedButton(
-                    onClick = { edit(tint.copy(strength = 0f)) },
-                    enabled = !locked && tint.strength > 0f,
-                ) {
-                    Text(stringResource(R.string.color_reset))
-                }
+                locked = !locked
+                setLocked(context, locked)
             }
+            ColorButton(
+                rememberVectorPainter(Icons.Filled.Refresh),
+                stringResource(R.string.color_reset),
+                enabled = !locked && tint.strength > 0f,
+                Modifier.weight(1f),
+            ) { edit(tint.copy(strength = 0f)) }
         }
     }
-    Spacer(Modifier.height(12.dp))
-    ColorCard {
-        TestImages(compare, Modifier.padding(16.dp))
-    }
-    Footer(stringResource(R.string.color_hint))
 
     if (askUnlock) {
         AlertDialog(
@@ -251,14 +259,26 @@ private fun setLocked(context: Context, locked: Boolean) =
     Settings.System.putInt(context.contentResolver, LOCK_SETTING, if (locked) 1 else 0)
 
 @Composable
-private fun ColorCard(content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        content()
+private fun ColorButton(
+    icon: Painter,
+    label: String,
+    enabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val color = if (enabled) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    Cell(modifier.fillMaxHeight(),
+        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        vertical = 0.dp) {
+        Row(
+            Modifier.fillMaxWidth().weight(1f).heightIn(min = 54.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = color)
+            Text(label, style = partsText(15, 500), color = color)
+        }
     }
 }
 

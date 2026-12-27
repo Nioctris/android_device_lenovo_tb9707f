@@ -13,23 +13,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.IntState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,20 +32,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
-import com.android.settingslib.spa.framework.theme.SettingsSpace
-import com.android.settingslib.spa.widget.preference.ListPreferenceModel
-import com.android.settingslib.spa.widget.preference.ListPreferenceOption
-import com.android.settingslib.spa.widget.preference.RadioPreferences
-import com.android.settingslib.spa.widget.preference.SwitchPreference
-import com.android.settingslib.spa.widget.preference.SwitchPreferenceModel
-import com.android.settingslib.spa.widget.ui.Category
-import com.android.settingslib.spa.widget.ui.CategoryTitle
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.PickItem
+import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.rememberSystemSettings
 
 /** Colors a row can use instead of the default coloring. */
@@ -68,6 +60,14 @@ private val ROW_TITLES = mapOf(
     StatsOverlay.ROW_RAM to R.string.overlay_row_ram,
     StatsOverlay.ROW_INPUT to R.string.overlay_row_input,
     StatsOverlay.ROW_BATTERY to R.string.overlay_row_battery,
+)
+
+/** As on the screen: two on top, two at the bottom. */
+private val CORNERS = listOf(
+    StatsOverlay.CORNER_TOP_START to R.string.overlay_corner_top_start,
+    StatsOverlay.CORNER_TOP_END to R.string.overlay_corner_top_end,
+    StatsOverlay.CORNER_BOTTOM_START to R.string.overlay_corner_bottom_start,
+    StatsOverlay.CORNER_BOTTOM_END to R.string.overlay_corner_bottom_end,
 )
 
 private data class OverlayState(
@@ -107,76 +107,46 @@ private fun OverlaySettings() {
     }
     var picking by remember { mutableStateOf(0) }
 
-    Category {
-        SwitchPreference(object : SwitchPreferenceModel {
-            override val title = context.getString(R.string.overlay_enable_title)
-            override val summary = { context.getString(R.string.overlay_enable_summary) }
-            override val checked = { state.enabled }
-            override val onCheckedChange: (Boolean) -> Unit = {
-                StatsOverlay.setEnabled(context, it)
-            }
-        })
+    Group {
+        SwitchItem(
+            title = stringResource(R.string.overlay_enable_title),
+            summary = stringResource(R.string.overlay_enable_summary),
+            checked = state.enabled,
+        ) { StatsOverlay.setEnabled(context, it) }
     }
 
-    Spacer(Modifier.height(8.dp))
-    Box(Modifier.padding(horizontal = SettingsSpace.small1)) {
-        CategoryTitle(stringResource(R.string.overlay_rows_title))
-    }
-    Category {
+    Group(stringResource(R.string.overlay_rows_title)) {
         for (row in StatsOverlay.ROWS) {
-            RowItem(
-                title = stringResource(ROW_TITLES.getValue(row)),
-                color = state.colors[row] ?: 0,
+            val title = stringResource(ROW_TITLES.getValue(row))
+            SwitchItem(
+                title = title,
                 checked = state.rows and row != 0,
                 // The last row left on cannot be switched off.
-                changeable = state.rows != row,
-                onColorClick = { picking = row },
-                onCheckedChange = { StatsOverlay.setRow(context, row, it) },
-            )
+                enabled = state.rows != row,
+                beforeSwitch = { ColorSwatch(title, state.colors[row] ?: 0) { picking = row } },
+            ) { StatsOverlay.setRow(context, row, it) }
         }
     }
 
-    Spacer(Modifier.height(8.dp))
-    Category {
-        SwitchPreference(object : SwitchPreferenceModel {
-            override val title = context.getString(R.string.overlay_compact_title)
-            override val summary = { context.getString(R.string.overlay_compact_summary) }
-            override val checked = { state.compact }
-            override val onCheckedChange: (Boolean) -> Unit = {
-                StatsOverlay.setCompact(context, it)
-            }
-        })
+    Group(stringResource(R.string.overlay_view_title)) {
+        val rates = remember { StatsOverlay.RATES.sorted() }
+        PickItem(
+            title = stringResource(R.string.overlay_rate_title),
+            labels = rates.map { pluralStringResource(R.plurals.overlay_rate_value, it, it) },
+            selected = rates.indexOf(state.rateHz),
+        ) { StatsOverlay.setRateHz(context, rates[it]) }
+        PickItem(
+            title = stringResource(R.string.overlay_corner_title),
+            labels = CORNERS.map { stringResource(it.second) },
+            selected = CORNERS.indexOfFirst { it.first == state.corner },
+            columns = 2,
+        ) { StatsOverlay.setCorner(context, CORNERS[it].first) }
+        SwitchItem(
+            title = stringResource(R.string.overlay_compact_title),
+            summary = stringResource(R.string.overlay_compact_summary),
+            checked = state.compact,
+        ) { StatsOverlay.setCompact(context, it) }
     }
-
-    val rate = remember { mutableIntStateOf(0) }
-    rate.intValue = state.rateHz
-    RadioPreferences(object : ListPreferenceModel {
-        override val title = context.getString(R.string.overlay_rate_title)
-        override val options = StatsOverlay.RATES.map {
-            ListPreferenceOption(it,
-                context.resources.getQuantityString(R.plurals.overlay_rate_value, it, it))
-        }
-        override val selectedId: IntState = rate
-        override val onIdSelected: (Int) -> Unit = { StatsOverlay.setRateHz(context, it) }
-    })
-
-    val corner = remember { mutableIntStateOf(0) }
-    corner.intValue = state.corner
-    RadioPreferences(object : ListPreferenceModel {
-        override val title = context.getString(R.string.overlay_corner_title)
-        override val options = listOf(
-            ListPreferenceOption(StatsOverlay.CORNER_TOP_END,
-                context.getString(R.string.overlay_corner_top_end)),
-            ListPreferenceOption(StatsOverlay.CORNER_TOP_START,
-                context.getString(R.string.overlay_corner_top_start)),
-            ListPreferenceOption(StatsOverlay.CORNER_BOTTOM_END,
-                context.getString(R.string.overlay_corner_bottom_end)),
-            ListPreferenceOption(StatsOverlay.CORNER_BOTTOM_START,
-                context.getString(R.string.overlay_corner_bottom_start)),
-        )
-        override val selectedId: IntState = corner
-        override val onIdSelected: (Int) -> Unit = { StatsOverlay.setCorner(context, it) }
-    })
 
     if (picking != 0) {
         val row = picking
@@ -192,29 +162,20 @@ private fun OverlaySettings() {
     }
 }
 
-/** A metric: its name, a color swatch to change its color, and a switch. */
+/** The color of a row, a target of its own; a line parts it from the switch. */
 @Composable
-private fun RowItem(
-    title: String,
-    color: Int,
-    checked: Boolean,
-    changeable: Boolean,
-    onColorClick: () -> Unit,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth()
-            .clickable(enabled = changeable || !checked) { onCheckedChange(!checked) }
-            .padding(horizontal = 24.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun RowScope.ColorSwatch(title: String, color: Int, onClick: () -> Unit) {
+    val description = stringResource(R.string.overlay_row_color, title)
+    Box(
+        Modifier.size(48.dp).clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-        Swatch(color, Modifier.size(32.dp).clickable(onClick = onColorClick))
-        Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange,
-            enabled = changeable || !checked)
+        Swatch(color, Modifier.size(28.dp))
     }
+    Box(Modifier.size(width = 1.dp, height = 28.dp)
+        .background(MaterialTheme.colorScheme.outlineVariant))
 }
 
 /** A filled circle; 0 (the default coloring) shows the default palette as a gradient. */
