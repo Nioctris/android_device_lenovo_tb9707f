@@ -162,7 +162,7 @@ private fun DolbySettings() {
 
     Group {
         Choice(stringResource(R.string.dolby_profile_title), profiles, state.profile,
-            enabled = state.on) {
+            enabled = state.on, icons = PROFILE_ICONS) {
             controller.selectProfile(it)
             refresh()
         }
@@ -274,6 +274,10 @@ private fun GainBars(gains: List<Int>, enabled: Boolean) {
     }
 }
 
+/** In the order of dolby_profile_entries. */
+private val PROFILE_ICONS = listOf(R.drawable.ic_profile_dynamic, R.drawable.ic_profile_movie,
+    R.drawable.ic_profile_music)
+
 private class Option(val id: Int, val name: String)
 
 private fun options(context: Context, entries: Int, values: Int): List<Option> {
@@ -288,8 +292,9 @@ private fun Choice(
     options: List<Option>,
     selected: Int,
     enabled: Boolean,
+    icons: List<Int>? = null,
     onSelect: (Int) -> Unit,
 ) {
     PickItem(title, options.map { it.name }, options.indexOfFirst { it.id == selected },
-        enabled) { onSelect(options[it].id) }
+        enabled, icons = icons) { onSelect(options[it].id) }
 }

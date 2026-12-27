@@ -7,6 +7,8 @@ package org.lineageos.lenovoparts.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +46,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -96,7 +104,7 @@ fun Group(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
                 title,
                 Modifier.padding(start = 4.dp, top = 6.dp, bottom = 8.dp).semantics { heading() },
                 style = partsText(15, 600),
-                color = MaterialTheme.colorScheme.primary,
+                color = accentText(),
             )
         }
         Column(
@@ -132,14 +140,27 @@ fun Item(
     summary: String? = null,
     enabled: Boolean = true,
     action: Modifier = Modifier,
+    icon: Int? = null,
+    highlight: Boolean = false,
+    start: @Composable RowScope.() -> Unit = {},
     end: @Composable RowScope.() -> Unit = {},
 ) {
-    Cell(action = action, vertical = 0.dp) {
+    val fill by animateColorAsState(
+        if (highlight) MaterialTheme.colorScheme.secondaryContainer
+        else MaterialTheme.colorScheme.surfaceBright, label = "cell")
+    Cell(action = Modifier.background(fill).then(action), vertical = 0.dp) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            start()
+            if (icon != null) {
+                Icon(painterResource(icon), contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = if (highlight) accentText()
+                        else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Column(
                 Modifier.weight(1f).padding(vertical = 9.dp)
                     .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -157,15 +178,23 @@ fun ClickItem(
     title: String,
     summary: String? = null,
     enabled: Boolean = true,
+    icon: Int? = null,
     onClick: () -> Unit,
     end: @Composable RowScope.() -> Unit = {},
 ) = Item(title, summary, enabled,
-    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick), end)
+    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick), icon, end = end)
 
 /** The switch says its state by the thumb icon too, not by color only. */
 @Composable
 fun PartsSwitch(checked: Boolean, enabled: Boolean = true) {
-    Switch(checked = checked, onCheckedChange = null, enabled = enabled, thumbContent = {
+    val colors = MaterialTheme.colorScheme
+    // The default of a disabled, checked switch nearly melts into the cell.
+    val switchColors = SwitchDefaults.colors(
+        disabledCheckedTrackColor = lerp(colors.surfaceBright, colors.primary, 0.45f),
+        disabledCheckedThumbColor = colors.surfaceBright,
+        disabledCheckedIconColor = colors.onSurface)
+    Switch(checked, onCheckedChange = null, enabled = enabled, colors = switchColors,
+        thumbContent = {
         Icon(if (checked) Icons.Filled.Check else Icons.Filled.Close, contentDescription = null,
             modifier = Modifier.size(16.dp))
     })
@@ -178,20 +207,29 @@ fun SwitchItem(
     checked: Boolean,
     summary: String? = null,
     enabled: Boolean = true,
+    start: @Composable RowScope.() -> Unit = {},
     beforeSwitch: @Composable RowScope.() -> Unit = {},
     onChange: (Boolean) -> Unit,
 ) {
     Item(title, summary, enabled, Modifier.toggleable(checked, enabled = enabled,
-        role = Role.Switch, onValueChange = onChange)) {
+        role = Role.Switch, onValueChange = onChange), start = start) {
         beforeSwitch()
         PartsSwitch(checked, enabled)
     }
 }
 
 @Composable
-fun RadioItem(title: String, selected: Boolean, summary: String? = null, onSelect: () -> Unit) {
-    Item(title, summary,
+fun RadioItem(
+    title: String,
+    selected: Boolean,
+    summary: String? = null,
+    icon: Int? = null,
+    end: @Composable RowScope.() -> Unit = {},
+    onSelect: () -> Unit,
+) {
+    Item(title, summary, icon = icon, highlight = selected,
         action = Modifier.selectable(selected, role = Role.RadioButton, onClick = onSelect)) {
+        end()
         RadioButton(selected, onClick = null)
     }
 }
@@ -205,6 +243,7 @@ fun PickItem(
     enabled: Boolean = true,
     detail: String? = null,
     columns: Int = labels.size,
+    icons: List<Int>? = null,
     onSelect: (Int) -> Unit,
 ) {
     Cell(vertical = 12.dp) {
@@ -215,7 +254,7 @@ fun PickItem(
             TitleText(title, Modifier.weight(1f))
             if (detail != null) DetailText(detail, Modifier.padding(start = 12.dp))
         }
-        Segmented(labels, selected, enabled, columns = columns, onSelect = onSelect)
+        Segmented(labels, selected, enabled, columns = columns, icons = icons, onSelect = onSelect)
     }
 }
 
@@ -235,6 +274,8 @@ fun Segmented(
     height: Dp = 48.dp,
     container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     columns: Int = labels.size,
+    /** Shown instead of the check mark; the selected button is still a pill. */
+    icons: List<Int>? = null,
     onSelect: (Int) -> Unit,
 ) {
     val style = partsText(15, 500)
@@ -260,7 +301,7 @@ fun Segmented(
                     horizontalArrangement = Arrangement.spacedBy(GAP),
                 ) {
                     for (i in row) {
-                        Segment(labels[i], i == selected, enabled, style, container,
+                        Segment(labels[i], icons?.get(i), i == selected, enabled, style, container,
                             first = i == row.first(), last = i == row.last(),
                             Modifier.weight(if (equal) 1f else needed[i])
                                 .heightIn(min = height).fillMaxHeight(),
@@ -275,6 +316,7 @@ fun Segmented(
 @Composable
 private fun Segment(
     label: String,
+    icon: Int?,
     selected: Boolean,
     enabled: Boolean,
     style: TextStyle,
@@ -299,7 +341,11 @@ private fun Segment(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (selected) {
+        if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null,
+                modifier = Modifier.size(CHECK_SIZE), tint = content)
+            Spacer(Modifier.width(CHECK_GAP))
+        } else if (selected) {
             Icon(Icons.Filled.Check, contentDescription = null,
                 modifier = Modifier.size(CHECK_SIZE), tint = content)
             Spacer(Modifier.width(CHECK_GAP))
@@ -308,7 +354,27 @@ private fun Segment(
     }
 }
 
-data class Fact(val label: String, val value: String, val detail: String? = null)
+/** [level] from 0 to 1 adds a thin bar in [color], a color resource. */
+data class Fact(
+    val label: String,
+    val value: String,
+    val detail: String? = null,
+    val level: Float? = null,
+    val color: Int = 0,
+)
+
+/** A thin bar filled up to [level]. */
+@Composable
+fun LevelBar(level: Float, color: Color, modifier: Modifier = Modifier) {
+    val shown by animateFloatAsState(level.coerceIn(0f, 1f), label = "level")
+    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    Canvas(modifier.height(5.dp)) {
+        val radius = CornerRadius(size.height / 2)
+        drawRoundRect(track, cornerRadius = radius)
+        drawRoundRect(color, size = Size((size.width * shown).coerceAtLeast(size.height),
+            size.height), cornerRadius = radius)
+    }
+}
 
 /** Read-only values in cells of a [Group], three in a row where they fit. */
 @Composable
@@ -330,6 +396,10 @@ fun Facts(facts: List<Fact>) {
                             Text(fact.value, Modifier.padding(vertical = 1.dp),
                                 style = partsText(20, 500),
                                 color = MaterialTheme.colorScheme.onSurface)
+                            if (fact.level != null) {
+                                LevelBar(fact.level, colorResource(fact.color),
+                                    Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 4.dp))
+                            }
                             if (fact.detail != null) DetailText(fact.detail, size = 13)
                         }
                     }

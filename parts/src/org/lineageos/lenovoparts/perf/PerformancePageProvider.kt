@@ -72,6 +72,8 @@ private fun PerformancePage() {
             labels = PROFILES.map { stringResource(it.second) },
             selected = PROFILES.indexOfFirst { it.first == profile },
             height = 56.dp,
+            icons = listOf(R.drawable.ic_profile_powersave, R.drawable.ic_profile_balanced,
+                R.drawable.ic_profile_performance),
             container = MaterialTheme.colorScheme.surfaceBright,
         ) { PerfProfile.set(context, PROFILES[it].first) }
         Group { Facts(perfFacts(context, state?.stats)) }
@@ -123,12 +125,14 @@ private fun perfFacts(context: Context, s: PerfStats?): List<Fact> {
         R.string.perf_card_memory)
     if (s == null) return labels.map { Fact(str(it), NO_VALUE) }
     fun load(percent: Int) = if (percent >= 0) str(R.string.perf_load, percent) else null
+    fun level(percent: Int) = if (percent >= 0) percent / 100f else null
     val clusters = s.clusters.mapIndexed { i, c ->
-        Fact(str(labels[i]), Units.ghz(context, c.curKhz * 1000), load(c.loadPercent))
+        Fact(str(labels[i]), Units.ghz(context, c.curKhz * 1000), load(c.loadPercent),
+            level(c.loadPercent), R.color.graph_cpu)
     }
     val gpu = Fact(str(R.string.perf_card_gpu),
         if (s.gpuHz > 0) Units.mhz(context, s.gpuHz) else str(R.string.perf_gpu_idle),
-        load(s.gpuBusy))
+        load(s.gpuBusy), level(s.gpuBusy), R.color.graph_gpu)
     val temp = Fact(str(R.string.perf_card_temp), Units.celsius(context, s.cpuTemp),
         str(R.string.perf_temp_gpu, Units.celsius(context, s.gpuTemp)) + "\n" +
             str(R.string.perf_temp_body, Units.celsius(context, s.skinTemp)))
@@ -138,7 +142,8 @@ private fun perfFacts(context: Context, s: PerfStats?): List<Fact> {
             detail += "\n" + str(R.string.perf_zram,
                 Units.gigabytes(context, s.swapTotalKb - s.swapFreeKb))
         }
-        Fact(str(R.string.perf_card_memory), Units.gigabytes(context, s.memAvailKb), detail)
+        Fact(str(R.string.perf_card_memory), Units.gigabytes(context, s.memAvailKb), detail,
+            s.memAvailKb.toFloat() / s.memTotalKb, R.color.graph_ram)
     } else Fact(str(R.string.perf_card_memory), NO_VALUE)
     return clusters + gpu + temp + memory
 }

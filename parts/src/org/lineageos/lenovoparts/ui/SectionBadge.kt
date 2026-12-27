@@ -5,17 +5,27 @@
 
 package org.lineageos.lenovoparts.ui
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
@@ -47,13 +57,34 @@ class WavyShape(private val waves: Int, private val depth: Float) : Shape {
     }
 }
 
+/** The badge color of the section a page belongs to, a color resource; 0 outside of one. */
+val LocalAccent = compositionLocalOf { 0 }
+
+/** The section color for text on cells and the page; darker in the light theme. */
+@Composable
+fun accentText(): Color {
+    val accent = LocalAccent.current
+    val colors = MaterialTheme.colorScheme
+    if (accent == 0) return colors.primary
+    val color = colorResource(accent)
+    return if (colors.surface.luminance() > 0.5f) lerp(color, Color.Black, 0.48f) else color
+}
+
 /** The icon of a section on its own color and shape, so that it is found at a glance. */
 @Composable
-fun SectionBadge(icon: Int, color: Int, shape: Shape, size: Dp = 44.dp) {
-    Box(
-        Modifier.size(size).background(colorResource(color), shape),
-        contentAlignment = Alignment.Center,
-    ) {
+fun SectionBadge(
+    icon: Int,
+    color: Int,
+    shape: Shape,
+    size: Dp = 44.dp,
+    selected: Boolean = false,
+) {
+    // Choosing a section gives its badge one springy turn; the icon stays upright.
+    val turn by animateFloatAsState(if (selected) 90f else 0f,
+        spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow), label = "turn")
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(Modifier.matchParentSize().graphicsLayer { rotationZ = turn }
+            .background(colorResource(color), shape))
         Icon(painterResource(icon), contentDescription = null,
             modifier = Modifier.size(size * 0.54f), tint = colorResource(R.color.section_ink))
     }
