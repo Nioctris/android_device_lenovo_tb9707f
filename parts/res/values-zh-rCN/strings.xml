@@ -142,6 +142,7 @@
     <string name="bt_profile_hint">设置会为 %1$s 保存，并在每次连接时应用。</string>
     <string name="bt_profile_hint_none">连接耳机后可选择编解码器和音质</string>
     <string name="load_graph_title">负载（最近 10 分钟）</string>
+    <string name="load_average_peak">平均 %1$d%% · 峰值 %2$d%%</string>
     <string name="load_ram">内存</string>
     <string name="bt_codec_category">编解码器</string>
     <string name="bt_codec_auto_detail">两端都支持的最佳编解码器</string>
