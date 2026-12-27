@@ -6,6 +6,7 @@
 package org.lineageos.lenovoparts.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
@@ -36,7 +38,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
+import org.lineageos.lenovoparts.R
 
 /**
  * A whole-number slider whose range above [limit] is hatched and locked
@@ -113,9 +117,15 @@ fun LockedSlider(
                                 x += step
                             }
                         }
-                        Icon(Icons.Outlined.Lock, contentDescription = null,
-                            modifier = Modifier.size(16.dp).padding(bottom = 0.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // On a plate of its own: the hatching would swallow the lock.
+                        Box(
+                            Modifier.size(28.dp).clip(CircleShape).background(hatch),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Outlined.Lock, contentDescription = null,
+                                modifier = Modifier.size(17.dp),
+                                tint = colorResource(R.color.section_ink))
+                        }
                     }
                 }
             }

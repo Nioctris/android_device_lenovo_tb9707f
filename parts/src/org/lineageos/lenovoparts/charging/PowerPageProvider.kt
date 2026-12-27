@@ -7,12 +7,17 @@ package org.lineageos.lenovoparts.charging
 
 import android.content.Context
 import android.os.Bundle
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,9 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -137,6 +147,9 @@ private fun BatteryCell(state: PowerState?) {
     val discharge = colorResource(R.color.graph_discharge)
     Cell(vertical = 16.dp) {
         Row(verticalAlignment = Alignment.Bottom) {
+            if (stats != null) {
+                ChargeBadge(stats, Modifier.padding(end = 16.dp).align(Alignment.CenterVertically))
+            }
             Text(if (stats != null) "${stats.capacity}%" else NO_VALUE,
                 style = partsText(52, 500), color = MaterialTheme.colorScheme.onSurface)
             if (stats != null) {
@@ -168,6 +181,31 @@ private fun BatteryCell(state: PowerState?) {
             gridLines = listOf(max to mark(max), 0f to "0", min to mark(min)),
             height = 150.dp,
         )
+    }
+}
+
+/** The badge of the section as a gauge: filled up to the charge. */
+@Composable
+private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
+    val color = colorResource(R.color.section_charging)
+    val empty = lerp(MaterialTheme.colorScheme.surfaceBright, color, 0.5f)
+    val level by animateFloatAsState(stats.capacity / 100f, label = "charge")
+    Box(modifier.size(64.dp).clip(CircleShape).drawBehind {
+        drawRect(empty)
+        // A soft wave on top of the fill.
+        val y = size.height * (1 - level)
+        val wave = if (level < 1f) 3.dp.toPx() else 0f
+        val path = Path()
+        path.moveTo(0f, y)
+        path.quadraticTo(size.width * 0.25f, y - wave * 2, size.width * 0.5f, y)
+        path.quadraticTo(size.width * 0.75f, y + wave * 2, size.width, y)
+        path.lineTo(size.width, size.height)
+        path.lineTo(0f, size.height)
+        path.close()
+        drawPath(path, color)
+    }, contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_bypass_charging), contentDescription = null,
+            modifier = Modifier.size(32.dp), tint = colorResource(R.color.section_ink))
     }
 }
 
@@ -249,7 +287,7 @@ private fun powerFacts(context: Context, s: PowerStats?): List<Fact> {
         val detail = str(R.string.power_capacity_detail, full / 1000, design / 1000, s.cycles)
         Fact(str(R.string.power_card_capacity), "$percent%",
             if (estimate != null && percent < 80) str(R.string.power_capacity_reduced) + "\n" + detail
-            else detail)
+            else detail, percent / 100f, R.color.graph_charge)
     } else {
         Fact(str(R.string.power_card_capacity), NO_VALUE)
     }

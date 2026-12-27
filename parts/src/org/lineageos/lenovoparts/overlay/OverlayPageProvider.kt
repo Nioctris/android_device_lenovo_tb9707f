@@ -11,12 +11,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -37,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
@@ -112,6 +118,7 @@ private fun OverlaySettings() {
             title = stringResource(R.string.overlay_enable_title),
             summary = stringResource(R.string.overlay_enable_summary),
             checked = state.enabled,
+            start = { OverlayPreview(state) },
         ) { StatsOverlay.setEnabled(context, it) }
     }
 
@@ -160,6 +167,49 @@ private fun OverlaySettings() {
             onDismiss = { picking = 0 },
         )
     }
+}
+
+/** The tablet in small: which rows the overlay shows, in what colors and where. */
+@Composable
+private fun OverlayPreview(state: OverlayState) {
+    val alignment = when (state.corner) {
+        StatsOverlay.CORNER_TOP_START -> Alignment.TopStart
+        StatsOverlay.CORNER_TOP_END -> Alignment.TopEnd
+        StatsOverlay.CORNER_BOTTOM_START -> Alignment.BottomStart
+        else -> Alignment.BottomEnd
+    }
+    val rows = StatsOverlay.ROWS.filter { state.rows and it != 0 }
+    Box(
+        Modifier.padding(vertical = 12.dp).size(width = 160.dp, height = 100.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF0B0C10))
+            .padding(4.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF1F5B47), Color(0xFF27456B))))
+            .padding(6.dp)
+            .alpha(if (state.enabled) 1f else 0.6f),
+        contentAlignment = alignment,
+    ) {
+        val panel = Modifier.clip(RoundedCornerShape(5.dp)).background(Color(0xB3000000))
+            .padding(horizontal = 6.dp, vertical = 5.dp)
+        if (state.compact) {
+            Row(panel, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                for (row in rows) PreviewLine(state.colors[row] ?: 0, 13.dp)
+            }
+        } else {
+            Column(panel, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                rows.forEachIndexed { i, row ->
+                    PreviewLine(state.colors[row] ?: 0, if (i % 2 == 0) 44.dp else 34.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewLine(color: Int, width: Dp) {
+    Box(Modifier.size(width, 5.dp).clip(CircleShape)
+        .background(if (color == 0) Color(0xFF66DC78) else Color(color)))
 }
 
 /** The color of a row, a target of its own; a line parts it from the switch. */

@@ -62,9 +62,9 @@ private fun open(context: Context, url: String) {
 }
 
 @Composable
-private fun Link(title: String, summary: String, url: String) {
+private fun Link(title: String, summary: String, url: String, icon: Int? = null) {
     val context = LocalContext.current
-    ClickItem(title, summary, onClick = { open(context, url) })
+    ClickItem(title, summary, icon = icon, onClick = { open(context, url) })
 }
 
 @Composable
@@ -91,12 +91,14 @@ private fun About() {
     }
 
     Group {
-        Link(stringResource(R.string.about_author), "Nioctris", AUTHOR)
+        Link(stringResource(R.string.about_author), "Nioctris", AUTHOR,
+            R.drawable.ic_link_author)
         Link(stringResource(R.string.about_source), stringResource(R.string.about_source_summary),
-            REPO)
+            REPO, R.drawable.ic_link_source)
         Link(stringResource(R.string.about_issues), stringResource(R.string.about_issues_summary),
-            "$REPO/issues")
-        Link(stringResource(R.string.about_license), "Apache License 2.0", LICENSE)
+            "$REPO/issues", R.drawable.ic_link_issues)
+        Link(stringResource(R.string.about_license), "Apache License 2.0", LICENSE,
+            R.drawable.ic_link_license)
     }
 
     Group(stringResource(R.string.about_credits)) {

@@ -34,18 +34,23 @@ import org.lineageos.lenovoparts.ui.RadioItem
 import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.rememberSystemSettings
 
-private class Action(val id: String, val title: Int, val summary: Int)
+private class Action(val id: String, val title: Int, val summary: Int, val icon: Int)
 
 private val ACTIONS = listOf(
-    Action(SideSwitch.ACTION_NONE, R.string.side_switch_none, R.string.side_switch_none_summary),
+    Action(SideSwitch.ACTION_NONE, R.string.side_switch_none, R.string.side_switch_none_summary,
+        R.drawable.ic_action_none),
     Action(SideSwitch.ACTION_RINGER, R.string.side_switch_ringer,
-        R.string.side_switch_ringer_summary),
-    Action(SideSwitch.ACTION_DND, R.string.side_switch_dnd, R.string.side_switch_dnd_summary),
-    Action(SideSwitch.ACTION_PERF, R.string.side_switch_perf, R.string.side_switch_perf_summary),
-    Action(SideSwitch.ACTION_GAME, R.string.side_switch_game, R.string.side_switch_game_summary),
-    Action(SideSwitch.ACTION_MIC, R.string.side_switch_mic, R.string.side_switch_mic_summary),
+        R.string.side_switch_ringer_summary, R.drawable.ic_action_silent),
+    Action(SideSwitch.ACTION_DND, R.string.side_switch_dnd, R.string.side_switch_dnd_summary,
+        R.drawable.ic_action_dnd),
+    Action(SideSwitch.ACTION_PERF, R.string.side_switch_perf, R.string.side_switch_perf_summary,
+        R.drawable.ic_perf_profile_high),
+    Action(SideSwitch.ACTION_GAME, R.string.side_switch_game, R.string.side_switch_game_summary,
+        R.drawable.ic_action_game),
+    Action(SideSwitch.ACTION_MIC, R.string.side_switch_mic, R.string.side_switch_mic_summary,
+        R.drawable.ic_action_mic_off),
     Action(SideSwitch.ACTION_ROTATION_LOCK, R.string.side_switch_rotation_lock,
-        R.string.side_switch_rotation_lock_summary),
+        R.string.side_switch_rotation_lock_summary, R.drawable.ic_action_rotation_lock),
 )
 
 private val GAME_PARTS = listOf(
@@ -87,6 +92,7 @@ object SideSwitchPageProvider : SettingsPageProvider {
                             title = stringResource(action.title),
                             summary = stringResource(action.summary),
                             selected = action.id == state.action,
+                            icon = action.icon,
                         ) { SideSwitch.setAction(context.contentResolver, action.id) }
                     }
                 }

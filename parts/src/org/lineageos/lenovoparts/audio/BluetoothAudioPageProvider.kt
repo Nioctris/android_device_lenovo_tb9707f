@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -35,12 +37,15 @@ import org.lineageos.lenovoparts.ui.Facts
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Hint
 import org.lineageos.lenovoparts.ui.Item
+import org.lineageos.lenovoparts.ui.LevelBar
 import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.PickItem
 import org.lineageos.lenovoparts.ui.RadioItem
+import org.lineageos.lenovoparts.ui.SectionBadge
 import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.Units
+import org.lineageos.lenovoparts.ui.WavyShape
 import org.lineageos.lenovoparts.ui.partsText
 
 object BluetoothAudioPageProvider : SettingsPageProvider {
@@ -123,7 +128,8 @@ private fun DeviceCell(s: BluetoothAudioState) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HeadphonesIcon(40.dp)
+            SectionBadge(R.drawable.ic_bluetooth_audio, R.color.section_bt_audio,
+                WavyShape(5, 0.09f), 56.dp)
             Column(Modifier.weight(1f)) {
                 Text(s.name ?: NO_VALUE, style = partsText(22, 500),
                     color = MaterialTheme.colorScheme.onSurface)
@@ -154,7 +160,12 @@ private fun CodecSettings(s: BluetoothAudioState, profile: BluetoothProfiles.Pro
             stringResource(R.string.bt_codec_auto_detail)) { select(AUTO_ID) }
         for (codec in codecs) {
             RadioItem(codecName(codec.codecType), selected == codec.codecType,
-                codecSummary(context, s, codec)) { select(codec.codecType) }
+                codecSummary(context, s, codec), end = {
+                    topKbps(s, codec.codecType)?.let {
+                        LevelBar(it / 990f, colorResource(R.color.section_bt_audio),
+                            Modifier.width(72.dp))
+                    }
+                }) { select(codec.codecType) }
         }
         if (codecs.any { it.codecType == BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC }) {
             PickItem(
@@ -185,6 +196,18 @@ private fun codecSummary(context: Context, s: BluetoothAudioState, c: BluetoothC
     }
     peerRate(context, s, c.codecType)?.let { parts += it }
     return parts.joinToString(" · ")
+}
+
+/** The same as a number, to compare the codecs by a bar. */
+private fun topKbps(s: BluetoothAudioState, type: Int): Long? = when (type) {
+    BluetoothCodecConfig.SOURCE_CODEC_TYPE_SBC ->
+        if (s.peerSbcBitpool > 0) sbcKbps(minOf(s.peerSbcBitpool, 53), false) else null
+    BluetoothCodecConfig.SOURCE_CODEC_TYPE_AAC ->
+        if (s.peerAacBitrateBps > 0) s.peerAacBitrateBps / 1000 else null
+    BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC -> 990
+    BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX -> 384
+    BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX_HD -> 576
+    else -> null
 }
 
 /** The highest bitrate the headphones accept for a codec, if known. */
