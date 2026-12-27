@@ -7,8 +7,8 @@
     <string name="dolby_title">杜比全景声</string>
     <string name="dolby_menu_summary">音效配置、均衡器和虚拟环绕</string>
     <string name="dolby_preset_custom">自定义</string>
-    <string name="dolby_enable">使用杜比全景声</string>
-    <string name="dolby_profile_title">音效模式</string>
+    <string name="dolby_enable">杜比全景声</string>
+    <string name="dolby_profile_title">模式</string>
     <string name="dolby_preset">图形均衡器</string>
     <string name="dolby_off">关</string>
     <string name="dolby_low">低</string>
@@ -16,15 +16,13 @@
     <string name="dolby_high">高</string>
     <string name="dolby_max">最大</string>
     <string name="dolby_unknown">未知</string>
-    <string name="dolby_category_settings">设置</string>
     <string name="dolby_bass_enhancer">低音增强</string>
     <string name="dolby_dialogue_enhancer">对白增强</string>
     <string name="dolby_spk_virtualizer">扬声器虚拟环绕</string>
     <string name="dolby_hp_virtualizer">耳机虚拟环绕</string>
     <string name="dolby_stereo_widening">立体声扩展</string>
     <string name="dolby_volume_leveler">音量均衡</string>
-    <string name="dolby_connect_headphones">请连接耳机</string>
-    <string name="dolby_reset_profile">重置此模式设置</string>
+    <string name="dolby_reset_profile">重置模式设置</string>
     <string name="dolby_reset_profile_toast">已重置“%1$s”模式的设置</string>
     <string name="dolby_profile_dynamic">动态</string>
     <string name="dolby_profile_video">电影/视频</string>
@@ -53,4 +51,8 @@
     <string name="dolby_balanced">均衡</string>
     <string name="dolby_warm">温暖</string>
     <string name="dolby_detailed">细节</string>
+    <string name="dolby_category_headphones">耳机</string>
+    <string name="dolby_no_headphones">未连接耳机</string>
+    <string name="dolby_no_headphones_summary">虚拟环绕、立体声扩展和低音增强将显示在此处</string>
+    <string name="dolby_reset_profile_summary">仅限“%1$s”</string>
 </resources>

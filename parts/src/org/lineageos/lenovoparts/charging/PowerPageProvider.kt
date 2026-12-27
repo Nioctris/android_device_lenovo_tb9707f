@@ -7,9 +7,13 @@ package org.lineageos.lenovoparts.charging
 
 import android.content.Context
 import android.os.Bundle
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,31 +21,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
-import com.android.settingslib.spa.widget.preference.SwitchPreference
-import com.android.settingslib.spa.widget.preference.SwitchPreferenceModel
-import com.android.settingslib.spa.widget.ui.Category
-import com.android.settingslib.spa.widget.ui.Footer
-import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AreaChart
-import org.lineageos.lenovoparts.ui.Samples
-import org.lineageos.lenovoparts.ui.ChartCard
+import org.lineageos.lenovoparts.ui.Cell
+import org.lineageos.lenovoparts.ui.DetailText
+import org.lineageos.lenovoparts.ui.Fact
+import org.lineageos.lenovoparts.ui.Facts
+import org.lineageos.lenovoparts.ui.Group
+import org.lineageos.lenovoparts.ui.Hint
 import org.lineageos.lenovoparts.ui.LockedSlider
-import org.lineageos.lenovoparts.ui.Metric
-import org.lineageos.lenovoparts.ui.MetricGrid
+import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.Samples
+import org.lineageos.lenovoparts.ui.SwitchItem
+import org.lineageos.lenovoparts.ui.TitleText
+import org.lineageos.lenovoparts.ui.Units
+import org.lineageos.lenovoparts.ui.partsText
 
 object PowerPageProvider : SettingsPageProvider {
     override val name = "Power"
@@ -60,41 +67,24 @@ private fun PowerPage() {
     var askHigh by remember { mutableStateOf(false) }
 
     PartsScaffold(stringResource(R.string.charging_title)) {
-        MetricGrid(powerMetrics(context, state?.stats))
-        Spacer(Modifier.height(8.dp))
-        val history = state?.history ?: Samples.EMPTY
-        val max = ceil(maxOf(5f, history.values.maxOrNull() ?: 0f) / 5f) * 5f
-        val min = floor(minOf(-5f, history.values.minOrNull() ?: 0f) / 5f) * 5f
-        ChartCard(
-            title = stringResource(R.string.power_graph_title),
-            value = state?.let { signedWatts(it.stats.batteryWatts()) },
-        ) {
-            AreaChart(
-                samples = history, now = state?.now ?: 0L, min = min, max = max, base = 0f,
-                color = colorResource(R.color.graph_charge),
-                negativeColor = colorResource(R.color.graph_discharge),
-                format = { signedWatts(it.toDouble()) },
-                gridLines = listOf(max to "+${max.toInt()} W", 0f to "0 W",
-                    min to "−${abs(min.toInt())} W"),
-            )
+        Group {
+            BatteryCell(state)
+            Facts(powerFacts(context, state?.stats))
         }
-
-        Category(title = stringResource(R.string.power_controls_title)) {
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = context.getString(R.string.bypass_charging_title)
-                override val summary = { context.getString(R.string.bypass_charging_summary) }
-                override val checked = { state?.bypass }
-                override val onCheckedChange: (Boolean) -> Unit =
-                    { BypassCharging.setEnabled(context, it) }
-            })
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = context.getString(R.string.fast_charging_title)
-                override val summary = { context.getString(R.string.fast_charging_summary) }
-                override val checked = { state?.fast }
-                override val onCheckedChange: (Boolean) -> Unit =
-                    { ChargingPower.setFastEnabled(context, it) }
-            })
+        Group(stringResource(R.string.power_controls_title)) {
             val s = state
+            SwitchItem(
+                title = stringResource(R.string.bypass_charging_title),
+                summary = stringResource(R.string.bypass_charging_summary),
+                checked = s?.bypass == true,
+                enabled = s != null,
+            ) { BypassCharging.setEnabled(context, it) }
+            SwitchItem(
+                title = stringResource(R.string.fast_charging_title),
+                summary = stringResource(R.string.fast_charging_summary),
+                checked = s?.fast == true,
+                enabled = s != null,
+            ) { ChargingPower.setFastEnabled(context, it) }
             if (s != null) {
                 LockedSlider(
                     title = stringResource(R.string.charging_power_title),
@@ -108,17 +98,14 @@ private fun PowerPage() {
                     onUnlockRequest = { askHigh = true },
                 )
             }
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = context.getString(R.string.charging_power_high_title)
-                override val summary = { context.getString(R.string.charging_power_high_summary) }
-                override val checked = { state?.highAllowed }
-                override val changeable = { state?.fast == true }
-                override val onCheckedChange: (Boolean) -> Unit = {
-                    if (it) askHigh = true else ChargingPower.setHighAllowed(context, false)
-                }
-            })
+            SwitchItem(
+                title = stringResource(R.string.charging_power_high_title),
+                summary = stringResource(R.string.charging_power_high_summary),
+                checked = s?.highAllowed == true,
+                enabled = s?.fast == true,
+            ) { if (it) askHigh = true else ChargingPower.setHighAllowed(context, false) }
         }
-        Footer(stringResource(R.string.charging_hint))
+        Hint(stringResource(R.string.charging_hint))
     }
 
     if (askHigh) {
@@ -141,86 +128,130 @@ private fun PowerPage() {
     }
 }
 
-private fun powerMetrics(context: Context, s: PowerStats?): List<Metric> {
+/** The charge, what the battery does right now and its last ten minutes. */
+@Composable
+private fun BatteryCell(state: PowerState?) {
+    val context = LocalContext.current
+    val stats = state?.stats
+    val charge = colorResource(R.color.graph_charge)
+    val discharge = colorResource(R.color.graph_discharge)
+    Cell(vertical = 16.dp) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(if (stats != null) "${stats.capacity}%" else NO_VALUE,
+                style = partsText(52, 500), color = MaterialTheme.colorScheme.onSurface)
+            if (stats != null) {
+                // A large font leaves no room for two columns beside the charge.
+                val stacked = LocalDensity.current.fontScale >= 1.4f
+                Column(Modifier.weight(1f).padding(start = 16.dp, bottom = 7.dp)) {
+                    TitleText(stringResource(statusText(stats)))
+                    modeText(stats)?.let { DetailText(stringResource(it)) }
+                    DetailText(listOfNotNull(Units.celsius(context, stats.batteryTemp / 10f),
+                        healthText(stats)?.let { stringResource(it) }).joinToString(" · "))
+                    if (stacked) BatteryPower(stats)
+                }
+                if (!stacked) {
+                    Column(Modifier.padding(start = 12.dp, bottom = 7.dp),
+                        horizontalAlignment = Alignment.End) { BatteryPower(stats) }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        val history = state?.history ?: Samples.EMPTY
+        val max = ceil(maxOf(5f, history.values.maxOrNull() ?: 0f) / 5f) * 5f
+        val min = floor(minOf(-5f, history.values.minOrNull() ?: 0f) / 5f) * 5f
+        fun mark(watts: Float) = context.getString(R.string.unit_w,
+            if (watts > 0) "+${watts.toInt()}" else "−${-watts.toInt()}")
+        AreaChart(
+            samples = history, now = state?.now ?: 0L, min = min, max = max, base = 0f,
+            color = charge, negativeColor = discharge,
+            format = { Units.signedWatts(context, it.toDouble()) },
+            gridLines = listOf(max to mark(max), 0f to "0", min to mark(min)),
+            height = 150.dp,
+        )
+    }
+}
+
+@Composable
+private fun BatteryPower(stats: PowerStats) {
+    val context = LocalContext.current
+    val watts = stats.batteryWatts()
+    Text(Units.signedWatts(context, watts), style = partsText(17, 600),
+        color = when {
+            watts.isNaN() -> MaterialTheme.colorScheme.onSurface
+            watts < 0 -> colorResource(R.color.graph_discharge)
+            else -> colorResource(R.color.graph_charge)
+        })
+    DetailText(stringResource(R.string.power_card_power_detail,
+        Units.signedAmps(context, stats.batteryUa), Units.volts(context, stats.batteryUv)))
+}
+
+private fun statusText(s: PowerStats) = when (s.status) {
+    null -> R.string.power_status_unknown
+    "Charging" -> R.string.power_status_charging
+    "Full" -> R.string.power_status_full
+    "Not charging" -> R.string.power_status_not_charging
+    else -> R.string.power_status_discharging
+}
+
+private fun modeText(s: PowerStats) = when {
+    !s.usbPresent -> null
+    s.bypass -> R.string.power_mode_bypass
+    s.limitBypass -> R.string.power_mode_limit
+    else -> null
+}
+
+/** The kernel's power_supply_health_text. */
+private fun healthText(s: PowerStats) = when (s.health) {
+    null, "Unknown" -> null
+    "Good" -> R.string.power_health_good
+    "Cold" -> R.string.power_health_cold
+    "Cool" -> R.string.power_health_cool
+    "Warm" -> R.string.power_health_warm
+    "Hot" -> R.string.power_health_hot
+    "Overheat" -> R.string.power_health_overheat
+    else -> R.string.power_health_fault
+}
+
+private fun powerFacts(context: Context, s: PowerStats?): List<Fact> {
     fun str(id: Int, vararg args: Any) = context.getString(id, *args)
     if (s == null) {
-        return listOf(R.string.power_card_status, R.string.power_card_power,
-            R.string.power_card_charger, R.string.power_card_pumps, R.string.power_card_temp,
-            R.string.power_card_capacity).map { Metric(str(it), "—") }
+        return listOf(R.string.power_card_charger, R.string.power_card_pumps,
+            R.string.power_card_capacity).map { Fact(str(it), NO_VALUE) }
     }
-    val status = when (s.status) {
-        null -> str(R.string.power_status_unknown)
-        "Charging" -> str(R.string.power_status_charging)
-        "Full" -> str(R.string.power_status_full)
-        "Not charging" -> str(R.string.power_status_not_charging)
-        else -> str(R.string.power_status_discharging)
-    }
-    // The kernel's power_supply_health_text
-    val health = when (s.health) {
-        null, "Unknown" -> null
-        "Good" -> str(R.string.power_health_good)
-        "Cold" -> str(R.string.power_health_cold)
-        "Cool" -> str(R.string.power_health_cool)
-        "Warm" -> str(R.string.power_health_warm)
-        "Hot" -> str(R.string.power_health_hot)
-        "Overheat" -> str(R.string.power_health_overheat)
-        else -> str(R.string.power_health_fault)
-    }
-    val mode = when {
-        !s.usbPresent -> null
-        s.bypass -> str(R.string.power_mode_bypass)
-        s.limitBypass -> str(R.string.power_mode_limit)
-        else -> null
-    }
-    val charger = when {
-        !s.usbPresent -> Metric(str(R.string.power_card_charger), str(R.string.power_charger_none))
-        else -> Metric(
+    val charger = if (s.usbPresent) {
+        Fact(
             str(R.string.power_card_charger),
             when (s.pdActive) {
                 2 -> "USB-PD PPS"
                 1 -> "USB-PD"
                 else -> s.usbType?.replace('_', ' ') ?: "USB"
             },
-            "${volts(s.vbusUv)} · ${watts(s.inputWatts())}",
+            "${Units.volts(context, s.vbusUv)} · ${Units.watts(context, s.inputWatts())}",
         )
+    } else {
+        Fact(str(R.string.power_card_charger), str(R.string.power_charger_none),
+            str(R.string.power_charger_none_detail))
     }
     val pumps = if (s.pumpEnabled) {
-        Metric(str(R.string.power_card_pumps), str(R.string.power_pump_on),
-            str(R.string.power_pump_on_detail, amps(s.pumpInputUa()), celsius(s.pumpTemp)))
+        Fact(str(R.string.power_card_pumps), str(R.string.power_pump_on),
+            Units.amps(context, s.pumpInputUa()) + " · " +
+                Units.celsius(context, s.pumpTemp / 10f))
     } else {
-        Metric(str(R.string.power_card_pumps), str(R.string.power_pump_off))
+        Fact(str(R.string.power_card_pumps), str(R.string.power_pump_off),
+            if (s.usbPresent) null else str(R.string.power_pump_wait))
     }
+    // The averaged estimate if there is one, the gauge's own value until then.
     val estimate = BatteryHealth.get(context)
-    val capacity = if (estimate != null) {
-        Metric(str(R.string.power_card_capacity),
-            str(if (estimate.percent < 80) R.string.power_capacity_reduced
-                else R.string.power_capacity_normal, estimate.percent),
-            str(R.string.power_capacity_measured, estimate.uah / 1000,
-                estimate.designUah / 1000, estimate.cycle, s.cycles))
-    } else if (PowerStats.valid(s.chargeFullUah) && s.chargeDesignUah > 0) {
-        Metric(str(R.string.power_card_capacity),
-            "${Math.round(100.0 * s.chargeFullUah / s.chargeDesignUah)}%",
-            str(R.string.power_capacity_detail, s.chargeFullUah / 1000,
-                s.chargeDesignUah / 1000, s.cycles))
+    val full = estimate?.uah ?: s.chargeFullUah
+    val design = estimate?.designUah ?: s.chargeDesignUah
+    val capacity = if (PowerStats.valid(full) && design > 0) {
+        val percent = estimate?.percent ?: Math.round(100.0 * full / design).toInt()
+        val detail = str(R.string.power_capacity_detail, full / 1000, design / 1000, s.cycles)
+        Fact(str(R.string.power_card_capacity), "$percent%",
+            if (estimate != null && percent < 80) str(R.string.power_capacity_reduced) + "\n" + detail
+            else detail)
     } else {
-        Metric(str(R.string.power_card_capacity), "—")
+        Fact(str(R.string.power_card_capacity), NO_VALUE)
     }
-    return listOf(
-        Metric(str(R.string.power_card_status), "${s.capacity}%",
-            if (mode != null) "$status · $mode" else status),
-        Metric(str(R.string.power_card_power), signedWatts(s.batteryWatts()),
-            str(R.string.power_card_power_detail, amps(s.batteryUa), volts(s.batteryUv))),
-        charger,
-        pumps,
-        Metric(str(R.string.power_card_temp), celsius(s.batteryTemp), health),
-        capacity,
-    )
+    return listOf(charger, pumps, capacity)
 }
-
-private fun signedWatts(w: Double) =
-    if (w.isNaN()) "—" else String.format(Locale.getDefault(), "%+.1f\u00a0W", w)
-private fun watts(w: Double) =
-    if (w.isNaN()) "—" else String.format(Locale.getDefault(), "%.1f\u00a0W", w)
-private fun amps(ua: Long) = String.format(Locale.getDefault(), "%+.2f\u00a0A", ua / 1e6)
-private fun volts(uv: Long) = String.format(Locale.getDefault(), "%.2f\u00a0V", uv / 1e6)
-private fun celsius(deci: Int) = String.format(Locale.getDefault(), "%.1f\u00a0°C", deci / 10.0)

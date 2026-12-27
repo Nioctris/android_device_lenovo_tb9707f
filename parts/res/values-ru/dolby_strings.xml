@@ -5,24 +5,22 @@
 -->
 <resources>
     <string name="dolby_menu_summary">Звуковые профили, эквалайзер и виртуализация</string>
-    <string name="dolby_enable">Использовать Dolby Atmos</string>
+    <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Профиль</string>
     <string name="dolby_preset">Графический эквалайзер</string>
     <string name="dolby_preset_custom">Свой</string>
     <string name="dolby_off">Выкл.</string>
-    <string name="dolby_low">Низкий</string>
-    <string name="dolby_medium">Средний</string>
-    <string name="dolby_high">Высокий</string>
-    <string name="dolby_max">Максимальный</string>
+    <string name="dolby_low">Низкое</string>
+    <string name="dolby_medium">Среднее</string>
+    <string name="dolby_high">Высокое</string>
+    <string name="dolby_max">Макс.</string>
     <string name="dolby_unknown">Неизвестно</string>
-    <string name="dolby_category_settings">Настройки</string>
     <string name="dolby_bass_enhancer">Усиление басов</string>
     <string name="dolby_dialogue_enhancer">Усиление речи</string>
     <string name="dolby_spk_virtualizer">Виртуализация динамиков</string>
     <string name="dolby_hp_virtualizer">Виртуализация наушников</string>
     <string name="dolby_stereo_widening">Расширение стереобазы</string>
     <string name="dolby_volume_leveler">Выравнивание громкости</string>
-    <string name="dolby_connect_headphones">Подключите наушники</string>
     <string name="dolby_reset_profile">Сбросить настройки профиля</string>
     <string name="dolby_reset_profile_toast">Настройки профиля «%1$s» сброшены</string>
     <string name="dolby_profile_dynamic">Динамический</string>
@@ -49,7 +47,11 @@
     <string name="dolby_geq_preset_name_exists">Пресет с таким названием уже есть</string>
     <string name="dolby_geq_preset_name_too_long">Слишком длинное название</string>
     <string name="dolby_ieq">Интеллектуальный эквалайзер</string>
-    <string name="dolby_balanced">Сбалансированный</string>
+    <string name="dolby_balanced">Ровный</string>
     <string name="dolby_warm">Тёплый</string>
     <string name="dolby_detailed">Детальный</string>
+    <string name="dolby_category_headphones">В наушниках</string>
+    <string name="dolby_no_headphones">Наушники не подключены</string>
+    <string name="dolby_no_headphones_summary">Виртуализация, стереобаза и усиление басов появятся здесь</string>
+    <string name="dolby_reset_profile_summary">Только для «%1$s»</string>
 </resources>

@@ -6,16 +6,9 @@
 package org.lineageos.lenovoparts.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -25,7 +18,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -75,7 +67,7 @@ fun AreaChart(
     val bubbleColor = MaterialTheme.colorScheme.inverseSurface
     val bubbleText = MaterialTheme.typography.labelMedium.copy(
         color = MaterialTheme.colorScheme.inverseOnSurface)
-    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val cardColor = MaterialTheme.colorScheme.surfaceBright
     val measurer = rememberTextMeasurer()
     val nowLabel = stringResource(R.string.chart_now)
     val minutes = stringResource(R.string.chart_minutes)
@@ -279,42 +271,5 @@ private fun monotone(path: Path, xs: FloatArray, ys: FloatArray, a: Int, b: Int)
         val h = (x1 - x0) / 3f
         path.cubicTo(x0 + h, ys[a + k] + m[k] * h, x1 - h, ys[a + k + 1] - m[k + 1] * h,
             x1, ys[a + k + 1])
-    }
-}
-
-/** A titled card with a current value on the right and a chart below. */
-@Composable
-fun ChartCard(
-    title: String,
-    value: String?,
-    modifier: Modifier = Modifier,
-    chart: @Composable () -> Unit,
-) {
-    Card(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.weight(1f))
-                if (value != null) {
-                    Text(
-                        value,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            chart()
-        }
     }
 }

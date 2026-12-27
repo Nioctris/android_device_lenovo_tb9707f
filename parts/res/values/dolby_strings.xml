@@ -9,8 +9,8 @@
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_menu_summary">Sound profiles, equalizer and virtualization</string>
     <string name="dolby_preset_custom">Custom</string>
-    <string name="dolby_enable">Use Dolby Atmos</string>
-    <string name="dolby_profile_title">Choose a profile</string>
+    <string name="dolby_enable">Dolby Atmos</string>
+    <string name="dolby_profile_title">Profile</string>
     <string name="dolby_preset">Graphic equalizer</string>
     <string name="dolby_off">Off</string>
     <string name="dolby_low">Low</string>
@@ -18,15 +18,13 @@
     <string name="dolby_high">High</string>
     <string name="dolby_max">Max</string>
     <string name="dolby_unknown">Unknown</string>
-    <string name="dolby_category_settings">Settings</string>
     <string name="dolby_bass_enhancer">Bass enhancer</string>
     <string name="dolby_dialogue_enhancer">Dialogue enhancer</string>
     <string name="dolby_spk_virtualizer">Speaker virtualization</string>
     <string name="dolby_hp_virtualizer">Headphone virtualization</string>
     <string name="dolby_stereo_widening">Stereo widening</string>
     <string name="dolby_volume_leveler">Volume leveler</string>
-    <string name="dolby_connect_headphones">Connect headphones</string>
-    <string name="dolby_reset_profile">Reset to defaults</string>
+    <string name="dolby_reset_profile">Reset profile settings</string>
     <string name="dolby_reset_profile_toast">Settings of the %1$s profile have been reset</string>
 
     <!-- Dolby profiles -->
@@ -63,5 +61,8 @@
     <string name="dolby_balanced">Balanced</string>
     <string name="dolby_warm">Warm</string>
     <string name="dolby_detailed">Detailed</string>
-
+    <string name="dolby_category_headphones">In headphones</string>
+    <string name="dolby_no_headphones">Headphones not connected</string>
+    <string name="dolby_no_headphones_summary">Virtualization, stereo widening and the bass enhancer will appear here</string>
+    <string name="dolby_reset_profile_summary">Only for “%1$s”</string>
 </resources>

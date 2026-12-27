@@ -14,13 +14,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.IntState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,16 +24,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
-import com.android.settingslib.spa.widget.preference.ListPreferenceModel
-import com.android.settingslib.spa.widget.preference.ListPreferenceOption
-import com.android.settingslib.spa.widget.preference.RadioPreferences
-import com.android.settingslib.spa.widget.preference.SwitchPreference
-import com.android.settingslib.spa.widget.preference.SwitchPreferenceModel
-import com.android.settingslib.spa.widget.ui.Category
-import com.android.settingslib.spa.widget.ui.Footer
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.perf.PerfProfile
+import org.lineageos.lenovoparts.ui.Group
+import org.lineageos.lenovoparts.ui.Hint
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.PickItem
+import org.lineageos.lenovoparts.ui.RadioItem
+import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.rememberSystemSettings
 
 private class Action(val id: String, val title: Int, val summary: Int)
@@ -85,28 +79,23 @@ object SideSwitchPageProvider : SettingsPageProvider {
             SwitchState(SideSwitch.getAction(cr), SideSwitch.ringerVibrate(cr),
                 SideSwitch.perfProfile(cr), SideSwitch.gameParts(cr))
         }
-        val selected = remember { mutableIntStateOf(0) }
-        selected.intValue = ACTIONS.indexOfFirst { it.id == state.action }.coerceAtLeast(0)
-
         PartsScaffold(stringResource(R.string.side_switch_title)) {
-            Footer(stringResource(R.string.side_switch_hint))
-
-            RadioPreferences(object : ListPreferenceModel {
-                override val title = context.getString(R.string.side_switch_action_title)
-                override val options = ACTIONS.mapIndexed { i, action ->
-                    ListPreferenceOption(id = i, text = context.getString(action.title),
-                        summary = context.getString(action.summary))
+            Column {
+                Group(stringResource(R.string.side_switch_action_title)) {
+                    for (action in ACTIONS) {
+                        RadioItem(
+                            title = stringResource(action.title),
+                            summary = stringResource(action.summary),
+                            selected = action.id == state.action,
+                        ) { SideSwitch.setAction(context.contentResolver, action.id) }
+                    }
                 }
-                override val selectedId: IntState = selected
-                override val onIdSelected: (Int) -> Unit = {
-                    SideSwitch.setAction(context.contentResolver, ACTIONS[it].id)
-                }
-            })
-
-            // The options of the chosen action unfold under the list.
-            Options(state.action == SideSwitch.ACTION_RINGER) { RingerOptions(context, state) }
-            Options(state.action == SideSwitch.ACTION_PERF) { PerfOptions(context, state) }
-            Options(state.action == SideSwitch.ACTION_GAME) { GameOptions(context, state) }
+                // The options of the chosen action unfold under the list.
+                Options(state.action == SideSwitch.ACTION_RINGER) { RingerOptions(context, state) }
+                Options(state.action == SideSwitch.ACTION_PERF) { PerfOptions(context, state) }
+                Options(state.action == SideSwitch.ACTION_GAME) { GameOptions(context, state) }
+            }
+            Hint(stringResource(R.string.side_switch_hint))
         }
     }
 }
@@ -118,25 +107,21 @@ private fun Options(visible: Boolean, content: @Composable () -> Unit) {
         enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
         exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
     ) {
-        Column { content() }
+        Column(Modifier.padding(top = 12.dp)) { content() }
     }
 }
 
 @Composable
 private fun RingerOptions(context: Context, state: SwitchState) {
-    Spacer(Modifier.height(8.dp))
-    Category {
-        SwitchPreference(object : SwitchPreferenceModel {
-            override val title = context.getString(R.string.side_switch_ringer_vibrate)
-            override val summary = {
-                context.getString(R.string.side_switch_ringer_vibrate_summary)
-            }
-            override val checked = { state.vibrate }
-            override val onCheckedChange: (Boolean) -> Unit = {
-                Settings.System.putInt(context.contentResolver,
-                    SideSwitch.SETTING_RINGER_VIBRATE, if (it) 1 else 0)
-            }
-        })
+    Group {
+        SwitchItem(
+            title = stringResource(R.string.side_switch_ringer_vibrate),
+            summary = stringResource(R.string.side_switch_ringer_vibrate_summary),
+            checked = state.vibrate,
+        ) {
+            Settings.System.putInt(context.contentResolver,
+                SideSwitch.SETTING_RINGER_VIBRATE, if (it) 1 else 0)
+        }
     }
 }
 
@@ -146,34 +131,26 @@ private fun PerfOptions(context: Context, state: SwitchState) {
         PerfProfile.PERFORMANCE to R.string.perf_profile_performance,
         PerfProfile.POWERSAVE to R.string.perf_profile_powersave,
     )
-    val selected = remember { mutableIntStateOf(0) }
-    selected.intValue = profiles.indexOfFirst { it.first == state.perf }.coerceAtLeast(0)
-    RadioPreferences(object : ListPreferenceModel {
-        override val title = context.getString(R.string.side_switch_perf_title)
-        override val options = profiles.mapIndexed { i, (_, label) ->
-            ListPreferenceOption(id = i, text = context.getString(label))
-        }
-        override val selectedId: IntState = selected
-        override val onIdSelected: (Int) -> Unit = {
+    Group {
+        PickItem(
+            title = stringResource(R.string.side_switch_perf_title),
+            labels = profiles.map { stringResource(it.second) },
+            selected = profiles.indexOfFirst { it.first == state.perf }.coerceAtLeast(0),
+        ) {
             Settings.System.putString(context.contentResolver, SideSwitch.SETTING_PERF,
                 profiles[it].first)
         }
-    })
+    }
 }
 
 @Composable
 private fun GameOptions(context: Context, state: SwitchState) {
-    Spacer(Modifier.height(8.dp))
-    Category(stringResource(R.string.side_switch_game_title)) {
+    Group(stringResource(R.string.side_switch_game_title)) {
         for ((bit, label) in GAME_PARTS) {
-            SwitchPreference(object : SwitchPreferenceModel {
-                override val title = context.getString(label)
-                override val checked = { state.game and bit != 0 }
-                override val onCheckedChange: (Boolean) -> Unit = {
-                    val parts = if (it) state.game or bit else state.game and bit.inv()
-                    Settings.System.putInt(context.contentResolver, SideSwitch.SETTING_GAME, parts)
-                }
-            })
+            SwitchItem(stringResource(label), checked = state.game and bit != 0) {
+                val parts = if (it) state.game or bit else state.game and bit.inv()
+                Settings.System.putInt(context.contentResolver, SideSwitch.SETTING_GAME, parts)
+            }
         }
     }
 }
