@@ -148,6 +148,7 @@
     <string name="bt_rate_sbc">bis %1$d kbit/s, XQ bis %2$d</string>
     <string name="chart_now">jetzt</string>
     <string name="chart_minutes">Min.</string>
+    <string name="chart_seconds">Sek.</string>
     <string name="chart_ago">vorher</string>
     <string name="color_title">Bildschirmfarbe</string>
     <string name="color_reset">Zurücksetzen</string>

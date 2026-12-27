@@ -35,6 +35,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.ceil
 import org.lineageos.lenovoparts.Monitor
 import org.lineageos.lenovoparts.R
@@ -45,10 +46,12 @@ import org.lineageos.lenovoparts.R
  * sample, so that short peaks stay visible. The right edge is [now] and
  * the full width spans [window] ms.
  * Samples are averaged into buckets fixed in time, so a new sample only
- * changes the newest point and the rest of the line just moves left.
+ * changes the newest point and the rest of the line just moves left. The
+ * newest point is the last sample itself, as in the number beside the chart.
  * Gaps in the samples (the device was asleep) break the line. Values
  * below [base] use [negativeColor] when given. Dragging across the chart
- * shows the value at that moment; [markPeak] rings the highest sample.
+ * shows the value at that moment, dragging up or down scrolls the page;
+ * [markPeak] rings the highest sample.
  *
  * Everything is worked out once per reading. A finger on the chart only draws
  * the bubble anew.
@@ -82,6 +85,7 @@ fun AreaChart(
     val measurer = rememberTextMeasurer()
     val nowLabel = stringResource(R.string.chart_now)
     val minutes = stringResource(R.string.chart_minutes)
+    val seconds = stringResource(R.string.chart_seconds)
     val ago = stringResource(R.string.chart_ago)
     var touchX by remember { mutableStateOf<Float?>(null) }
 
@@ -91,12 +95,23 @@ fun AreaChart(
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     touchX = down.position.x
+                    // A sideways drag or a held finger is ours, the rest scrolls the page.
+                    var ours = false
                     while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull() ?: break
-                        if (!change.pressed) break
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                        if (change == null || !change.pressed) break
+                        if (!ours) {
+                            val moved = change.position - down.position
+                            val held = change.uptimeMillis - down.uptimeMillis
+                            if (held > viewConfiguration.longPressTimeoutMillis ||
+                                    abs(moved.x) > viewConfiguration.touchSlop) {
+                                ours = true
+                            } else if (abs(moved.y) > viewConfiguration.touchSlop) {
+                                break
+                            }
+                        }
                         touchX = change.position.x
-                        change.consume()
+                        if (ours) change.consume()
                     }
                     touchX = null
                 }
@@ -163,8 +178,9 @@ fun AreaChart(
                     if (ts.isEmpty() || firstTime - prevTime(times, i - n) > gapMs) {
                         segStart += ts.size
                     }
-                    ts += (sumT / n).toLong()
-                    vs += (sumV / n).toFloat()
+                    val newest = i == samples.size
+                    ts += if (newest) lastTime else (sumT / n).toLong()
+                    vs += if (newest) values[i - 1] else (sumV / n).toFloat()
                     lows += lo
                     highs += hi
                 }
@@ -248,15 +264,19 @@ fun AreaChart(
                             (nearest > 0 && px - xs[nearest - 1] < xs[nearest] - px)) {
                         nearest--
                     }
-                    if (nearest < 0 || kotlin.math.abs(xs[nearest] - px) > gapMs * pxPerMs) {
+                    if (nearest < 0 || abs(xs[nearest] - px) > gapMs * pxPerMs) {
                         return@onDrawBehind
                     }
                     val qx = xs[nearest]
                     drawLine(labelColor.copy(alpha = 0.6f), Offset(qx, topY), Offset(qx, bottom),
                         strokeWidth = 1.dp.toPx())
                     dot(qx, ys[nearest], colorAt(vs[nearest]))
-                    val minutesAgo = ((now - ts[nearest]) / 60000).toInt()
-                    val whenText = if (minutesAgo < 1) nowLabel else "$minutesAgo $minutes $ago"
+                    val secondsAgo = ((now - ts[nearest]) / 1000).toInt()
+                    val whenText = when {
+                        nearest == n -> nowLabel
+                        secondsAgo < 60 -> "$secondsAgo $seconds $ago"
+                        else -> "${secondsAgo / 60} $minutes $ago"
+                    }
                     val lowText = format(lows[nearest])
                     val highText = format(highs[nearest])
                     val range = if (lowText == highText) lowText else "$lowText … $highText"

@@ -150,6 +150,7 @@
     <string name="bt_rate_sbc">最高 %1$d kbps，XQ 最高 %2$d</string>
     <string name="chart_now">现在</string>
     <string name="chart_minutes">分钟</string>
+    <string name="chart_seconds">秒</string>
     <string name="chart_ago">前</string>
     <string name="color_title">屏幕色彩</string>
     <string name="color_reset">重置</string>
