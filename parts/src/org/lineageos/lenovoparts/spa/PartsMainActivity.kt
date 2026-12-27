@@ -25,16 +25,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,13 +61,14 @@ import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AppIcon
 import org.lineageos.lenovoparts.ui.LocalInPane
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.SectionBadge
 import org.lineageos.lenovoparts.ui.partsText
 
 /** From this width on the sections are a full list, below it a rail. */
 private const val WIDE_DP = 840
 /** Below this width even the rail does not fit: the list opens pages over itself. */
 private const val NARROW_DP = 400
-private val LIST_WIDTH = 320.dp
+private val LIST_WIDTH = 332.dp
 private val RAIL_WIDTH = 92.dp
 /** The rail cannot grow with the text, so its labels stop at this scale. */
 private const val RAIL_FONT_SCALE = 1.15f
@@ -147,7 +144,7 @@ private fun ListPane(selected: Int, onSelect: (Int) -> Unit) {
             .selectableGroup(),
     ) {
         Text(stringResource(R.string.app_name),
-            Modifier.padding(start = 16.dp, top = 22.dp, bottom = 14.dp),
+            Modifier.padding(start = 12.dp, top = 22.dp, bottom = 14.dp),
             style = partsText(24, 500), color = MaterialTheme.colorScheme.onSurface)
         SectionList(selected) { { onSelect(Sections.all.indexOf(it)) } }
     }
@@ -181,22 +178,15 @@ private fun RailItem(section: Section, selected: Boolean, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().heightIn(min = 76.dp)
             .clip(RoundedCornerShape(20.dp))
+            .background(if (selected) colors.secondaryContainer else Color.Transparent)
             .selectable(selected, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            Modifier.size(width = 60.dp, height = 34.dp).clip(CircleShape)
-                .background(if (selected) colors.secondaryContainer else Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(painterResource(section.icon), contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant)
-        }
+        SectionBadge(section.icon, section.color, section.shape)
         Text(stringResource(section.tab), Modifier.padding(top = 4.dp),
             style = partsText(13, if (selected) 700 else 500),
-            color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+            color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

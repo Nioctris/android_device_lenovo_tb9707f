@@ -5,4 +5,14 @@
     <color name="graph_ram">#FF81C784</color>
     <color name="graph_charge">#FF81C995</color>
     <color name="graph_discharge">#FFFFB870</color>
+
+    <!-- Badges of the sections; the icon on them is always dark -->
+    <color name="section_charging">#FFFFB02E</color>
+    <color name="section_perf">#FFFF6A5E</color>
+    <color name="section_display">#FF5EA2FF</color>
+    <color name="section_overlay">#FF4FD488</color>
+    <color name="section_dolby">#FFB58CFF</color>
+    <color name="section_bt_audio">#FF3CCBE8</color>
+    <color name="section_side_switch">#FFFF7DBB</color>
+    <color name="section_about">#FFC9CEDC</color>
 </resources>
