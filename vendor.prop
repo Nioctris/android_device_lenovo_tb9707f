@@ -184,6 +184,8 @@ vendor.media.omx=0
 # Camera: CamX picks NV21 for the snapshot YUV buffers only for the ZUI
 # camera client; for any other app it picks NV12 while the GPU node copies
 # NV21 into them, swapping red and blue in every saved photo.
+# The camera HAL (hardware/interfaces patch) switches this per session, so that
+# sessions without a still stream skip the ZUI multi-frame processing.
 odm.tblenovo.packagename=com.zui.camera
 
 # OTG
