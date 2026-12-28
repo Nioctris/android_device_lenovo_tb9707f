@@ -13,8 +13,8 @@
     <string name="refresh_rate_idle_disabled">Wymaga adaptacyjnej częstotliwości</string>
     <string name="smart_cover_title">Wyłączanie ekranu etui</string>
     <string name="smart_cover_summary">Etui magnetyczne wyłącza i włącza ekran</string>
-    <string name="side_switch_title">Przełącznik boczny</string>
-    <string name="side_switch_action_title">Gdy przełącznik jest na dole</string>
+    <string name="side_switch_title">Suwak boczny</string>
+    <string name="side_switch_action_title">Gdy suwak jest na dole</string>
     <string name="side_switch_none">Nic</string>
     <string name="side_switch_rotation_lock">Blokada obrotu ekranu</string>
     <string name="side_switch_dnd">Nie przeszkadzać</string>
@@ -57,8 +57,8 @@
     <string name="side_switch_msg_game_off">Tryb gry wyłączony</string>
     <string name="side_switch_msg_mic_off">Mikrofon wyłączony</string>
     <string name="side_switch_msg_mic_on">Mikrofon włączony</string>
-    <string name="side_switch_hint">Przesuń przełącznik z powrotem w górę, a wszystko wróci do poprzedniego stanu.</string>
-    <string name="side_switch_none_summary">Przełącznik nic nie robi</string>
+    <string name="side_switch_hint">Przesuń suwak z powrotem w górę, a wszystko wróci do poprzedniego stanu.</string>
+    <string name="side_switch_none_summary">Suwak nic nie robi</string>
     <string name="side_switch_ringer_summary">Połączenia i powiadomienia milczą, alarmy i multimedia nie</string>
     <string name="side_switch_dnd_summary">Z Twoimi ustawieniami priorytetów</string>
     <string name="side_switch_perf_summary">Włącza wybrany profil</string>
@@ -91,8 +91,6 @@
     <string name="fast_charging_title">Szybkie ładowanie</string>
     <string name="fast_charging_summary">Bez niego prąd wynosi standardowe 2 A</string>
     <string name="charging_power_title">Maksymalna moc</string>
-    <string name="charging_power_high_title">Moc powyżej 35 W</string>
-    <string name="charging_power_high_summary">Tablet bardziej się nagrzewa podczas ładowania</string>
     <string name="charging_power_warning_title">Zezwolić na ładowanie powyżej 35 W?</string>
     <string name="charging_power_warning_text">Ładowanie powyżej 35 W wyraźnie podnosi temperaturę urządzenia. Długotrwałe ładowanie dużą mocą może uszkodzić urządzenie. Używaj tego trybu tylko w razie potrzeby i nie ładuj urządzenia pod obciążeniem.</string>
     <string name="charging_power_warning_confirm">Zezwól</string>
@@ -193,7 +191,7 @@
     <string name="overlay_short">FPS i obciążenie nad grami</string>
     <string name="dolby_short">Profile i korektor</string>
     <string name="bt_audio_short">Kodeki i słuchawki</string>
-    <string name="side_switch_short">Działanie przełącznika</string>
+    <string name="side_switch_short">Działanie suwaka</string>
     <string name="about_short">Wersja i podziękowania</string>
     <string name="charging_tab">Zasilanie</string>
     <string name="perf_tab">Tryb</string>
@@ -218,4 +216,10 @@
     <string name="bt_encoding_cpu_detail">programowo</string>
     <string name="bt_ldac_auto">Adaptacyjna</string>
     <string name="sbc_xq_bitrate_detail">zalecane %1$s</string>
+    <string name="overlay_corner_hint">Dotknij rogu tabletu</string>
+    <string name="charging_power_high_locked">Powyżej 35 W tablet bardziej się nagrzewa. Kłódka znosi limit</string>
+    <string name="charging_power_high_on">Powyżej 35 W tablet bardziej się nagrzewa</string>
+    <string name="charging_power_lock">Zablokuj ponownie</string>
+    <string name="eq_bass">Niskie</string>
+    <string name="eq_treble">Wysokie</string>
 </resources>

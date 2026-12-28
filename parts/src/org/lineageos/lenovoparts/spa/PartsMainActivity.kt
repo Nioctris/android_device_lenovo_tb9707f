@@ -59,10 +59,10 @@ import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.android.settingslib.spa.framework.theme.settingsBackground
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AppIcon
-import org.lineageos.lenovoparts.ui.LocalAccent
 import org.lineageos.lenovoparts.ui.LocalInPane
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.SectionBadge
+import org.lineageos.lenovoparts.ui.SectionTheme
 import org.lineageos.lenovoparts.ui.partsText
 
 /** From this width on the sections are a full list, below it a rail. */
@@ -126,9 +126,11 @@ fun PartsMain(start: Int = 0, onExit: () -> Unit) {
 
 @Composable
 private fun Page(index: Int, inPane: Boolean) {
-    CompositionLocalProvider(LocalInPane provides inPane,
-            LocalAccent provides Sections.all[index].color) {
-        key(index) { Sections.all[index].provider.Page(null) }
+    val section = Sections.all[index]
+    CompositionLocalProvider(LocalInPane provides inPane) {
+        SectionTheme(section.color) {
+            key(index) { section.provider.Page(null) }
+        }
     }
 }
 

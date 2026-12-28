@@ -15,8 +15,8 @@
     <string name="smart_cover_summary">Магнітний чохол гасить і вмикає екран</string>
     <string name="refresh_rate_60">60 Гц</string>
     <string name="refresh_rate_120">120 Гц</string>
-    <string name="side_switch_title">Перемикач на торці</string>
-    <string name="side_switch_action_title">Коли перемикач унизу</string>
+    <string name="side_switch_title">Світч</string>
+    <string name="side_switch_action_title">Коли світч унизу</string>
     <string name="side_switch_none">Нічого</string>
     <string name="side_switch_rotation_lock">Блокування повороту екрана</string>
     <string name="side_switch_dnd">Не турбувати</string>
@@ -59,8 +59,8 @@
     <string name="side_switch_msg_game_off">Ігровий режим вимкнено</string>
     <string name="side_switch_msg_mic_off">Мікрофон вимкнено</string>
     <string name="side_switch_msg_mic_on">Мікрофон увімкнено</string>
-    <string name="side_switch_hint">Поверніть перемикач угору, і все стане як було.</string>
-    <string name="side_switch_none_summary">Перемикач не працює</string>
+    <string name="side_switch_hint">Поверніть світч угору, і все стане як було.</string>
+    <string name="side_switch_none_summary">Світч нічого не робить</string>
     <string name="side_switch_ringer_summary">Дзвінки й сповіщення мовчать, будильники й медіа звучать</string>
     <string name="side_switch_dnd_summary">З вашими налаштуваннями пріоритету</string>
     <string name="side_switch_perf_summary">Вмикає вибраний профіль</string>
@@ -94,8 +94,6 @@
     <string name="fast_charging_summary">Без нього струм стандартний, 2 А</string>
     <string name="charging_power_title">Максимальна потужність</string>
     <string name="charging_power_summary">%1$d Вт</string>
-    <string name="charging_power_high_title">Потужність понад 35 Вт</string>
-    <string name="charging_power_high_summary">Планшет сильніше гріється під час заряджання</string>
     <string name="charging_power_warning_title">Дозволити заряджання понад 35 Вт?</string>
     <string name="charging_power_warning_text">Заряджання понад 35 Вт помітно підвищує температуру пристрою. Тривале заряджання на високій потужності може пошкодити пристрій. Використовуйте цей режим лише за потреби й не заряджайте пристрій під навантаженням.</string>
     <string name="charging_power_warning_confirm">Дозволити</string>
@@ -200,7 +198,7 @@
     <string name="overlay_short">FPS і навантаження поверх ігор</string>
     <string name="dolby_short">Профілі й еквалайзер</string>
     <string name="bt_audio_short">Кодеки й навушники</string>
-    <string name="side_switch_short">Дія перемикача</string>
+    <string name="side_switch_short">Дія світча</string>
     <string name="about_short">Версія й автори</string>
     <string name="charging_tab">Живлення</string>
     <string name="perf_tab">Режим</string>
@@ -230,4 +228,10 @@
     <string name="bt_encoding_cpu_detail">програмно</string>
     <string name="bt_ldac_auto">Адаптивна</string>
     <string name="sbc_xq_bitrate_detail">рекомендовано %1$s</string>
+    <string name="overlay_corner_hint">Натисніть на кут планшета</string>
+    <string name="charging_power_high_locked">Понад 35 Вт планшет сильніше гріється. Замок знімає обмеження</string>
+    <string name="charging_power_high_on">Понад 35 Вт планшет сильніше гріється</string>
+    <string name="charging_power_lock">Повернути замок</string>
+    <string name="eq_bass">Низькі</string>
+    <string name="eq_treble">Високі</string>
 </resources>

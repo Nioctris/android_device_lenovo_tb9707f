@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -106,14 +107,11 @@ private fun PowerPage() {
                     format = { context.getString(R.string.charging_power_summary, it) },
                     onCommit = { ChargingPower.setWatts(context, it) },
                     onUnlockRequest = { askHigh = true },
+                    onLock = { ChargingPower.setHighAllowed(context, false) },
+                    note = stringResource(if (s.highAllowed) R.string.charging_power_high_on
+                        else R.string.charging_power_high_locked),
                 )
             }
-            SwitchItem(
-                title = stringResource(R.string.charging_power_high_title),
-                summary = stringResource(R.string.charging_power_high_summary),
-                checked = s?.highAllowed == true,
-                enabled = s?.fast == true,
-            ) { if (it) askHigh = true else ChargingPower.setHighAllowed(context, false) }
         }
         Hint(stringResource(R.string.charging_hint))
     }
@@ -179,7 +177,8 @@ private fun BatteryCell(state: PowerState?) {
             color = charge, negativeColor = discharge,
             format = { Units.signedWatts(context, it.toDouble()) },
             gridLines = listOf(max to mark(max), 0f to "0", min to mark(min)),
-            height = 150.dp,
+            // As much as a portrait screen has to spare.
+            height = if (LocalConfiguration.current.screenHeightDp >= 900) 250.dp else 150.dp,
         )
     }
 }

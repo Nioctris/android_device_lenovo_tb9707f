@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.lineageos.lenovoparts.R
 
@@ -58,6 +60,8 @@ fun LockedSlider(
     format: (Int) -> String,
     onCommit: (Int) -> Unit,
     onUnlockRequest: () -> Unit,
+    onLock: () -> Unit,
+    note: String,
 ) {
     var drag by remember(value, locked) { mutableFloatStateOf(value.toFloat()) }
     val haptic = LocalHapticFeedback.current
@@ -133,6 +137,17 @@ fun LockedSlider(
         Row {
             DetailText(format(range.first), Modifier.weight(1f))
             DetailText(format(range.last))
+        }
+        Row(Modifier.padding(top = 4.dp).alpha(if (enabled) 1f else 0.38f),
+            verticalAlignment = Alignment.CenterVertically) {
+            DetailText(note, Modifier.weight(1f))
+            if (!locked) {
+                TextButton(onClick = onLock, enabled = enabled) {
+                    Icon(Icons.Outlined.Lock, contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp).size(18.dp))
+                    Text(stringResource(R.string.charging_power_lock), style = partsText(15, 500))
+                }
+            }
         }
     }
 }

@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.dolby.geq.ui.EqualizerScreen
 import org.lineageos.lenovoparts.dolby.geq.ui.EqualizerViewModel
+import org.lineageos.lenovoparts.ui.SectionTheme
 import com.android.settingslib.spa.framework.compose.localNavController
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.android.settingslib.spa.widget.scaffold.SettingsScaffold
@@ -31,7 +32,7 @@ class EqualizerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             SettingsTheme {
-                MainContent()
+                SectionTheme(R.color.section_dolby) { MainContent() }
             }
         }
     }

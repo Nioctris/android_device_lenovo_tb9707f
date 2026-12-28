@@ -91,8 +91,6 @@
     <string name="fast_charging_title">Schnellladen</string>
     <string name="fast_charging_summary">Ohne sie beträgt der Strom die üblichen 2 A</string>
     <string name="charging_power_title">Maximale Leistung</string>
-    <string name="charging_power_high_title">Leistung über 35 W</string>
-    <string name="charging_power_high_summary">Das Tablet wird beim Laden wärmer</string>
     <string name="charging_power_warning_title">Laden über 35 W erlauben?</string>
     <string name="charging_power_warning_text">Laden über 35 W erhöht die Gerätetemperatur deutlich. Längeres Laden mit hoher Leistung kann das Gerät beschädigen. Nutzen Sie diesen Modus nur bei Bedarf und laden Sie das Gerät nicht unter Last.</string>
     <string name="charging_power_warning_confirm">Erlauben</string>
@@ -216,4 +214,10 @@
     <string name="bt_encoding_cpu_detail">per Software</string>
     <string name="bt_ldac_auto">Adaptiv</string>
     <string name="sbc_xq_bitrate_detail">%1$s empfohlen</string>
+    <string name="overlay_corner_hint">Tippen Sie auf eine Ecke des Tablets</string>
+    <string name="charging_power_high_locked">Über 35 W wird das Tablet wärmer. Das Schloss hebt die Grenze auf</string>
+    <string name="charging_power_high_on">Über 35 W wird das Tablet wärmer</string>
+    <string name="charging_power_lock">Wieder sperren</string>
+    <string name="eq_bass">Tiefen</string>
+    <string name="eq_treble">Höhen</string>
 </resources>
