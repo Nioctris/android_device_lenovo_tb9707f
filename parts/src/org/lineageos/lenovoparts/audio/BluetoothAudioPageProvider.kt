@@ -7,7 +7,9 @@ package org.lineageos.lenovoparts.audio
 
 import android.bluetooth.BluetoothCodecConfig
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,12 +33,12 @@ import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.Cell
+import org.lineageos.lenovoparts.ui.ClickItem
 import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Fact
 import org.lineageos.lenovoparts.ui.Facts
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Hint
-import org.lineageos.lenovoparts.ui.Item
 import org.lineageos.lenovoparts.ui.LevelBar
 import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.PartsScaffold
@@ -82,8 +84,13 @@ private fun BluetoothAudioPage() {
         Group {
             val codec = s?.codec
             if (s?.device == null) {
-                Item(stringResource(R.string.bt_not_connected),
-                    stringResource(R.string.bt_profile_hint_none)) { HeadphonesIcon(24.dp) }
+                // Off to where headphones are paired and connected.
+                ClickItem(stringResource(R.string.bt_not_connected),
+                    stringResource(R.string.bt_profile_hint_none),
+                    onClick = {
+                        context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }) { HeadphonesIcon(24.dp) }
             } else {
                 DeviceCell(s)
                 if (codec != null) Facts(streamFacts(context, s, codec))
