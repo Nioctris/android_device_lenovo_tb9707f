@@ -199,6 +199,7 @@
     <string name="overlay_tab">Nakładka</string>
     <string name="side_switch_tab">Suwak</string>
     <string name="about_tab">Info</string>
+    <string name="snow">Śnieg</string>
     <string name="unit_bit">%1$s\u00a0bit</string>
     <string name="unit_kbps">%1$s\u00a0kb/s</string>
     <string name="unit_kbps_name">kb/s</string>

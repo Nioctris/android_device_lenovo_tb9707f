@@ -71,6 +71,7 @@ import org.lineageos.lenovoparts.ui.PickItem
 import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.TitleText
 import org.lineageos.lenovoparts.ui.accentText
+import org.lineageos.lenovoparts.ui.snowDrift
 import org.lineageos.lenovoparts.ui.partsText
 
 object DolbyPageProvider : SettingsPageProvider {
@@ -260,7 +261,7 @@ private fun DolbySettings() {
 private fun MainSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(CircleShape)
+        Modifier.snowDrift(corner = 40.dp).fillMaxWidth().clip(CircleShape)
             .background(if (checked) colors.primaryContainer else colors.surfaceBright)
             .toggleable(checked, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = 68.dp)

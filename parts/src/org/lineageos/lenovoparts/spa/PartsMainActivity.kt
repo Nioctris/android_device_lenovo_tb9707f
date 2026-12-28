@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -47,9 +48,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -60,10 +64,13 @@ import com.android.settingslib.spa.framework.theme.settingsBackground
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AppIcon
 import org.lineageos.lenovoparts.ui.LocalInPane
+import org.lineageos.lenovoparts.ui.LocalSnowfall
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.SectionBadge
 import org.lineageos.lenovoparts.ui.SectionTheme
+import org.lineageos.lenovoparts.ui.Snow
 import org.lineageos.lenovoparts.ui.partsText
+import org.lineageos.lenovoparts.ui.snowfall
 
 /** From this width on the sections are a full list, below it a rail. */
 private const val WIDE_DP = 840
@@ -114,7 +121,11 @@ fun PartsMain(start: Int = 0, onExit: () -> Unit) {
             narrow -> PartsScaffold(stringResource(R.string.app_name)) {
                 SectionList(selected = -1) { { open(Sections.all.indexOf(it)) } }
             }
-            else -> Row(Modifier.background(MaterialTheme.colorScheme.settingsBackground)) {
+            else -> Row(
+                Modifier.background(MaterialTheme.colorScheme.settingsBackground)
+                    .snowfall(falling = !Sections.all[selected].measures,
+                        list = if (width >= WIDE_DP) LIST_WIDTH else RAIL_WIDTH)
+            ) {
                 if (width >= WIDE_DP) ListPane(selected, open) else Rail(selected, open)
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     Page(selected, inPane = true)
@@ -127,7 +138,8 @@ fun PartsMain(start: Int = 0, onExit: () -> Unit) {
 @Composable
 private fun Page(index: Int, inPane: Boolean) {
     val section = Sections.all[index]
-    CompositionLocalProvider(LocalInPane provides inPane) {
+    CompositionLocalProvider(LocalInPane provides inPane,
+            LocalSnowfall provides !section.measures) {
         SectionTheme(section.color) {
             key(index) { section.provider.Page(null) }
         }
@@ -147,9 +159,13 @@ private fun ListPane(selected: Int, onSelect: (Int) -> Unit) {
             .padding(start = 12.dp, end = 4.dp, bottom = 12.dp)
             .selectableGroup(),
     ) {
-        Text(stringResource(R.string.app_name),
-            Modifier.padding(start = 12.dp, top = 22.dp, bottom = 14.dp),
-            style = partsText(24, 500), color = MaterialTheme.colorScheme.onSurface)
+        Row(Modifier.padding(start = 12.dp, top = 22.dp, bottom = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (Snow.inSeason()) SnowSwitch { AppIcon(36.dp, hat = true) }
+            Text(stringResource(R.string.app_name),
+                style = partsText(24, 500), color = MaterialTheme.colorScheme.onSurface)
+        }
         SectionList(selected) { { onSelect(Sections.all.indexOf(it)) } }
     }
 }
@@ -167,13 +183,26 @@ private fun Rail(selected: Int, onSelect: (Int) -> Unit) {
                 .selectableGroup(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AppIcon(44.dp)
+            SnowSwitch { AppIcon(44.dp, hat = Snow.inSeason()) }
             Spacer(Modifier.height(14.dp))
             Sections.all.forEachIndexed { i, section ->
                 RailItem(section, i == selected) { onSelect(i) }
             }
         }
     }
+}
+
+/** The app icon turns the snow on and off while there is any. */
+@Composable
+private fun SnowSwitch(icon: @Composable () -> Unit) {
+    if (!Snow.inSeason()) return icon()
+    val context = LocalContext.current
+    val label = stringResource(R.string.snow)
+    Box(
+        Modifier.toggleable(Snow.isOn(), interactionSource = null, indication = null,
+                role = Role.Switch) { Snow.set(context, it) }
+            .semantics { contentDescription = label },
+    ) { icon() }
 }
 
 @Composable

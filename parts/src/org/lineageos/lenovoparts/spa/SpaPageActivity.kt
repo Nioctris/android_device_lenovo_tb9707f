@@ -14,6 +14,7 @@ import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.framework.compose.NavControllerWrapper
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import org.lineageos.lenovoparts.ui.LocalSnowfall
 import org.lineageos.lenovoparts.ui.SectionTheme
 
 /**
@@ -32,8 +33,9 @@ abstract class SpaPageActivity(private val provider: SettingsPageProvider) : Com
         }
         setContent {
             SettingsTheme {
-                CompositionLocalProvider(LocalNavController provides nav) {
-                    val section = Sections.all.firstOrNull { it.provider === provider }
+                val section = Sections.all.firstOrNull { it.provider === provider }
+                CompositionLocalProvider(LocalNavController provides nav,
+                        LocalSnowfall provides (section?.measures != true)) {
                     SectionTheme(section?.color ?: 0) { provider.Page(null) }
                 }
             }
