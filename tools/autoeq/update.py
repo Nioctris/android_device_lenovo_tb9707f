@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Writes parts/res/raw/autoeq.txt from a checkout of AutoEq (MIT).
+"""Writes parts/assets/autoeq.txt from a checkout of AutoEq (MIT).
 
     git clone --depth 1 https://github.com/jaakkopasanen/AutoEq
     tools/autoeq/update.py AutoEq
@@ -22,7 +22,7 @@ from urllib.parse import unquote
 
 BANDS = (47, 141, 234, 328, 469, 656, 844, 1031, 1313, 1688, 2250, 3000, 3750,
          4688, 5813, 7125, 9000, 11250, 13875, 19688)
-OUT = Path(__file__).resolve().parents[2] / 'parts/res/raw/autoeq.txt'
+OUT = Path(__file__).resolve().parents[2] / 'parts/assets/autoeq.txt'
 
 
 def bands(text):

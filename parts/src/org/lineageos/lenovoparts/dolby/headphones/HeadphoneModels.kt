@@ -6,7 +6,6 @@
 package org.lineageos.lenovoparts.dolby.headphones
 
 import android.content.Context
-import org.lineageos.lenovoparts.R
 
 /** The models of AutoEq (https://github.com/jaakkopasanen/AutoEq), sorted by name. */
 class HeadphoneModels(val all: List<HeadphoneCurve>) {
@@ -27,7 +26,7 @@ class HeadphoneModels(val all: List<HeadphoneCurve>) {
 
         /** Reads the 6000 lines; not for the main thread. */
         fun load(context: Context) = HeadphoneModels(
-            context.resources.openRawResource(R.raw.autoeq).bufferedReader().useLines { lines ->
+            context.assets.open("autoeq.txt").bufferedReader().useLines { lines ->
                 lines.mapNotNull { line ->
                     val (model, source, gains) = line.split('\t').takeIf { it.size == 3 }
                         ?: return@mapNotNull null

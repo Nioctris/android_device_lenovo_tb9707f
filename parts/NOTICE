@@ -216,7 +216,7 @@ Licensed under the Apache License, Version 2.0; the full text follows.
 
 ================================================================================
 
-The headphone corrections (res/raw/autoeq.txt) are made from the results of
+The headphone corrections (assets/autoeq.txt) are made from the results of
 AutoEq, https://github.com/jaakkopasanen/AutoEq:
 
 MIT License

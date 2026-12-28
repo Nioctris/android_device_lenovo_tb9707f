@@ -25,7 +25,7 @@ parameter writes from this app. See `vendor/lenovo/tb9707f/proprietary-files.txt
 `headphones/` gives each pair of headphones a correction from
 [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT), added to the user's
 gains in the 20-band equalizer. `DolbyController.applyOutput()` runs when the
-media output changes; the speakers get no correction. `res/raw/autoeq.txt` is
+media output changes; the speakers get no correction. `assets/autoeq.txt` is
 written by `tools/autoeq/update.py`.
 
 The gains are sent in 1/16 dB (`UNITS_PER_DB`): `libswdap.so` limits each one
