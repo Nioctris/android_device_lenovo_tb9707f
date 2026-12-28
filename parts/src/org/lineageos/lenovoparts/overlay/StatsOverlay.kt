@@ -105,6 +105,13 @@ object StatsOverlay {
     private const val WINDOW_S = 15
     /** The thermal zones are many files: read them less often than the load. */
     private const val DETAILS_MS = 1000L
+    /** SurfaceFlinger reports every 100 ms: longer without one, and nothing is drawn. */
+    private const val IDLE_MS = 300L
+    /**
+     * A report averages over the last frames, so after a pause it is low for
+     * a while. The lowest frame rate leaves these reports out.
+     */
+    private const val SETTLE_MS = 2000L
     /** Smoothing time constants: the numbers, and the graph. */
     private const val SHOWN_TAU_S = 0.6f
     private const val GRAPH_TAU_S = 0.15f
@@ -134,6 +141,8 @@ object StatsOverlay {
     private var mTaskId = -1
     @Volatile private var mLastFps = 0f
     @Volatile private var mLastFpsTime = 0L
+    /** Since when the app has been drawing without a pause. */
+    @Volatile private var mBusySince = 0L
     /** The lowest report since the last sample, which may come once a second. */
     private val mLowFps = AtomicReference(Float.NaN)
 
@@ -146,9 +155,13 @@ object StatsOverlay {
     private fun fpsCallback() = object : TaskFpsCallback() {
         override fun onFpsReported(fps: Float) {
             if (mFpsCallback !== this) return
+            val now = SystemClock.elapsedRealtime()
+            if (now - mLastFpsTime > IDLE_MS) mBusySince = now
             mLastFps = fps
-            mLowFps.updateAndGet { if (it.isNaN()) fps else minOf(it, fps) }
-            mLastFpsTime = SystemClock.elapsedRealtime()
+            mLastFpsTime = now
+            if (now - mBusySince >= SETTLE_MS) {
+                mLowFps.updateAndGet { if (it.isNaN()) fps else minOf(it, fps) }
+            }
         }
     }
 
@@ -369,7 +382,7 @@ object StatsOverlay {
         val now = SystemClock.elapsedRealtime()
         // SurfaceFlinger reports at most every 100 ms and only while the task
         // presents frames: no report for a while means the app draws nothing.
-        val fps = if (now - mLastFpsTime > 300) 0f else mLastFps
+        val fps = if (now - mLastFpsTime > IDLE_MS) 0f else mLastFps
         val refresh = context.getSystemService(DisplayManager::class.java)
             .getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate ?: 60f
 
