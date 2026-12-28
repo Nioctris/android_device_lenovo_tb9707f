@@ -6,6 +6,8 @@
 package org.lineageos.lenovoparts.overlay
 
 import android.os.Bundle
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,11 +15,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,10 +27,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,9 +46,14 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -154,8 +163,15 @@ private fun OverlaySettings() {
                 checked = state.rows and row != 0,
                 // The last row left on cannot be switched off.
                 enabled = state.rows != row,
-                beforeSwitch = { ColorSwatch(title, state.colors[row] ?: 0) { picking = row } },
+                beforeSwitch = {
+                    ColorButton(title, row, state.colors[row] ?: 0, picking == row) {
+                        picking = if (picking == row) 0 else row
+                    }
+                },
             ) { StatsOverlay.setRow(context, row, it) }
+            AnimatedVisibility(picking == row) {
+                Palette(row, state.colors[row] ?: 0) { StatsOverlay.setColor(context, row, it) }
+            }
         }
     }
 
@@ -171,19 +187,6 @@ private fun OverlaySettings() {
             summary = stringResource(R.string.overlay_compact_summary),
             checked = state.compact,
         ) { StatsOverlay.setCompact(context, it) }
-    }
-
-    if (picking != 0) {
-        val row = picking
-        ColorDialog(
-            title = stringResource(ROW_TITLES.getValue(row)),
-            selected = state.colors[row] ?: 0,
-            onSelect = {
-                StatsOverlay.setColor(context, row, it)
-                picking = 0
-            },
-            onDismiss = { picking = 0 },
-        )
     }
 }
 
@@ -242,80 +245,124 @@ private fun PreviewPanel(state: OverlayState, rows: List<Int>, modifier: Modifie
         .padding(horizontal = 8.dp, vertical = 7.dp)
     if (state.compact) {
         Row(panel, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (row in rows) PreviewLine(state.colors[row] ?: 0, 11.dp)
+            for (row in rows) PreviewLine(row, state.colors[row] ?: 0, 11.dp)
         }
     } else {
         Column(panel, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             rows.forEachIndexed { i, row ->
-                PreviewLine(state.colors[row] ?: 0, if (i % 2 == 0) 54.dp else 42.dp)
+                PreviewLine(row, state.colors[row] ?: 0, if (i % 2 == 0) 54.dp else 42.dp)
             }
         }
     }
 }
 
 @Composable
-private fun PreviewLine(color: Int, width: Dp) {
-    Box(Modifier.size(width, 5.dp).clip(CircleShape)
-        .background(if (color == 0) Color(0xFF66DC78) else Color(color)))
+private fun PreviewLine(row: Int, color: Int, width: Dp) {
+    Box(Modifier.size(width, 5.dp).rowLine(row, color))
 }
 
-/** The color of a row, a target of its own; a line parts it from the switch. */
+/** What a row without a color of its own does: green to red by the value. */
+private val AUTO = listOf(Color(0xFF66DC78), Color(0xFFFAC846), Color(0xFFF05046))
+
+/** A round-ended line in the color of [row]; [color] 0 shows its automatic colors. */
+private fun Modifier.rowLine(row: Int, color: Int) = clip(CircleShape).background(when {
+    color != 0 -> SolidColor(Color(color))
+    row == StatsOverlay.ROW_INPUT -> SolidColor(AUTO.first())
+    // Charging and discharging.
+    row == StatsOverlay.ROW_BATTERY -> Brush.horizontalGradient(
+        0.5f to AUTO.first(), 0.5f to AUTO.last())
+    else -> Brush.horizontalGradient(AUTO)
+})
+
+/** The line of a row as the overlay draws it; opens the palette under the row. */
 @Composable
-private fun RowScope.ColorSwatch(title: String, color: Int, onClick: () -> Unit) {
+private fun ColorButton(title: String, row: Int, color: Int, open: Boolean, onClick: () -> Unit) {
     val description = stringResource(R.string.overlay_row_color, title)
-    Box(
-        Modifier.size(48.dp).clip(CircleShape)
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.height(48.dp).padding(vertical = 6.dp).clip(CircleShape)
+            .background(if (open) colors.secondaryContainer else colors.surfaceContainerHigh)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
+            .semantics { contentDescription = description }
+            .padding(start = 14.dp, end = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Swatch(color, Modifier.size(28.dp))
+        Box(Modifier.size(width = 34.dp, height = 10.dp).rowLine(row, color))
+        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null,
+            modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = if (open) 180f else 0f },
+            tint = colors.onSurfaceVariant)
     }
-    Box(Modifier.size(width = 1.dp, height = 28.dp)
-        .background(MaterialTheme.colorScheme.outlineVariant))
 }
 
-/** A filled circle; 0 (the default coloring) shows the default palette as a gradient. */
+/** The automatic coloring and the [PALETTE] in one line. */
 @Composable
-private fun Swatch(color: Int, modifier: Modifier = Modifier, selected: Boolean = false) {
-    val ring = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.outline
-    val fill = if (color == 0) {
-        Modifier.background(Brush.sweepGradient(listOf(
-            Color(0xFF66DC78), Color(0xFFFAC846), Color(0xFFFF8A3C), Color(0xFFF05046),
-            Color(0xFF66DC78))), CircleShape)
-    } else {
-        Modifier.background(Color(color), CircleShape)
-    }
-    Box(modifier.clip(CircleShape).then(fill)
-        .border(if (selected) 3.dp else 1.dp, ring, CircleShape))
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ColorDialog(
-    title: String,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                for (c in listOf(0) + PALETTE) {
-                    Swatch(c, Modifier.size(44.dp).clickable { onSelect(c) },
-                        selected = c == selected)
+private fun Palette(row: Int, selected: Int, onSelect: (Int) -> Unit) {
+    val names = stringArrayResource(R.array.overlay_color_names)
+    // A large font needs the whole width for the first button.
+    val stacked = LocalDensity.current.fontScale >= 1.4f
+    Cell(vertical = 8.dp) {
+        Column(Modifier.selectableGroup()) {
+            if (stacked) AutoButton(row, selected == 0, Modifier.fillMaxWidth()) { onSelect(0) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!stacked) {
+                    AutoButton(row, selected == 0, Modifier.weight(2.6f)) { onSelect(0) }
+                }
+                PALETTE.forEachIndexed { i, color ->
+                    ColorDot(color, names[i], color == selected, Modifier.weight(1f)) {
+                        onSelect(color)
+                    }
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-        },
-    )
+        }
+    }
+}
+
+@Composable
+private fun AutoButton(row: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier.heightIn(min = 48.dp).padding(vertical = 4.dp).clip(CircleShape)
+            .background(if (selected) colors.primary else colors.surfaceContainerHigh)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // On a plate of its own: the button may be as green as the line.
+        Box(Modifier.clip(CircleShape).background(colors.surfaceContainerHigh).padding(4.dp)) {
+            Box(Modifier.size(width = 22.dp, height = 10.dp).rowLine(row, 0))
+        }
+        Text(stringResource(R.string.overlay_color_auto), Modifier.padding(start = 5.dp),
+            style = partsText(15, 500), maxLines = 1,
+            color = if (selected) colors.onPrimary else colors.onSurface)
+    }
+}
+
+@Composable
+private fun ColorDot(
+    color: Int,
+    name: String,
+    selected: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val size by animateDpAsState(if (selected) 32.dp else 24.dp, label = "dot")
+    Box(
+        modifier.height(48.dp).clip(CircleShape)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(size).clip(CircleShape).background(Color(color))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Icon(Icons.Filled.Check, contentDescription = null,
+                    modifier = Modifier.size(20.dp), tint = colorResource(R.color.section_ink))
+            }
+        }
+    }
 }

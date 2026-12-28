@@ -237,4 +237,21 @@
     <string name="charging_power_lock">Lock again</string>
     <string name="eq_bass">Bass</string>
     <string name="eq_treble">Treble</string>
+    <string name="eq_presets">Presets</string>
+    <string name="eq_save">Save as preset</string>
+    <string name="eq_unit">dB</string>
+    <string name="overlay_color_auto">Auto</string>
+    <!-- In the order of PALETTE in OverlayPageProvider.kt -->
+    <string-array name="overlay_color_names">
+        <item>Green</item>
+        <item>Light blue</item>
+        <item>Indigo</item>
+        <item>Purple</item>
+        <item>Pink</item>
+        <item>Red</item>
+        <item>Orange</item>
+        <item>Yellow</item>
+        <item>Teal</item>
+        <item>White</item>
+    </string-array>
 </resources>

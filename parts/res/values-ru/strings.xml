@@ -236,4 +236,21 @@
     <string name="charging_power_lock">Вернуть замок</string>
     <string name="eq_bass">Низкие</string>
     <string name="eq_treble">Высокие</string>
+    <string name="eq_presets">Пресеты</string>
+    <string name="eq_save">Сохранить как пресет</string>
+    <string name="eq_unit">дБ</string>
+    <string name="overlay_color_auto">Авто</string>
+    <!-- In the order of PALETTE in OverlayPageProvider.kt -->
+    <string-array name="overlay_color_names">
+        <item>Зелёный</item>
+        <item>Голубой</item>
+        <item>Синий</item>
+        <item>Фиолетовый</item>
+        <item>Розовый</item>
+        <item>Красный</item>
+        <item>Оранжевый</item>
+        <item>Жёлтый</item>
+        <item>Бирюзовый</item>
+        <item>Белый</item>
+    </string-array>
 </resources>

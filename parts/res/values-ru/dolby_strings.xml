@@ -35,8 +35,6 @@
     <string name="dolby_preset_blues">Блюз</string>
     <string name="dolby_preset_electronic">Электроника</string>
     <string name="dolby_preset_metal">Метал</string>
-    <string name="dolby_geq_slider_label_gain">Усиление</string>
-    <string name="dolby_geq_preset">Пресет</string>
     <string name="dolby_geq_preset_name">Название пресета</string>
     <string name="dolby_geq_new_preset">Новый пресет</string>
     <string name="dolby_geq_rename_preset">Переименовать пресет</string>

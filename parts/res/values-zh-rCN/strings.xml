@@ -223,4 +223,21 @@
     <string name="charging_power_lock">重新锁定</string>
     <string name="eq_bass">低音</string>
     <string name="eq_treble">高音</string>
+    <string name="eq_presets">预设</string>
+    <string name="eq_save">另存为预设</string>
+    <string name="eq_unit">dB</string>
+    <string name="overlay_color_auto">自动</string>
+    <!-- In the order of PALETTE in OverlayPageProvider.kt -->
+    <string-array name="overlay_color_names">
+        <item>绿色</item>
+        <item>浅蓝色</item>
+        <item>靛蓝色</item>
+        <item>紫色</item>
+        <item>粉色</item>
+        <item>红色</item>
+        <item>橙色</item>
+        <item>黄色</item>
+        <item>青色</item>
+        <item>白色</item>
+    </string-array>
 </resources>

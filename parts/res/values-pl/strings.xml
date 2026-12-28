@@ -222,4 +222,21 @@
     <string name="charging_power_lock">Zablokuj ponownie</string>
     <string name="eq_bass">Niskie</string>
     <string name="eq_treble">Wysokie</string>
+    <string name="eq_presets">Presety</string>
+    <string name="eq_save">Zapisz jako preset</string>
+    <string name="eq_unit">dB</string>
+    <string name="overlay_color_auto">Auto</string>
+    <!-- In the order of PALETTE in OverlayPageProvider.kt -->
+    <string-array name="overlay_color_names">
+        <item>Zielony</item>
+        <item>Błękitny</item>
+        <item>Granatowy</item>
+        <item>Fioletowy</item>
+        <item>Różowy</item>
+        <item>Czerwony</item>
+        <item>Pomarańczowy</item>
+        <item>Żółty</item>
+        <item>Turkusowy</item>
+        <item>Biały</item>
+    </string-array>
 </resources>
