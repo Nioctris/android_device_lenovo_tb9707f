@@ -181,9 +181,6 @@
     <string name="color_unlock_text">色彩已锁定，以免滚动页面时误触改变它。</string>
     <string name="color_saturation">饱和度</string>
     <string name="color_compare">按住以对比</string>
-    <plurals name="overlay_rate_value">
-        <item quantity="other">%1$d 次</item>
-    </plurals>
     <string name="charging_short">充电与电池</string>
     <string name="perf_short">模式与负载</string>
     <string name="display_short">刷新率与色彩</string>
@@ -219,6 +216,9 @@
     <string name="bt_ldac_auto">自适应</string>
     <string name="sbc_xq_bitrate_detail">推荐 %1$s</string>
     <string name="overlay_corner_hint">点按平板的一角</string>
+    <string name="overlay_transparency_title">背景透明度</string>
+    <string name="overlay_size_title">大小</string>
+    <string name="overlay_fps_min">最低 %1$d</string>
     <string name="charging_power_high_locked">超过 35 W 时平板发热更明显。点按锁可解除限制</string>
     <string name="charging_power_high_on">超过 35 W 时平板发热更明显</string>
     <string name="charging_power_lock">重新锁定</string>

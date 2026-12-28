@@ -186,10 +186,6 @@
     <string name="color_unlock">Unlock</string>
     <string name="color_unlock_title">Unlock the color?</string>
     <string name="color_unlock_text">The color is locked so that a touch while scrolling does not change it.</string>
-    <plurals name="overlay_rate_value">
-        <item quantity="one">%1$d time</item>
-        <item quantity="other">%1$d times</item>
-    </plurals>
     <string name="color_saturation">Saturation</string>
     <string name="color_compare">Hold to compare</string>
     <string name="charging_short">Charging and battery</string>
@@ -233,6 +229,9 @@
     <string name="bt_ldac_auto">Adaptive</string>
     <string name="sbc_xq_bitrate_detail">%1$s recommended</string>
     <string name="overlay_corner_hint">Tap a corner of the tablet</string>
+    <string name="overlay_transparency_title">Background transparency</string>
+    <string name="overlay_size_title">Size</string>
+    <string name="overlay_fps_min">min %1$d</string>
     <string name="charging_power_high_locked">Above 35 W the tablet heats up more. The lock lifts the limit</string>
     <string name="charging_power_high_on">Above 35 W the tablet heats up more</string>
     <string name="charging_power_lock">Lock again</string>

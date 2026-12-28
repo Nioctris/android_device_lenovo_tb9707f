@@ -186,12 +186,6 @@
     <string name="color_unlock">Разблокировать</string>
     <string name="color_unlock_title">Разблокировать цвет?</string>
     <string name="color_unlock_text">Цвет заблокирован, чтобы случайное касание при прокрутке его не меняло.</string>
-    <plurals name="overlay_rate_value">
-        <item quantity="one">%1$d раз</item>
-        <item quantity="few">%1$d раза</item>
-        <item quantity="many">%1$d раз</item>
-        <item quantity="other">%1$d раза</item>
-    </plurals>
     <string name="color_saturation">Насыщенность</string>
     <string name="color_compare">Удерживайте для сравнения</string>
     <string name="charging_short">Зарядка и аккумулятор</string>
@@ -232,6 +226,9 @@
     <string name="bt_ldac_auto">Адаптивно</string>
     <string name="sbc_xq_bitrate_detail">рекомендуется %1$s</string>
     <string name="overlay_corner_hint">Нажмите на угол планшета</string>
+    <string name="overlay_transparency_title">Прозрачность фона</string>
+    <string name="overlay_size_title">Размер</string>
+    <string name="overlay_fps_min">мин %1$d</string>
     <string name="charging_power_high_locked">Выше 35 Вт планшет сильнее греется. Замок снимает ограничение</string>
     <string name="charging_power_high_on">Выше 35 Вт планшет сильнее греется</string>
     <string name="charging_power_lock">Вернуть замок</string>

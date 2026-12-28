@@ -179,12 +179,6 @@
     <string name="color_unlock_text">Kolor jest zablokowany, aby dotknięcie podczas przewijania go nie zmieniło.</string>
     <string name="color_saturation">Nasycenie</string>
     <string name="color_compare">Przytrzymaj, aby porównać</string>
-    <plurals name="overlay_rate_value">
-        <item quantity="one">%1$d raz</item>
-        <item quantity="few">%1$d razy</item>
-        <item quantity="many">%1$d razy</item>
-        <item quantity="other">%1$d razy</item>
-    </plurals>
     <string name="charging_short">Ładowanie i bateria</string>
     <string name="perf_short">Profile i obciążenie</string>
     <string name="display_short">Odświeżanie i kolor</string>
@@ -218,6 +212,9 @@
     <string name="bt_ldac_auto">Adaptacyjna</string>
     <string name="sbc_xq_bitrate_detail">zalecane %1$s</string>
     <string name="overlay_corner_hint">Dotknij rogu tabletu</string>
+    <string name="overlay_transparency_title">Przezroczystość tła</string>
+    <string name="overlay_size_title">Rozmiar</string>
+    <string name="overlay_fps_min">min %1$d</string>
     <string name="charging_power_high_locked">Powyżej 35 W tablet bardziej się nagrzewa. Kłódka znosi limit</string>
     <string name="charging_power_high_on">Powyżej 35 W tablet bardziej się nagrzewa</string>
     <string name="charging_power_lock">Zablokuj ponownie</string>

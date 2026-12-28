@@ -186,12 +186,6 @@
     <string name="color_unlock_text">Колір заблоковано, щоб випадковий дотик під час прокручування його не змінив.</string>
     <string name="color_saturation">Насиченість</string>
     <string name="color_compare">Утримуйте для порівняння</string>
-    <plurals name="overlay_rate_value">
-        <item quantity="one">%1$d раз</item>
-        <item quantity="few">%1$d рази</item>
-        <item quantity="many">%1$d разів</item>
-        <item quantity="other">%1$d раза</item>
-    </plurals>
     <string name="charging_short">Заряджання й акумулятор</string>
     <string name="perf_short">Профілі й навантаження</string>
     <string name="display_short">Частота й колір</string>
@@ -230,6 +224,9 @@
     <string name="bt_ldac_auto">Адаптивна</string>
     <string name="sbc_xq_bitrate_detail">рекомендовано %1$s</string>
     <string name="overlay_corner_hint">Натисніть на кут планшета</string>
+    <string name="overlay_transparency_title">Прозорість тла</string>
+    <string name="overlay_size_title">Розмір</string>
+    <string name="overlay_fps_min">мін %1$d</string>
     <string name="charging_power_high_locked">Понад 35 Вт планшет сильніше гріється. Замок знімає обмеження</string>
     <string name="charging_power_high_on">Понад 35 Вт планшет сильніше гріється</string>
     <string name="charging_power_lock">Повернути замок</string>

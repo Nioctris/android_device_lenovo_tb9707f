@@ -179,10 +179,6 @@
     <string name="color_unlock_text">Die Farbe ist gesperrt, damit eine Berührung beim Scrollen sie nicht verändert.</string>
     <string name="color_saturation">Sättigung</string>
     <string name="color_compare">Zum Vergleichen halten</string>
-    <plurals name="overlay_rate_value">
-        <item quantity="one">%1$d-mal</item>
-        <item quantity="other">%1$d-mal</item>
-    </plurals>
     <string name="charging_short">Laden und Akku</string>
     <string name="perf_short">Profile und Auslastung</string>
     <string name="display_short">Bildrate und Farbe</string>
@@ -216,6 +212,9 @@
     <string name="bt_ldac_auto">Adaptiv</string>
     <string name="sbc_xq_bitrate_detail">%1$s empfohlen</string>
     <string name="overlay_corner_hint">Tippen Sie auf eine Ecke des Tablets</string>
+    <string name="overlay_transparency_title">Transparenz</string>
+    <string name="overlay_size_title">Größe</string>
+    <string name="overlay_fps_min">min %1$d</string>
     <string name="charging_power_high_locked">Über 35 W wird das Tablet wärmer. Das Schloss hebt die Grenze auf</string>
     <string name="charging_power_high_on">Über 35 W wird das Tablet wärmer</string>
     <string name="charging_power_lock">Wieder sperren</string>
