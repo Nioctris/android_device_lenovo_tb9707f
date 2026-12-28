@@ -314,6 +314,20 @@ index 1e8bd880b2..5d23281b87 100644
    /* restrict bitrate if a2dp link is non-edr */
    if (!is_peer_edr) {
      rate = A2DP_SBC_NON_EDR_MAX_RATE;
+diff --git a/system/stack/a2dp/a2dp_vendor_ldac.cc b/system/stack/a2dp/a2dp_vendor_ldac.cc
+index 7e2aa39559..8b33a984b0 100644
+--- a/system/stack/a2dp/a2dp_vendor_ldac.cc
++++ b/system/stack/a2dp/a2dp_vendor_ldac.cc
+@@ -85,7 +85,8 @@ static const tA2DP_LDAC_CIE a2dp_ldac_sink_caps = {
+ static const tA2DP_LDAC_CIE a2dp_ldac_default_config = {
+         A2DP_LDAC_VENDOR_ID,                // vendorId
+         A2DP_LDAC_CODEC_ID,                 // codecId
+-        A2DP_LDAC_SAMPLING_FREQ_96000,      // sampleRate
++        // The mixer runs at 48 kHz: a higher rate only adds a resampling step.
++        A2DP_LDAC_SAMPLING_FREQ_48000,      // sampleRate
+         A2DP_LDAC_CHANNEL_MODE_STEREO,      // channelMode
+         BTAV_A2DP_CODEC_BITS_PER_SAMPLE_32  // bits_per_sample
+ };
 diff --git a/system/stack/include/a2dp_sbc.h b/system/stack/include/a2dp_sbc.h
 index 313148c62e..3c803b20b4 100644
 --- a/system/stack/include/a2dp_sbc.h
