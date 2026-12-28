@@ -36,6 +36,8 @@ import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Hint
 import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.PartsScaffold
+import org.lineageos.lenovoparts.ui.Reading
+import org.lineageos.lenovoparts.ui.ReadingText
 import org.lineageos.lenovoparts.ui.Samples
 import org.lineageos.lenovoparts.ui.Segmented
 import org.lineageos.lenovoparts.ui.TitleText
@@ -111,8 +113,9 @@ private fun LoadCell(
                 if (stacked && summary != null) DetailText(summary)
             }
             if (!stacked && summary != null) DetailText(summary, Modifier.padding(end = 14.dp))
-            Text(samples.lastOrNull()?.let { "${it.roundToInt()}%" } ?: NO_VALUE,
-                style = partsText(20, 600), color = color)
+            val last = samples.lastOrNull()
+            if (last == null) Text(NO_VALUE, style = partsText(20, 600), color = color)
+            else ReadingText(Reading(last) { "${it.roundToInt()}%" }, partsText(20, 600), color)
         }
         AreaChart(
             samples = samples, now = now, min = 0f, max = 100f, color = color,
@@ -131,26 +134,34 @@ private fun perfFacts(context: Context, s: PerfStats?): List<Fact> {
         R.string.perf_card_prime, R.string.perf_card_gpu, R.string.perf_card_temp,
         R.string.perf_card_memory)
     if (s == null) return labels.map { Fact(str(it), NO_VALUE) }
-    fun load(percent: Int) = if (percent >= 0) str(R.string.perf_load, percent) else null
+    fun load(percent: Int) = if (percent < 0) null
+        else Reading(percent.toFloat()) { str(R.string.perf_load, it.roundToInt()) }
     fun level(percent: Int) = if (percent >= 0) percent / 100f else null
     val clusters = s.clusters.mapIndexed { i, c ->
-        Fact(str(labels[i]), Units.ghz(context, c.curKhz * 1000), load(c.loadPercent),
-            level(c.loadPercent), R.color.graph_cpu)
+        Fact(str(labels[i]), NO_VALUE, null, level(c.loadPercent), R.color.graph_cpu,
+            reading = if (c.curKhz <= 0) null
+                else Reading(c.curKhz.toFloat()) { Units.ghz(context, it.toLong() * 1000) },
+            detailReading = load(c.loadPercent))
     }
     val gpu = Fact(str(R.string.perf_card_gpu),
-        if (s.gpuHz > 0) Units.mhz(context, s.gpuHz) else str(R.string.perf_gpu_idle),
-        load(s.gpuBusy), level(s.gpuBusy), R.color.graph_gpu)
-    val temp = Fact(str(R.string.perf_card_temp), Units.celsius(context, s.cpuTemp),
+        str(R.string.perf_gpu_idle), null, level(s.gpuBusy), R.color.graph_gpu,
+        reading = if (s.gpuHz <= 0) null
+            else Reading(s.gpuHz.toFloat()) { Units.mhz(context, it.toLong()) },
+        detailReading = load(s.gpuBusy))
+    val temp = Fact(str(R.string.perf_card_temp), NO_VALUE,
         str(R.string.perf_temp_gpu, Units.celsius(context, s.gpuTemp)) + "\n" +
-            str(R.string.perf_temp_body, Units.celsius(context, s.skinTemp)))
+            str(R.string.perf_temp_body, Units.celsius(context, s.skinTemp)),
+        reading = if (s.cpuTemp.isNaN()) null
+            else Reading(s.cpuTemp) { Units.celsius(context, it) })
     val memory = if (s.memTotalKb > 0) {
         var detail = str(R.string.perf_memory_detail, Units.gigabytes(context, s.memTotalKb))
         if (s.swapTotalKb > 0) {
             detail += "\n" + str(R.string.perf_zram,
                 Units.gigabytes(context, s.swapTotalKb - s.swapFreeKb))
         }
-        Fact(str(R.string.perf_card_memory), Units.gigabytes(context, s.memAvailKb), detail,
-            s.memAvailKb.toFloat() / s.memTotalKb, R.color.graph_ram)
+        Fact(str(R.string.perf_card_memory), NO_VALUE, detail,
+            s.memAvailKb.toFloat() / s.memTotalKb, R.color.graph_ram,
+            reading = Reading(s.memAvailKb.toFloat()) { Units.gigabytes(context, it.toLong()) })
     } else Fact(str(R.string.perf_card_memory), NO_VALUE)
     return clusters + gpu + temp + memory
 }

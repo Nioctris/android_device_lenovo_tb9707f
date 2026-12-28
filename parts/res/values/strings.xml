@@ -208,6 +208,7 @@
     <string name="bt_audio_tab">Bluetooth</string>
     <string name="side_switch_tab">Switch</string>
     <string name="about_tab">About</string>
+    <string name="snow">Snow</string>
     <string name="unit_w">%1$s\u00a0W</string>
     <string name="unit_a">%1$s\u00a0A</string>
     <string name="unit_v">%1$s\u00a0V</string>

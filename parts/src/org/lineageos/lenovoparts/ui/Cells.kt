@@ -7,7 +7,6 @@ package org.lineageos.lenovoparts.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.android.settingslib.spa.framework.theme.settingsBackground
 import kotlin.math.ceil
 
 /*
@@ -108,7 +108,9 @@ fun Group(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
             )
         }
         Column(
-            Modifier.fillMaxWidth().clip(GROUP_SHAPE),
+            Modifier.snowDrift().fillMaxWidth().clip(GROUP_SHAPE)
+                // No snow between the cells.
+                .background(MaterialTheme.colorScheme.settingsBackground),
             verticalArrangement = Arrangement.spacedBy(GAP),
             content = content,
         )
@@ -354,24 +356,29 @@ private fun Segment(
     }
 }
 
-/** [level] from 0 to 1 adds a thin bar in [color], a color resource. */
+/**
+ * [level] from 0 to 1 adds a thin bar in [color], a color resource. With a
+ * [reading] or a [detailReading] the number in that text glides to a new value.
+ */
 data class Fact(
     val label: String,
     val value: String,
     val detail: String? = null,
     val level: Float? = null,
     val color: Int = 0,
+    val reading: Reading? = null,
+    val detailReading: Reading? = null,
 )
 
 /** A thin bar filled up to [level]. */
 @Composable
 fun LevelBar(level: Float, color: Color, modifier: Modifier = Modifier) {
-    val shown by animateFloatAsState(level.coerceIn(0f, 1f), label = "level")
+    val shown = rememberGlide(level.coerceIn(0f, 1f))
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     Canvas(modifier.height(5.dp)) {
         val radius = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = radius)
-        drawRoundRect(color, size = Size((size.width * shown).coerceAtLeast(size.height),
+        drawRoundRect(color, size = Size((size.width * shown.value).coerceAtLeast(size.height),
             size.height), cornerRadius = radius)
     }
 }
@@ -393,14 +400,24 @@ fun Facts(facts: List<Fact>) {
                             Text(fact.label, style = partsText(14), maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(fact.value, Modifier.padding(vertical = 1.dp),
-                                style = partsText(20, 500),
-                                color = MaterialTheme.colorScheme.onSurface)
+                            val value = Modifier.padding(vertical = 1.dp)
+                            val style = partsText(20, 500)
+                            val color = MaterialTheme.colorScheme.onSurface
+                            if (fact.reading != null) {
+                                ReadingText(fact.reading, style, color, value)
+                            } else {
+                                Text(fact.value, value, style = style, color = color)
+                            }
                             if (fact.level != null) {
                                 LevelBar(fact.level, colorResource(fact.color),
                                     Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 4.dp))
                             }
-                            if (fact.detail != null) DetailText(fact.detail, size = 13)
+                            if (fact.detailReading != null) {
+                                ReadingText(fact.detailReading, partsText(13),
+                                    MaterialTheme.colorScheme.onSurfaceVariant)
+                            } else if (fact.detail != null) {
+                                DetailText(fact.detail, size = 13)
+                            }
                         }
                     }
                 }

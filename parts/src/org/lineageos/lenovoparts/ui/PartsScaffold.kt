@@ -42,6 +42,9 @@ import com.android.settingslib.spa.framework.theme.settingsBackground
 /** Set for the pages shown beside the section list: no back arrow. */
 val LocalInPane = compositionLocalOf { false }
 
+/** Whether snow may fall on the page; not where it shows the power draw or the load. */
+val LocalSnowfall = compositionLocalOf { true }
+
 private val MAX_WIDTH = 720.dp
 
 /** A one-line title and a scrolling column of groups under it. */
@@ -52,15 +55,17 @@ fun PartsScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
     // The section list beside the page covers the start side.
     val sides = if (inPane) WindowInsetsSides.End else WindowInsetsSides.Horizontal
     Column(
-        Modifier.fillMaxSize()
+        // In the pane the window around it has the background, and the snow on it.
+        (if (inPane) Modifier.fillMaxSize() else Modifier.fillMaxSize()
             .background(MaterialTheme.colorScheme.settingsBackground)
+            .snowfall(falling = LocalSnowfall.current))
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + sides)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
             Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth()
                 .padding(start = if (inPane) 8.dp else 4.dp, end = 20.dp,
-                    top = if (inPane) 20.dp else 10.dp, bottom = if (inPane) 14.dp else 6.dp),
+                    top = if (inPane) 20.dp else 8.dp, bottom = if (inPane) 6.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!inPane) {
@@ -79,7 +84,9 @@ fun PartsScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
         ) {
             Column(
                 Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth()
-                    .padding(start = if (inPane) 4.dp else 20.dp, end = 20.dp, bottom = 16.dp),
+                    .padding(start = if (inPane) 4.dp else 20.dp, end = 20.dp,
+                        // Inside the scrolling part, which would cut the snow off.
+                        top = SNOW_HEIGHT, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,
             )

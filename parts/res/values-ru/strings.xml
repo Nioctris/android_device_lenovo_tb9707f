@@ -208,6 +208,7 @@
     <string name="overlay_tab">Оверлей</string>
     <string name="side_switch_tab">Свитч</string>
     <string name="about_tab">Инфо</string>
+    <string name="snow">Снег</string>
     <string name="unit_w">%1$s\u00a0Вт</string>
     <string name="unit_a">%1$s\u00a0А</string>
     <string name="unit_v">%1$s\u00a0В</string>

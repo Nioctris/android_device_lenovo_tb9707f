@@ -200,6 +200,7 @@
     <string name="bt_audio_tab">蓝牙</string>
     <string name="side_switch_tab">开关</string>
     <string name="about_tab">关于</string>
+    <string name="snow">雪花</string>
     <string name="unit_bit">%1$s\u00a0位</string>
     <string name="unit_kbps">%1$s\u00a0kbps</string>
     <string name="unit_kbps_name">kbps</string>

@@ -197,6 +197,7 @@
     <string name="overlay_tab">Overlay</string>
     <string name="side_switch_tab">Schalter</string>
     <string name="about_tab">Info</string>
+    <string name="snow">Schnee</string>
     <string name="unit_bit">%1$s\u00a0Bit</string>
     <string name="unit_kbps">%1$s\u00a0kbit/s</string>
     <string name="unit_kbps_name">kbit/s</string>

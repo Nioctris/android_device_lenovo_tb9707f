@@ -29,16 +29,18 @@ class Section(
     val color: Int,
     val shape: Shape,
     val provider: SettingsPageProvider,
+    /** The page shows the power draw or the load, which an animation would raise. */
+    val measures: Boolean = false,
 )
 
 object Sections {
     val all = listOf(
         Section(R.string.charging_title, R.string.charging_short, R.string.charging_tab,
             R.drawable.ic_bypass_charging, R.color.section_charging, WavyShape(1, 0f),
-            PowerPageProvider),
+            PowerPageProvider, measures = true),
         Section(R.string.perf_profile_title, R.string.perf_short, R.string.perf_tab,
             R.drawable.ic_perf_profile_mid, R.color.section_perf, WavyShape(8, 0.09f),
-            PerformancePageProvider),
+            PerformancePageProvider, measures = true),
         Section(R.string.display_title, R.string.display_short, R.string.display_tab,
             R.drawable.ic_display, R.color.section_display, WavyShape(4, 0.13f),
             DisplayPageProvider),
