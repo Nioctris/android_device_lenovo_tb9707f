@@ -44,11 +44,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import org.lineageos.lenovoparts.dolby.DolbyConstants.Companion.UNITS_PER_DB
 import org.lineageos.lenovoparts.dolby.geq.data.BandGain
 import org.lineageos.lenovoparts.ui.accentText
 import org.lineageos.lenovoparts.ui.partsText
 
-/** Gains are in tenths of a dB. */
+/** Gains are in units of the effect, see UNITS_PER_DB; this is 6.25 dB. */
 private const val MAX_GAIN = 100
 /** So close to 0 dB a slider rests on it. */
 private const val SNAP = 3
@@ -134,7 +135,7 @@ fun EqualizerBands(bands: List<BandGain>, onGain: (Int, Int) -> Unit) {
                 drawRoundRect(colors.surfaceContainerHigh, Offset(p.x - track / 2, 0f),
                     Size(track, size.height), CornerRadius(track / 2))
             }
-            for (gain in listOf(-50f, 50f)) {
+            for (gain in listOf(-3f * UNITS_PER_DB, 3f * UNITS_PER_DB)) {
                 drawLine(colors.outlineVariant.copy(alpha = 0.5f), Offset(0f, y(gain)),
                     Offset(size.width, y(gain)), 1.dp.toPx())
             }
@@ -164,15 +165,22 @@ fun EqualizerBands(bands: List<BandGain>, onGain: (Int, Int) -> Unit) {
     }
     Row {
         for (band in bands) {
-            Text(if (band.band >= 1000) "${band.band / 1000}k" else "${band.band}",
+            Text(bandText(band.band),
                 Modifier.weight(1f), textAlign = TextAlign.Center, style = partsText(14),
                 maxLines = 1, softWrap = false, color = colors.onSurfaceVariant)
         }
     }
 }
 
+/** 844, 2.3k, 14k: as exact as fits over a slider. */
+private fun bandText(freq: Int) = when {
+    freq >= 9950 -> "${(freq / 1000f).roundToInt()}k"
+    freq >= 1000 -> "%.1fk".format(freq / 1000f).replace(Regex("[.,]0k"), "k")
+    else -> "$freq"
+}
+
 private fun gainText(gain: Int) =
-    if (gain == 0) "0" else "%+.1f".format(gain / 10f).replace('-', '\u2212')
+    if (gain == 0) "0" else "%+.1f".format(gain / UNITS_PER_DB.toFloat()).replace('-', '\u2212')
 
 /** A curve through [points] that is level at each of them. */
 internal fun smoothCurve(points: List<Offset>) = Path().apply {

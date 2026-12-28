@@ -63,4 +63,35 @@
     <string name="dolby_no_headphones">Headphones not connected</string>
     <string name="dolby_no_headphones_summary">Virtualization, stereo widening and the bass enhancer will appear here</string>
     <string name="dolby_reset_profile_summary">Only for “%1$s”</string>
+
+    <!-- Headphone correction -->
+    <string name="hp_title">Headphones</string>
+    <string name="hp_correction">Headphone correction</string>
+    <string name="hp_off">No correction</string>
+    <string name="hp_processing_off">Headphone processing is off</string>
+    <string name="hp_processing_off_summary">Virtualization, widening and bass would change the correction</string>
+    <string name="hp_connected">Connected</string>
+    <string name="hp_not_connected">Not connected</string>
+    <string name="hp_measured_by">measured by %1$s</string>
+    <string name="hp_from_file">from a file</string>
+    <string name="hp_choose">Choose model</string>
+    <string name="hp_import">Load file</string>
+    <string name="hp_import_failed">This is not a GraphicEQ.txt file</string>
+    <string name="hp_headroom">Headroom</string>
+    <string name="hp_headroom_summary">Music gets quieter, but does not distort</string>
+    <string name="hp_clean">No other processing</string>
+    <string name="hp_clean_summary">Turns off the intelligent equalizer, virtualization and bass</string>
+    <string name="hp_mine">My headphones</string>
+    <string name="hp_wired">Wired headphones</string>
+    <string name="hp_unnamed">Bluetooth headphones</string>
+    <string name="hp_hint">The correction turns on by itself when the headphones connect. The speakers have none.</string>
+    <string name="hp_dolby_off">Dolby Atmos is off, so the correction does not work</string>
+    <string name="hp_empty">Connect headphones</string>
+    <string name="hp_empty_summary">Then you can choose a correction for them</string>
+    <string name="hp_pick_title">Choose model</string>
+    <string name="hp_search">Search</string>
+    <string name="hp_clear">Clear</string>
+    <string name="hp_found">Found: %1$d</string>
+    <string name="hp_missing">Your model is not here?</string>
+    <string name="hp_missing_summary">Load a GraphicEQ.txt from autoeq.app</string>
 </resources>

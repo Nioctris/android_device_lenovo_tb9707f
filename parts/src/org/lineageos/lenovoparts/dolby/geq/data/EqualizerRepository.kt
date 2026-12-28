@@ -12,6 +12,7 @@ import android.util.Log
 import org.lineageos.lenovoparts.dolby.DolbyConstants.Companion.PREF_PRESET
 import org.lineageos.lenovoparts.dolby.DolbyConstants.Companion.dlog
 import org.lineageos.lenovoparts.dolby.DolbyController
+import org.lineageos.lenovoparts.dolby.headphones.DOLBY_BANDS
 import org.lineageos.lenovoparts.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -124,18 +125,8 @@ class EqualizerRepository(
     private companion object {
         const val TAG = "EqRepository"
 
-        val tenBandFreqs = intArrayOf(
-            32,
-            64,
-            125,
-            250,
-            500,
-            1000,
-            2000,
-            4000,
-            8000,
-            16000
-        )
+        // The sliders set every other band of the effect, see tenToTwentyBandGains
+        val tenBandFreqs = DOLBY_BANDS.filterIndexed { index, _ -> index % 2 == 0 }
 
         fun deserializeGains(bandGains: String): List<BandGain> {
             val gains: List<Int> =

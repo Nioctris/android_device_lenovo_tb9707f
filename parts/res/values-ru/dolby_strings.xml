@@ -52,4 +52,35 @@
     <string name="dolby_no_headphones">Наушники не подключены</string>
     <string name="dolby_no_headphones_summary">Виртуализация, стереобаза и усиление басов появятся здесь</string>
     <string name="dolby_reset_profile_summary">Только для «%1$s»</string>
+
+    <!-- Headphone correction -->
+    <string name="hp_title">Наушники</string>
+    <string name="hp_correction">Коррекция под наушники</string>
+    <string name="hp_off">Без коррекции</string>
+    <string name="hp_processing_off">Обработка для наушников выключена</string>
+    <string name="hp_processing_off_summary">Виртуализация, стереобаза, басы. Мешают коррекции</string>
+    <string name="hp_connected">Подключены</string>
+    <string name="hp_not_connected">Не подключены</string>
+    <string name="hp_measured_by">замер: %1$s</string>
+    <string name="hp_from_file">из файла</string>
+    <string name="hp_choose">Выбрать модель</string>
+    <string name="hp_import">Загрузить файл</string>
+    <string name="hp_import_failed">Это не файл GraphicEQ.txt</string>
+    <string name="hp_headroom">Запас громкости</string>
+    <string name="hp_headroom_summary">Музыка станет тише, зато без искажений</string>
+    <string name="hp_clean">Без обработки Dolby</string>
+    <string name="hp_clean_summary">Умный эквалайзер, виртуализация и басы отключены</string>
+    <string name="hp_mine">Мои наушники</string>
+    <string name="hp_wired">Проводные наушники</string>
+    <string name="hp_unnamed">Bluetooth-наушники</string>
+    <string name="hp_hint">Коррекция включается сама при подключении. На динамиках её нет.</string>
+    <string name="hp_dolby_off">Dolby Atmos выключен, поэтому коррекция не работает</string>
+    <string name="hp_empty">Подключите наушники</string>
+    <string name="hp_empty_summary">Тогда для них можно выбрать коррекцию</string>
+    <string name="hp_pick_title">Выбор модели</string>
+    <string name="hp_search">Поиск</string>
+    <string name="hp_clear">Очистить</string>
+    <string name="hp_found">Найдено: %1$d</string>
+    <string name="hp_missing">Нет вашей модели?</string>
+    <string name="hp_missing_summary">Загрузите кривую GraphicEQ.txt с сайта autoeq.app</string>
 </resources>

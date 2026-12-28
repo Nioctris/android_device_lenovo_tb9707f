@@ -9,6 +9,7 @@ import android.app.Application
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import org.lineageos.lenovoparts.charging.BatteryHealth
 import org.lineageos.lenovoparts.display.SmartCover
+import org.lineageos.lenovoparts.dolby.DolbyController
 import org.lineageos.lenovoparts.overlay.StatsOverlay
 import org.lineageos.lenovoparts.spa.PartsSpaEnvironment
 
@@ -20,5 +21,6 @@ class LenovoPartsApplication : Application() {
         Monitor.start(this)
         StatsOverlay.restore(this)
         SmartCover.start(this)
+        DolbyController.onProcessStarted(this)
     }
 }

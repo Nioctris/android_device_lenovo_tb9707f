@@ -182,7 +182,7 @@ private fun PresetTile(
             val gains = preset.bandGains.map { it.gain }
             val step = size.width / (gains.size - 1)
             val half = size.height / 2
-            // The built-in presets stay within 7 dB; a stronger one gets a lower curve.
+            // Most built-in presets stay within 70 units; a stronger one gets a lower curve.
             val span = maxOf(70, gains.maxOf { abs(it) })
             val points = gains.mapIndexed { i, g ->
                 Offset(i * step, half - (half - 2.dp.toPx()) * g / span)

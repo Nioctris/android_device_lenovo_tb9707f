@@ -47,9 +47,16 @@ val LocalSnowfall = compositionLocalOf { true }
 
 private val MAX_WIDTH = 720.dp
 
-/** A one-line title and a scrolling column of groups under it. */
+/**
+ * A one-line title and a scrolling column of groups under it. Without [scroll]
+ * the content gets the rest of the window, for a lazy list.
+ */
 @Composable
-fun PartsScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
+fun PartsScaffold(
+    title: String,
+    scroll: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val inPane = LocalInPane.current
     val nav = LocalNavController.current
     // The section list beside the page covers the start side.
@@ -79,18 +86,19 @@ fun PartsScaffold(title: String, content: @Composable ColumnScope.() -> Unit) {
                 style = partsText(26, 500), color = MaterialTheme.colorScheme.onSurface)
         }
         Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            Modifier.fillMaxWidth().weight(1f)
+                .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
                 Modifier.widthIn(max = MAX_WIDTH).fillMaxWidth()
                     .padding(start = if (inPane) 4.dp else 20.dp, end = 20.dp,
                         // Inside the scrolling part, which would cut the snow off.
-                        top = SNOW_HEIGHT, bottom = 16.dp),
+                        top = SNOW_HEIGHT, bottom = if (scroll) 16.dp else 0.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,
             )
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
+            if (scroll) Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
         }
     }
 }
