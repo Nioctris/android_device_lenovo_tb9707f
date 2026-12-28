@@ -9,20 +9,18 @@ package org.lineageos.lenovoparts.dolby.geq
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.compose.rememberNavController
+import com.android.settingslib.spa.framework.compose.LocalNavController
+import com.android.settingslib.spa.framework.compose.NavControllerWrapper
+import com.android.settingslib.spa.framework.theme.SettingsTheme
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.dolby.geq.ui.EqualizerScreen
 import org.lineageos.lenovoparts.dolby.geq.ui.EqualizerViewModel
+import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.SectionTheme
-import com.android.settingslib.spa.framework.compose.localNavController
-import com.android.settingslib.spa.framework.theme.SettingsTheme
-import com.android.settingslib.spa.widget.scaffold.SettingsScaffold
 
 class EqualizerActivity : ComponentActivity() {
 
@@ -30,24 +28,22 @@ class EqualizerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val activity = this
+        val nav = object : NavControllerWrapper {
+            override fun navigate(route: String, popUpCurrent: Boolean) {}
+
+            override fun navigateBack() = activity.finish()
+        }
         setContent {
             SettingsTheme {
-                SectionTheme(R.color.section_dolby) { MainContent() }
-            }
-        }
-    }
-
-    @Composable
-    private fun MainContent() {
-        val navController = rememberNavController()
-        CompositionLocalProvider(navController.localNavController()) {
-            SettingsScaffold(
-                title = stringResource(id = R.string.dolby_preset)
-            ) { paddingValues ->
-                EqualizerScreen(
-                    viewModel = viewModel,
-                    modifier = Modifier.padding(paddingValues)
-                )
+                CompositionLocalProvider(LocalNavController provides nav) {
+                    SectionTheme(R.color.section_dolby) {
+                        PartsScaffold(stringResource(R.string.dolby_preset)) {
+                            EqualizerScreen(viewModel)
+                        }
+                    }
+                }
             }
         }
     }

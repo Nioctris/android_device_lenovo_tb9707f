@@ -29,8 +29,6 @@
     <string name="dolby_preset_default">Płaski (wył.)</string>
     <string name="dolby_preset_classical">Klasyczna</string>
     <string name="dolby_preset_electronic">Elektroniczna</string>
-    <string name="dolby_geq_slider_label_gain">Wzmocnienie</string>
-    <string name="dolby_geq_preset">Ustawienie</string>
     <string name="dolby_geq_preset_name">Nazwa ustawienia</string>
     <string name="dolby_geq_new_preset">Nowe ustawienie</string>
     <string name="dolby_geq_rename_preset">Zmień nazwę ustawienia</string>

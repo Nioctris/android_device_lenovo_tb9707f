@@ -36,8 +36,6 @@
     <string name="dolby_preset_blues">蓝调</string>
     <string name="dolby_preset_electronic">电子</string>
     <string name="dolby_preset_metal">金属</string>
-    <string name="dolby_geq_slider_label_gain">增益</string>
-    <string name="dolby_geq_preset">预设</string>
     <string name="dolby_geq_preset_name">预设名称</string>
     <string name="dolby_geq_new_preset">新建预设</string>
     <string name="dolby_geq_rename_preset">重命名预设</string>

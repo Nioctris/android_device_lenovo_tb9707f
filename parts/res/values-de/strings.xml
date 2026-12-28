@@ -220,4 +220,21 @@
     <string name="charging_power_lock">Wieder sperren</string>
     <string name="eq_bass">Tiefen</string>
     <string name="eq_treble">Höhen</string>
+    <string name="eq_presets">Voreinstellungen</string>
+    <string name="eq_save">Als Voreinstellung speichern</string>
+    <string name="eq_unit">dB</string>
+    <string name="overlay_color_auto">Auto</string>
+    <!-- In the order of PALETTE in OverlayPageProvider.kt -->
+    <string-array name="overlay_color_names">
+        <item>Grün</item>
+        <item>Hellblau</item>
+        <item>Indigo</item>
+        <item>Violett</item>
+        <item>Rosa</item>
+        <item>Rot</item>
+        <item>Orange</item>
+        <item>Gelb</item>
+        <item>Türkis</item>
+        <item>Weiß</item>
+    </string-array>
 </resources>
