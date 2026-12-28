@@ -145,16 +145,29 @@ public final class BluetoothProfiles {
 
     /** Applies the profile to a device that has just connected. */
     public static void apply(BluetoothA2dp a2dp, BluetoothDevice device, Profile profile) {
-        apply(a2dp, device, profile, false);
+        apply(a2dp, device, profile, hasHighLdacRate(a2dp.getCodecStatus(device)));
+    }
+
+    /*
+     * Headphones that start the connection themselves choose the rate, for LDAC
+     * often 96 kHz. The mixer runs at 48 kHz, so that only adds a resampling step.
+     */
+    private static boolean hasHighLdacRate(BluetoothCodecStatus status) {
+        BluetoothCodecConfig current = status != null ? status.getCodecConfig() : null;
+        return current != null
+                && current.getCodecType() == BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC
+                && current.getSampleRate() != BluetoothCodecConfig.SAMPLE_RATE_44100
+                && current.getSampleRate() != BluetoothCodecConfig.SAMPLE_RATE_48000;
     }
 
     /**
      * Applies the profile to the connected device: SBC XQ, then the codec
      * preference, which also makes the stack reconfigure the stream.
      *
-     * @param resetRate the rate was fixed until now and has become automatic. The
-     *         stack ignores a request that only drops the rate, so the default one
-     *         is requested by value. It forgets the request on disconnection.
+     * @param resetRate an automatic rate has to be brought back to the default: it
+     *         was fixed until now, or the headphones chose it. The stack ignores a
+     *         request that only drops the rate, so the default one is requested by
+     *         value. It forgets the request on disconnection.
      */
     public static void apply(BluetoothA2dp a2dp, BluetoothDevice device, Profile profile,
             boolean resetRate) {
