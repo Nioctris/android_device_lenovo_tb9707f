@@ -7,10 +7,10 @@
     <color name="graph_discharge">#FFE65100</color>
 
     <!-- Badges of the sections; the icon on them is always dark -->
-    <color name="section_charging">#FFFFAE2B</color>
+    <color name="section_charging">#FF5FD893</color>
     <color name="section_perf">#FFFF8176</color>
     <color name="section_display">#FF7DB3FF</color>
-    <color name="section_overlay">#FF5FD893</color>
+    <color name="section_overlay">#FFFFAE2B</color>
     <color name="section_dolby">#FFC3A2FF</color>
     <color name="section_bt_audio">#FF5BD3EC</color>
     <color name="section_side_switch">#FFFF93C6</color>
