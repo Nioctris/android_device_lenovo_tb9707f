@@ -176,6 +176,11 @@
             android:exported="false"
             android:label="@string/dolby_preset" />
 
+        <activity
+            android:name=".dolby.headphones.HeadphonesActivity"
+            android:exported="false"
+            android:label="@string/hp_title" />
+
         <!-- Side switch position, from the key handler in system_server. -->
         <receiver
             android:name=".sideswitch.SideSwitchReceiver"

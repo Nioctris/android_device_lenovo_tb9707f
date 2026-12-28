@@ -46,4 +46,35 @@
     <string name="dolby_no_headphones">Słuchawki niepodłączone</string>
     <string name="dolby_no_headphones_summary">Tu pojawią się wirtualizacja, poszerzenie stereo i wzmocnienie basów</string>
     <string name="dolby_reset_profile_summary">Tylko dla „%1$s”</string>
+
+    <!-- Headphone correction -->
+    <string name="hp_title">Słuchawki</string>
+    <string name="hp_correction">Korekcja słuchawek</string>
+    <string name="hp_off">Bez korekcji</string>
+    <string name="hp_processing_off">Efekty słuchawek są wyłączone</string>
+    <string name="hp_processing_off_summary">Wirtualizacja, stereofonia i basy zaburzają korekcję</string>
+    <string name="hp_connected">Podłączone</string>
+    <string name="hp_not_connected">Niepodłączone</string>
+    <string name="hp_measured_by">pomiar: %1$s</string>
+    <string name="hp_from_file">z pliku</string>
+    <string name="hp_choose">Wybierz model</string>
+    <string name="hp_import">Wczytaj plik</string>
+    <string name="hp_import_failed">To nie jest plik GraphicEQ.txt</string>
+    <string name="hp_headroom">Zapas głośności</string>
+    <string name="hp_headroom_summary">Muzyka będzie cichsza, ale bez zniekształceń</string>
+    <string name="hp_clean">Bez innych efektów</string>
+    <string name="hp_clean_summary">Wyłącza inteligentny korektor, wirtualizację i basy</string>
+    <string name="hp_mine">Moje słuchawki</string>
+    <string name="hp_wired">Słuchawki przewodowe</string>
+    <string name="hp_unnamed">Słuchawki Bluetooth</string>
+    <string name="hp_hint">Korekcja włącza się sama po podłączeniu. Głośniki jej nie mają.</string>
+    <string name="hp_dolby_off">Dolby Atmos jest wyłączone, więc korekcja nie działa</string>
+    <string name="hp_empty">Podłącz słuchawki</string>
+    <string name="hp_empty_summary">Wtedy można wybrać dla nich korekcję</string>
+    <string name="hp_pick_title">Wybór modelu</string>
+    <string name="hp_search">Szukaj</string>
+    <string name="hp_clear">Wyczyść</string>
+    <string name="hp_found">Znaleziono: %1$d</string>
+    <string name="hp_missing">Nie ma Twojego modelu?</string>
+    <string name="hp_missing_summary">Wczytaj GraphicEQ.txt z autoeq.app</string>
 </resources>

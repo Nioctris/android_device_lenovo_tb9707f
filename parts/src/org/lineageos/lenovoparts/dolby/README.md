@@ -11,9 +11,23 @@ Apache-2.0. Local changes:
 - profiles limited to the ones in Lenovo's `dax-default.xml` (Dynamic, Movie,
   Music), the Voice profile (8) is not tuned here;
 - IEQ preset values mapped to Lenovo's ids (1 detailed, 2 balanced, 3 warm);
+- the ten sliders are labeled with the bands they set (every other one of the
+  20 in `dax-default.xml`); the original labels, 32 Hz to 16 kHz, were not those;
 - `EqualizerScreen` uses `MaterialTheme` (SpaLib on Android 16 dropped
   `SettingsTheme.colorScheme`).
 
 The DAP effects, DMS libraries and `libdapparamstorage` come from the Motorola
 DAX 3.6 set of the same repository: the stock Lenovo DAX 3.5 DAP ignores
 parameter writes from this app. See `vendor/lenovo/tb9707f/proprietary-files.txt`.
+
+## Headphone correction
+
+`headphones/` gives each pair of headphones a correction from
+[AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT), added to the user's
+gains in the 20-band equalizer. `DolbyController.applyOutput()` runs when the
+media output changes; the speakers get no correction. `res/raw/autoeq.txt` is
+written by `tools/autoeq/update.py`.
+
+The gains are sent in 1/16 dB (`UNITS_PER_DB`), the unit of the levels in
+`dax-default.xml`. This is not measured yet. The equalizer screen shows its
+gains as 0.1 dB, as the original does, so one of the two is off.

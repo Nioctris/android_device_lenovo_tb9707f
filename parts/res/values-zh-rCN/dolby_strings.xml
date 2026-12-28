@@ -53,4 +53,35 @@
     <string name="dolby_no_headphones">未连接耳机</string>
     <string name="dolby_no_headphones_summary">虚拟环绕、立体声扩展和低音增强将显示在此处</string>
     <string name="dolby_reset_profile_summary">仅限“%1$s”</string>
+
+    <!-- Headphone correction -->
+    <string name="hp_title">耳机</string>
+    <string name="hp_correction">耳机校正</string>
+    <string name="hp_off">无校正</string>
+    <string name="hp_processing_off">耳机音效已关闭</string>
+    <string name="hp_processing_off_summary">虚拟化、立体声扩展和低音会影响校正</string>
+    <string name="hp_connected">已连接</string>
+    <string name="hp_not_connected">未连接</string>
+    <string name="hp_measured_by">测量：%1$s</string>
+    <string name="hp_from_file">来自文件</string>
+    <string name="hp_choose">选择型号</string>
+    <string name="hp_import">载入文件</string>
+    <string name="hp_import_failed">这不是 GraphicEQ.txt 文件</string>
+    <string name="hp_headroom">音量余量</string>
+    <string name="hp_headroom_summary">音乐会变轻，但不会失真</string>
+    <string name="hp_clean">关闭其他音效</string>
+    <string name="hp_clean_summary">关闭智能均衡器、虚拟化和低音增强</string>
+    <string name="hp_mine">我的耳机</string>
+    <string name="hp_wired">有线耳机</string>
+    <string name="hp_unnamed">蓝牙耳机</string>
+    <string name="hp_hint">连接耳机时自动启用校正，扬声器不受影响。</string>
+    <string name="hp_dolby_off">杜比全景声已关闭，校正不起作用</string>
+    <string name="hp_empty">请连接耳机</string>
+    <string name="hp_empty_summary">然后即可为其选择校正</string>
+    <string name="hp_pick_title">选择型号</string>
+    <string name="hp_search">搜索</string>
+    <string name="hp_clear">清除</string>
+    <string name="hp_found">找到：%1$d</string>
+    <string name="hp_missing">没有您的型号？</string>
+    <string name="hp_missing_summary">从 autoeq.app 载入 GraphicEQ.txt</string>
 </resources>

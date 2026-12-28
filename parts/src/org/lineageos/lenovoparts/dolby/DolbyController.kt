@@ -7,6 +7,7 @@
 package org.lineageos.lenovoparts.dolby
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -14,8 +15,13 @@ import android.media.AudioManager.AudioPlaybackCallback
 import android.media.AudioPlaybackConfiguration
 import android.os.Handler
 import android.util.Log
+import kotlin.math.roundToInt
 import org.lineageos.lenovoparts.dolby.DolbyConstants.Companion.dlog
 import org.lineageos.lenovoparts.dolby.DolbyConstants.DsParam
+import org.lineageos.lenovoparts.dolby.headphones.DOLBY_BANDS
+import org.lineageos.lenovoparts.dolby.headphones.HeadphoneCurve
+import org.lineageos.lenovoparts.dolby.headphones.HeadphoneStore
+import org.lineageos.lenovoparts.dolby.headphones.Headphones
 import org.lineageos.lenovoparts.R
 
 internal class DolbyController private constructor(
@@ -24,6 +30,24 @@ internal class DolbyController private constructor(
     private var dolbyEffect = DolbyAudioEffect(EFFECT_PRIORITY, audioSession = 0)
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val handler = Handler(context.mainLooper)
+
+    val headphoneStore = HeadphoneStore(context)
+
+    /** The correction for the headphones that play now; null without one. */
+    @Volatile
+    private var correction: HeadphoneCurve? = null
+
+    /** Whether the correction keeps the rest of the headphone processing off. */
+    @Volatile
+    var processingOff = false
+        private set
+
+    /** Whether the effect has the settings that belong to the current output. */
+    private var outputApplied = false
+
+    // The correction belongs to one pair of headphones and must not reach another output
+    private val outputListener =
+        AudioManager.OnDevicesForAttributesChangedListener { _, _ -> applyOutput() }
 
     // Restore current profile on every media session
     private val playbackCallback = object : AudioPlaybackCallback() {
@@ -58,9 +82,12 @@ internal class DolbyController private constructor(
             if (value) {
                 audioManager!!.registerAudioPlaybackCallback(playbackCallback, handler)
                 audioManager.registerAudioDeviceCallback(audioDeviceCallback, handler)
+                audioManager.addOnDevicesForAttributesChangedListener(
+                    ATTRIBUTES_MEDIA, context.mainExecutor, outputListener)
             } else {
                 audioManager!!.unregisterAudioPlaybackCallback(playbackCallback)
                 audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
+                audioManager.removeOnDevicesForAttributesChangedListener(outputListener)
             }
         }
 
@@ -89,11 +116,9 @@ internal class DolbyController private constructor(
         set(value) {
             dlog(TAG, "setDsOn: $value")
             mainPrefs.edit().putBoolean(DolbyConstants.PREF_ENABLE, value).apply()
-            checkEffect()
-            dolbyEffect.dsOn = value
-            registerCallbacks = value
+            turn(value)
             if (value)
-                setCurrentProfile()
+                applyOutput()
         }
 
     var profile: Int
@@ -111,14 +136,21 @@ internal class DolbyController private constructor(
         dlog(TAG, "initialized")
     }
 
+    private fun turn(on: Boolean) {
+        checkEffect()
+        dolbyEffect.dsOn = on
+        registerCallbacks = on
+        if (on)
+            setCurrentProfile()
+    }
+
     fun onBootCompleted() {
         dlog(TAG, "onBootCompleted")
 
         // Restore our main settings
-        dsOn = mainPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
+        turn(mainPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true))
 
-        context.resources.getStringArray(R.array.dolby_profile_values)
-            .map { it.toInt() }
+        profiles
             .forEach { profile ->
                 // Reset dolby first to prevent it from loading bad settings
                 dolbyEffect.resetProfileSpecificSettings(profile)
@@ -128,6 +160,86 @@ internal class DolbyController private constructor(
 
         // Finally restore the current profile.
         setCurrentProfile()
+        outputApplied = false
+        applyOutput()
+    }
+
+    private val profiles
+        get() = context.resources.getStringArray(R.array.dolby_profile_values).map { it.toInt() }
+
+    /** The headphones that media plays on; null on the speakers. */
+    fun currentHeadphones(): Headphones? {
+        val output = audioManager!!.getDevicesForAttributes(ATTRIBUTES_MEDIA).firstOrNull()
+            ?: return null
+        val info = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .filter { it.type == output.type }
+            .let { all -> all.firstOrNull { it.address == output.address } ?: all.firstOrNull() }
+        return Headphones.of(output.type, output.address, info?.productName?.toString() ?: "")
+    }
+
+    /**
+     * Gives the effect the correction of the current headphones, or takes it
+     * back. Call it when the output or a setting of [headphoneStore] changes.
+     */
+    fun applyOutput() {
+        val curve = if (headphoneStore.enabled) {
+            currentHeadphones()?.let { headphoneStore.curve(it.key) }
+        } else null
+        dlog(TAG, "applyOutput: ${curve?.model}")
+        if (curve == null && correction == null && outputApplied) return
+        correction = curve
+        processingOff = curve != null && headphoneStore.clean
+        try {
+            checkEffect()
+            for (profile in profiles) {
+                writeGains(profile)
+                writeProcessing(profile)
+            }
+            outputApplied = true
+        } catch (e: RuntimeException) {
+            // This also runs on its own, so it must not bring the process down
+            Log.e(TAG, "failed to apply the headphone correction", e)
+            outputApplied = false
+        }
+    }
+
+    /** The gains of the equalizer with the correction on top. */
+    private fun writeGains(profile: Int) {
+        var gains = getPreset(profile).split(",").map { it.toInt() }
+        correction?.let { curve ->
+            gains = gains.mapIndexed { i, gain ->
+                val tenths = curve.gains[i] - curve.headroom
+                (gain + tenths * UNITS_PER_DB / 10f).roundToInt().coerceAtLeast(MIN_GAIN)
+            }
+        }
+        dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains.toIntArray(), profile)
+    }
+
+    /** Turns off what would change the corrected sound, or restores the user's choice. */
+    private fun writeProcessing(profile: Int) {
+        val prefs = profilePrefs(profile)
+        if (processingOff) {
+            // Once turned off, the effect no longer knows a value that was never saved
+            if (!prefs.contains(DolbyConstants.PREF_IEQ))
+                save(profile, DolbyConstants.PREF_IEQ, getIeqPreset(profile))
+            if (!prefs.contains(DolbyConstants.PREF_HP_VIRTUALIZER))
+                save(profile, DolbyConstants.PREF_HP_VIRTUALIZER, getHeadphoneVirtEnabled(profile))
+            if (!prefs.contains(DolbyConstants.PREF_BASS))
+                save(profile, DolbyConstants.PREF_BASS, getBassEnhancerEnabled(profile))
+            dolbyEffect.setDapParameter(DsParam.IEQ_PRESET, 0, profile)
+            dolbyEffect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, false, profile)
+            dolbyEffect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, false, profile)
+            return
+        }
+        prefs.getString(DolbyConstants.PREF_IEQ, null)?.let {
+            dolbyEffect.setDapParameter(DsParam.IEQ_PRESET, it.toInt(), profile)
+        }
+        if (prefs.contains(DolbyConstants.PREF_HP_VIRTUALIZER))
+            dolbyEffect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER,
+                prefs.getBoolean(DolbyConstants.PREF_HP_VIRTUALIZER, false), profile)
+        if (prefs.contains(DolbyConstants.PREF_BASS))
+            dolbyEffect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE,
+                prefs.getBoolean(DolbyConstants.PREF_BASS, false), profile)
     }
 
     private fun restoreSettings(profile: Int) {
@@ -210,23 +322,21 @@ internal class DolbyController private constructor(
         checkEffect()
         dolbyEffect.resetProfileSpecificSettings()
         context.deleteSharedPreferences("$PREFS_PROFILE$profile")
+        outputApplied = false
+        applyOutput()
     }
 
-    fun getPreset(profile: Int = this.profile): String {
-        val gains = dolbyEffect.getDapParameter(DsParam.GEQ_BAND_GAINS, profile)
-        return gains.joinToString(separator = ",").also {
+    /** The user's equalizer, without the correction that the effect has on top. */
+    fun getPreset(profile: Int = this.profile): String =
+        (profilePrefs(profile).getString(DolbyConstants.PREF_PRESET, null) ?: FLAT).also {
             dlog(TAG, "getPreset: $it")
         }
-    }
 
     fun setPreset(value: String, profile: Int = this.profile) {
         dlog(TAG, "setPreset: $value")
         checkEffect()
-        val gains = value.split(",")
-            .map { it.toInt() }
-            .toIntArray()
-        dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
         save(profile, DolbyConstants.PREF_PRESET, value)
+        writeGains(profile)
     }
 
     fun getPresetName(): String {
@@ -241,15 +351,23 @@ internal class DolbyController private constructor(
         }
     }
 
+    /** The user's choice: the effect may have another value while a correction works. */
+    private fun savedOr(profile: Int, key: String, read: () -> Boolean): Boolean {
+        val prefs = profilePrefs(profile)
+        return if (prefs.contains(key)) prefs.getBoolean(key, false) else read()
+    }
+
     fun getHeadphoneVirtEnabled(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterBool(DsParam.HEADPHONE_VIRTUALIZER, profile).also {
+        savedOr(profile, DolbyConstants.PREF_HP_VIRTUALIZER) {
+            dolbyEffect.getDapParameterBool(DsParam.HEADPHONE_VIRTUALIZER, profile)
+        }.also {
             dlog(TAG, "getHeadphoneVirtEnabled: $it")
         }
 
     fun setHeadphoneVirtEnabled(value: Boolean, profile: Int = this.profile) {
         dlog(TAG, "setHeadphoneVirtEnabled: $value")
         checkEffect()
-        dolbyEffect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, value, profile)
+        if (!processingOff) dolbyEffect.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, value, profile)
         save(profile, DolbyConstants.PREF_HP_VIRTUALIZER, value)
     }
 
@@ -266,14 +384,16 @@ internal class DolbyController private constructor(
     }
 
     fun getBassEnhancerEnabled(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterBool(DsParam.BASS_ENHANCER_ENABLE, profile).also {
+        savedOr(profile, DolbyConstants.PREF_BASS) {
+            dolbyEffect.getDapParameterBool(DsParam.BASS_ENHANCER_ENABLE, profile)
+        }.also {
             dlog(TAG, "getBassEnhancerEnabled: $it")
         }
 
     fun setBassEnhancerEnabled(value: Boolean, profile: Int = this.profile) {
         dlog(TAG, "setBassEnhancerEnabled: $value")
         checkEffect()
-        dolbyEffect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, value, profile)
+        if (!processingOff) dolbyEffect.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, value, profile)
         save(profile, DolbyConstants.PREF_BASS, value)
     }
 
@@ -319,20 +439,29 @@ internal class DolbyController private constructor(
     }
 
     fun getIeqPreset(profile: Int = this.profile) =
-        dolbyEffect.getDapParameterInt(DsParam.IEQ_PRESET, profile).also {
+        (profilePrefs(profile).getString(DolbyConstants.PREF_IEQ, null)?.toInt()
+            ?: dolbyEffect.getDapParameterInt(DsParam.IEQ_PRESET, profile)).also {
             dlog(TAG, "getIeqPreset: $it")
         }
 
     fun setIeqPreset(value: Int, profile: Int = this.profile) {
         dlog(TAG, "setIeqPreset: $value")
         checkEffect()
-        dolbyEffect.setDapParameter(DsParam.IEQ_PRESET, value, profile)
+        if (!processingOff) dolbyEffect.setDapParameter(DsParam.IEQ_PRESET, value, profile)
         save(profile, DolbyConstants.PREF_IEQ, value)
     }
 
     companion object {
         private const val TAG = "DolbyController"
         private const val EFFECT_PRIORITY = 100
+        private val FLAT = List(DOLBY_BANDS.size) { 0 }.joinToString(",")
+        /** The effect takes gains in 1/16 dB, like the levels in dax-default.xml. */
+        private const val UNITS_PER_DB = 16
+        /** The lowest gain the effect takes, -36 dB. */
+        private const val MIN_GAIN = -576
+        private val ATTRIBUTES_MEDIA = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .build()
         const val PREFS_MAIN = "dolby"
         const val PREFS_PROFILE = "dolby_profile_"
         const val PREFS_PRESETS = "dolby_presets"

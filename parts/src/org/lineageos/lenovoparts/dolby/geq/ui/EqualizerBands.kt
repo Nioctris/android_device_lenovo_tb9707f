@@ -164,11 +164,18 @@ fun EqualizerBands(bands: List<BandGain>, onGain: (Int, Int) -> Unit) {
     }
     Row {
         for (band in bands) {
-            Text(if (band.band >= 1000) "${band.band / 1000}k" else "${band.band}",
+            Text(bandText(band.band),
                 Modifier.weight(1f), textAlign = TextAlign.Center, style = partsText(14),
                 maxLines = 1, softWrap = false, color = colors.onSurfaceVariant)
         }
     }
+}
+
+/** 844, 2.3k, 14k: as exact as fits over a slider. */
+private fun bandText(freq: Int) = when {
+    freq >= 9950 -> "${(freq / 1000f).roundToInt()}k"
+    freq >= 1000 -> "%.1fk".format(freq / 1000f).replace(Regex("[.,]0k"), "k")
+    else -> "$freq"
 }
 
 private fun gainText(gain: Int) =

@@ -60,6 +60,9 @@ import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import kotlin.math.abs
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.dolby.geq.EqualizerActivity
+import org.lineageos.lenovoparts.dolby.headphones.HeadphoneCurve
+import org.lineageos.lenovoparts.dolby.headphones.HeadphonesActivity
+import org.lineageos.lenovoparts.dolby.headphones.MiniCurve
 import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.ClickItem
 import org.lineageos.lenovoparts.ui.DetailText
@@ -109,6 +112,9 @@ private data class DolbyState(
     val dialogue: Int,
     val bass: Boolean,
     val volume: Boolean,
+    /** The correction of the connected headphones; null without one. */
+    val curve: HeadphoneCurve?,
+    val processingOff: Boolean,
 )
 
 private fun read(c: DolbyController) = DolbyState(
@@ -125,6 +131,10 @@ private fun read(c: DolbyController) = DolbyState(
     dialogue = c.getDialogueEnhancerAmount(),
     bass = c.getBassEnhancerEnabled(),
     volume = c.getVolumeLevelerEnabled(),
+    curve = if (c.headphoneStore.enabled) {
+        c.currentHeadphones()?.let { c.headphoneStore.curve(it.key) }
+    } else null,
+    processingOff = c.processingOff,
 )
 
 @Composable
@@ -133,6 +143,9 @@ private fun DolbySettings() {
     val controller = remember { DolbyController.getInstance(context) }
     var state by remember { mutableStateOf(read(controller)) }
     val refresh = { state = read(controller) }
+    val openHeadphones = {
+        context.startActivity(Intent(context, HeadphonesActivity::class.java))
+    }
 
     // Headphone-only options follow the current media output.
     val audio = remember { context.getSystemService(AudioManager::class.java)!! }
@@ -141,9 +154,15 @@ private fun DolbySettings() {
         val callback = object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) {
                 onSpeaker = isOnSpeaker(audio)
+                // The controller may hear of the new output after this page.
+                controller.applyOutput()
+                refresh()
             }
             override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) {
                 onSpeaker = isOnSpeaker(audio)
+                // The controller may hear of the new output after this page.
+                controller.applyOutput()
+                refresh()
             }
         }
         audio.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
@@ -190,7 +209,7 @@ private fun DolbySettings() {
         }
         Choice(stringResource(R.string.dolby_ieq),
             options(context, R.array.dolby_ieq_entries, R.array.dolby_ieq_values),
-            state.ieq, enabled) {
+            if (state.processingOff) 0 else state.ieq, enabled && !state.processingOff) {
             controller.setIeqPreset(it)
             refresh()
         }
@@ -214,13 +233,30 @@ private fun DolbySettings() {
 
     Group(stringResource(R.string.dolby_category_headphones)) {
         if (onSpeaker) {
-            Item(stringResource(R.string.dolby_no_headphones),
-                stringResource(R.string.dolby_no_headphones_summary)) {
+            ClickItem(stringResource(R.string.dolby_no_headphones),
+                stringResource(R.string.dolby_no_headphones_summary),
+                onClick = openHeadphones) {
                 Icon(painterResource(R.drawable.ic_bluetooth_audio), contentDescription = null,
                     modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
+            ClickItem(stringResource(R.string.hp_correction),
+                state.curve?.model ?: stringResource(R.string.hp_off), enabled,
+                onClick = openHeadphones) {
+                state.curve?.let {
+                    MiniCurve(it.gains, accentText(), Modifier.size(150.dp, 36.dp))
+                }
+            }
+        }
+        if (!onSpeaker && state.processingOff) {
+            Item(stringResource(R.string.hp_processing_off),
+                stringResource(R.string.hp_processing_off_summary), enabled) {
+                Icon(painterResource(R.drawable.ic_lock), contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else if (!onSpeaker) {
             SwitchItem(stringResource(R.string.dolby_hp_virtualizer), state.hpVirt,
                 enabled = enabled) {
                 controller.setHeadphoneVirtEnabled(it)
