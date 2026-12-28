@@ -84,12 +84,11 @@ private fun BluetoothAudioPage() {
         Group {
             val codec = s?.codec
             if (s?.device == null) {
-                // Off to where headphones are paired and connected.
+                // To where headphones are paired; without a new task, so that Back returns here.
                 ClickItem(stringResource(R.string.bt_not_connected),
                     stringResource(R.string.bt_profile_hint_none),
                     onClick = {
-                        context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
                     }) { HeadphonesIcon(24.dp) }
             } else {
                 DeviceCell(s)

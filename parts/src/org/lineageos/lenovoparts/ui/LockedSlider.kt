@@ -65,9 +65,9 @@ fun LockedSlider(
 ) {
     var drag by remember(value, locked) { mutableFloatStateOf(value.toFloat()) }
     val haptic = LocalHapticFeedback.current
-    // Warning yellow, darker on light surfaces to stay readable.
-    val hatch = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFFC98A00)
-        else Color(0xFFFAC846)
+    // A warning red that no section color of a slider comes close to.
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val hatch = if (light) Color(0xFFC62828) else Color(0xFFFF5A4F)
     val span = (range.last - range.first).toFloat()
     Cell {
         Row(
@@ -128,7 +128,8 @@ fun LockedSlider(
                         ) {
                             Icon(Icons.Outlined.Lock, contentDescription = null,
                                 modifier = Modifier.size(17.dp),
-                                tint = colorResource(R.color.section_ink))
+                                tint = if (light) Color.White
+                                    else colorResource(R.color.section_ink))
                         }
                     }
                 }

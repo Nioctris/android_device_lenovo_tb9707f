@@ -5,6 +5,7 @@
 
 package org.lineageos.lenovoparts.charging
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.os.Bundle
 import androidx.compose.animation.core.animateFloatAsState
@@ -22,7 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
@@ -39,11 +43,17 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
+import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.sin
+import kotlinx.coroutines.delay
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AreaChart
 import org.lineageos.lenovoparts.ui.Cell
@@ -183,25 +193,67 @@ private fun BatteryCell(state: PowerState?) {
     }
 }
 
-/** The badge of the section as a gauge: filled up to the charge. */
+private const val WAVE_STEPS = 24
+private const val WAVE_FRAME_MS = 33L
+
+/** Red when nearly empty, over orange and yellow to green. */
+private val CHARGE_COLORS = listOf(
+    0.10f to Color(0xFFF05046),
+    0.30f to Color(0xFFFF8A3C),
+    0.50f to Color(0xFFFAC846),
+    0.80f to Color(0xFF66DC78),
+)
+
+private fun chargeColor(level: Float): Color {
+    val next = CHARGE_COLORS.indexOfFirst { level <= it.first }
+    if (next < 0) return CHARGE_COLORS.last().second
+    if (next == 0) return CHARGE_COLORS.first().second
+    val (from, low) = CHARGE_COLORS[next - 1]
+    val (to, high) = CHARGE_COLORS[next]
+    return lerp(low, high, (level - from) / (to - from))
+}
+
+/** A round gauge filled up to the charge, with waves that run faster while charging. */
 @Composable
 private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
-    val color = colorResource(R.color.section_charging)
-    val empty = lerp(MaterialTheme.colorScheme.surfaceBright, color, 0.5f)
     val level by animateFloatAsState(stats.capacity / 100f, label = "charge")
+    val color = chargeColor(level)
+    val surface = MaterialTheme.colorScheme.surfaceBright
+    val empty = lerp(surface, color, 0.35f)
+    val back = lerp(surface, color, 0.65f)
+    val period = if (stats.status == "Charging") 1800 else 4000
+    // Read only while drawing: a frame of the waves composes nothing anew. 30 frames per
+    // second and none in the background, because this page shows the power draw itself.
+    val phase = remember { mutableFloatStateOf(0f) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, period) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                delay(WAVE_FRAME_MS)
+                phase.floatValue = (phase.floatValue + WAVE_FRAME_MS.toFloat() / period) % 1f
+            }
+        }
+    }
+    val path = remember { Path() }
     Box(modifier.size(64.dp).clip(CircleShape).drawBehind {
         drawRect(empty)
-        // A soft wave on top of the fill.
         val y = size.height * (1 - level)
-        val wave = if (level < 1f) 3.dp.toPx() else 0f
-        val path = Path()
-        path.moveTo(0f, y)
-        path.quadraticTo(size.width * 0.25f, y - wave * 2, size.width * 0.5f, y)
-        path.quadraticTo(size.width * 0.75f, y + wave * 2, size.width, y)
-        path.lineTo(size.width, size.height)
-        path.lineTo(0f, size.height)
-        path.close()
-        drawPath(path, color)
+        val height = if (level < 1f) 3.dp.toPx() else 0f
+        // Two waves as wide as the badge; whole turns only, so that the loop has no seam.
+        fun wave(turn: Float, color: Color) {
+            path.rewind()
+            path.moveTo(0f, size.height)
+            for (i in 0..WAVE_STEPS) {
+                val f = i / WAVE_STEPS.toFloat()
+                path.lineTo(f * size.width, y + height * sin(2 * PI * (f + turn)).toFloat())
+            }
+            path.lineTo(size.width, size.height)
+            path.close()
+            drawPath(path, color)
+        }
+        wave(0.4f - phase.floatValue, back)
+        wave(phase.floatValue, color)
     }, contentAlignment = Alignment.Center) {
         Icon(painterResource(R.drawable.ic_bypass_charging), contentDescription = null,
             modifier = Modifier.size(32.dp), tint = colorResource(R.color.section_ink))
