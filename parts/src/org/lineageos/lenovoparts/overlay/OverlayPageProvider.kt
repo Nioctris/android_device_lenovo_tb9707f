@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,9 +33,11 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,7 +55,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,12 +64,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
+import kotlin.math.roundToInt
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.PartsScaffold
-import org.lineageos.lenovoparts.ui.PickItem
+import org.lineageos.lenovoparts.ui.Segmented
 import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.TitleText
 import org.lineageos.lenovoparts.ui.accentText
@@ -103,6 +106,8 @@ private data class OverlayState(
     val compact: Boolean,
     val rateHz: Int,
     val corner: Int,
+    val transparency: Int,
+    val size: Int,
     val colors: Map<Int, Int>,
 )
 
@@ -126,10 +131,12 @@ private fun OverlaySettings() {
     val state by rememberSystemSettings(
         StatsOverlay.SETTING_ENABLED, StatsOverlay.SETTING_ROWS, StatsOverlay.SETTING_COMPACT,
         StatsOverlay.SETTING_RATE, StatsOverlay.SETTING_CORNER,
+        StatsOverlay.SETTING_TRANSPARENCY, StatsOverlay.SETTING_SIZE,
         *StatsOverlay.ROWS.map { StatsOverlay.colorKey(it) }.toTypedArray(),
     ) {
         OverlayState(StatsOverlay.isEnabled(it), StatsOverlay.rows(it),
             StatsOverlay.compact(it), StatsOverlay.rateHz(it), StatsOverlay.corner(it),
+            StatsOverlay.transparency(it), StatsOverlay.size(it),
             StatsOverlay.ROWS.associateWith { row -> StatsOverlay.color(it, row) })
     }
     var picking by remember { mutableStateOf(0) }
@@ -141,15 +148,31 @@ private fun OverlaySettings() {
             checked = state.enabled,
         ) { StatsOverlay.setEnabled(context, it) }
         Cell {
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp),
-                verticalAlignment = Alignment.CenterVertically) {
+            val preview = @Composable {
                 OverlayPreview(state) { StatsOverlay.setCorner(context, it) }
-                Column(Modifier.weight(1f)) {
-                    TitleText(stringResource(R.string.overlay_corner_title))
-                    Text(stringResource(CORNERS.first { it.first == state.corner }.second),
-                        style = partsText(20, 500), color = accentText())
-                    DetailText(stringResource(R.string.overlay_corner_hint),
-                        Modifier.padding(top = 4.dp))
+            }
+            val settings = @Composable {
+                TitleText(stringResource(R.string.overlay_corner_title))
+                Text(stringResource(CORNERS.first { it.first == state.corner }.second),
+                    style = partsText(20, 500), color = accentText())
+                DetailText(stringResource(R.string.overlay_corner_hint),
+                    Modifier.padding(top = 1.dp))
+                TransparencySlider(state.transparency) {
+                    StatsOverlay.setTransparency(context, it)
+                }
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 420.dp) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        preview()
+                        Column(Modifier.weight(1f)) { settings() }
+                    }
+                } else {
+                    Column {
+                        preview()
+                        Column(Modifier.padding(top = 12.dp)) { settings() }
+                    }
                 }
             }
         }
@@ -177,17 +200,73 @@ private fun OverlaySettings() {
 
     Group(stringResource(R.string.overlay_view_title)) {
         val rates = remember { StatsOverlay.RATES.sorted() }
-        PickItem(
-            title = stringResource(R.string.overlay_rate_title),
-            labels = rates.map { pluralStringResource(R.plurals.overlay_rate_value, it, it) },
-            selected = rates.indexOf(state.rateHz),
-        ) { StatsOverlay.setRateHz(context, rates[it]) }
+        val sizes = StatsOverlay.SIZES
+        Cell(vertical = 12.dp) {
+            SideBySide(
+                { Pick(stringResource(R.string.overlay_rate_title), rates.map { "$it" },
+                    rates.indexOf(state.rateHz)) { StatsOverlay.setRateHz(context, rates[it]) } },
+                { Pick(stringResource(R.string.overlay_size_title), SIZE_LABELS,
+                    sizes.indexOf(state.size)) { StatsOverlay.setSize(context, sizes[it]) } },
+            )
+        }
         SwitchItem(
             title = stringResource(R.string.overlay_compact_title),
             summary = stringResource(R.string.overlay_compact_summary),
             checked = state.compact,
         ) { StatsOverlay.setCompact(context, it) }
     }
+}
+
+/** In the order of [StatsOverlay.SIZES]. */
+private val SIZE_LABELS = listOf("S", "M", "L")
+
+@Composable
+private fun TransparencySlider(value: Int, onChange: (Int) -> Unit) {
+    var drag by remember(value) { mutableIntStateOf(value) }
+    val title = stringResource(R.string.overlay_transparency_title)
+    Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        TitleText(title, Modifier.weight(1f))
+        Text("$drag%", Modifier.padding(start = 8.dp), style = partsText(17, 600),
+            color = accentText())
+    }
+    Slider(
+        value = drag.toFloat(),
+        onValueChange = {
+            // Steps of 5 without ticks; the overlay on screen follows the finger.
+            val step = (it / 5).roundToInt() * 5
+            if (step != drag) {
+                drag = step
+                onChange(step)
+            }
+        },
+        modifier = Modifier.height(44.dp).semantics { contentDescription = title },
+        valueRange = 0f..100f,
+    )
+}
+
+/** Two short choices side by side, or one under the other where they do not fit. */
+@Composable
+private fun SideBySide(first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth / LocalDensity.current.fontScale >= 440.dp) {
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) { first() }
+                Column(Modifier.weight(1f)) { second() }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column { first() }
+                Column { second() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pick(title: String, labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    TitleText(title, Modifier.padding(bottom = 9.dp))
+    Segmented(labels, selected, onSelect = onSelect)
 }
 
 /**
@@ -241,7 +320,8 @@ private fun OverlayPreview(state: OverlayState, onCorner: (Int) -> Unit) {
 
 @Composable
 private fun PreviewPanel(state: OverlayState, rows: List<Int>, modifier: Modifier) {
-    val panel = modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000))
+    val panel = modifier.clip(RoundedCornerShape(6.dp))
+        .background(Color.Black.copy(alpha = 1f - state.transparency / 100f))
         .padding(horizontal = 8.dp, vertical = 7.dp)
     if (state.compact) {
         Row(panel, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

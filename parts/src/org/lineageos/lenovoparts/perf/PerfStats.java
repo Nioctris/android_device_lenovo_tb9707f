@@ -19,14 +19,17 @@ public final class PerfStats {
     private static final int[] POLICIES = {0, 4, 7};
 
     public static final class Cluster {
-        long curKhz, minKhz, maxKhz;
+        public long curKhz;
+        long minKhz, maxKhz;
         public int loadPercent = -1;
     }
 
     public final Cluster[] clusters = new Cluster[CLUSTERS.length];
-    long gpuHz, gpuMaxHz;
+    public long gpuHz;
+    long gpuMaxHz;
     public int gpuBusy = -1;
-    float cpuTemp = Float.NaN, gpuTemp = Float.NaN, skinTemp = Float.NaN;
+    public float cpuTemp = Float.NaN, gpuTemp = Float.NaN;
+    float skinTemp = Float.NaN;
     public long memTotalKb, memAvailKb, swapTotalKb, swapFreeKb;
 
     /** Previous per-core idle time, to turn the cumulative counters into a load. */
