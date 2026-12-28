@@ -136,6 +136,10 @@
     <string name="bt_ldac_adaptive">自适应码率</string>
     <string name="sbc_xq_bitrate_title">SBC XQ 码率</string>
     <string name="bt_codec_auto">自动</string>
+    <string name="bt_sample_rate_title">采样率</string>
+    <string name="bt_sample_rate_auto">自动</string>
+    <string name="unit_khz_name">kHz</string>
+    <string name="bt_sample_rate_unsupported">编解码器不支持 %1$s</string>
     <string name="ldac_quality_title">LDAC 音质</string>
     <string name="bt_ldac_default">默认</string>
     <string name="bt_profile_hint">设置会为 %1$s 保存，并在每次连接时应用。</string>

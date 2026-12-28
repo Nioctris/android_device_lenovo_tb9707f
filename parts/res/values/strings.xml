@@ -138,6 +138,10 @@
     <string name="bt_ldac_adaptive">adaptive bitrate</string>
     <string name="sbc_xq_bitrate_title">SBC XQ bitrate</string>
     <string name="bt_codec_auto">Automatic</string>
+    <string name="bt_sample_rate_title">Sample rate</string>
+    <string name="bt_sample_rate_auto">Auto</string>
+    <string name="unit_khz_name">kHz</string>
+    <string name="bt_sample_rate_unsupported">%1$s is not supported by the codec</string>
     <string name="ldac_quality_title">LDAC quality</string>
     <string name="bt_ldac_default">Default</string>
     <string name="bt_profile_hint">The settings are kept for %1$s and applied on every connection.</string>

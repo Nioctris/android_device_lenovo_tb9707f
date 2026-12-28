@@ -11,6 +11,8 @@
     <string name="dolby_preset_custom">Custom</string>
     <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Profile</string>
+    <string name="dolby_bluetooth">Dolby on Bluetooth headphones</string>
+    <string name="dolby_bluetooth_summary">When off, sound on Bluetooth headphones and speakers is not processed</string>
     <string name="dolby_preset">Graphic equalizer</string>
     <string name="dolby_off">Off</string>
     <string name="dolby_low">Low</string>

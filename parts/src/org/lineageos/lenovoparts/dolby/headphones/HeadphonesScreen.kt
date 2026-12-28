@@ -156,7 +156,7 @@ fun HeadphonesScreen(
             store.enabled = it
             apply()
         }
-        if (!remember(change) { controller.dsOn }) Hint(stringResource(R.string.hp_dolby_off))
+        if (!remember(change) { controller.dsOn && !controller.bypassed }) Hint(stringResource(R.string.hp_dolby_off))
         if (pair == null) {
             Group {
                 Item(stringResource(R.string.hp_empty), stringResource(R.string.hp_empty_summary),

@@ -8,6 +8,8 @@
     <string name="dolby_preset_custom">Власний</string>
     <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Профіль</string>
+    <string name="dolby_bluetooth">Dolby у Bluetooth-навушниках</string>
+    <string name="dolby_bluetooth_summary">Якщо вимкнено, звук у Bluetooth-навушниках і колонках не обробляється</string>
     <string name="dolby_preset">Графічний еквалайзер</string>
     <string name="dolby_off">Вимк.</string>
     <string name="dolby_low">Низьке</string>

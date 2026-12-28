@@ -101,6 +101,9 @@ private fun isOnSpeaker(audio: AudioManager) =
 /** Everything the page shows, read from the effect in one go. */
 private data class DolbyState(
     val on: Boolean,
+    val bluetooth: Boolean,
+    /** Off on the current output only. */
+    val bypassed: Boolean,
     val profile: Int,
     val preset: String,
     val gains: List<Int>,
@@ -118,6 +121,8 @@ private data class DolbyState(
 
 private fun read(c: DolbyController) = DolbyState(
     on = c.dsOn,
+    bluetooth = c.bluetoothOn,
+    bypassed = c.bypassed,
     profile = c.profile,
     preset = c.getPresetName(),
     // The effect has 20 bands, the equalizer sets every other one of them.
@@ -155,13 +160,13 @@ private fun DolbySettings() {
             override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) {
                 onSpeaker = isOnSpeaker(audio)
                 // The controller may hear of the new output after this page.
-                controller.applyOutput()
+                controller.onOutputChanged()
                 refresh()
             }
             override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) {
                 onSpeaker = isOnSpeaker(audio)
                 // The controller may hear of the new output after this page.
-                controller.applyOutput()
+                controller.onOutputChanged()
                 refresh()
             }
         }
@@ -231,7 +236,13 @@ private fun DolbySettings() {
         }
     }
 
+    val headphonesEnabled = enabled && !state.bypassed
     Group(stringResource(R.string.dolby_category_headphones)) {
+        SwitchItem(stringResource(R.string.dolby_bluetooth), state.bluetooth,
+            stringResource(R.string.dolby_bluetooth_summary), state.on) {
+            controller.bluetoothOn = it
+            refresh()
+        }
         if (onSpeaker) {
             ClickItem(stringResource(R.string.dolby_no_headphones),
                 stringResource(R.string.dolby_no_headphones_summary),
@@ -242,7 +253,7 @@ private fun DolbySettings() {
             }
         } else {
             ClickItem(stringResource(R.string.hp_correction),
-                state.curve?.model ?: stringResource(R.string.hp_off), enabled,
+                state.curve?.model ?: stringResource(R.string.hp_off), headphonesEnabled,
                 onClick = openHeadphones) {
                 state.curve?.let {
                     MiniCurve(it.gains, accentText(), Modifier.size(150.dp, 36.dp))
@@ -251,25 +262,25 @@ private fun DolbySettings() {
         }
         if (!onSpeaker && state.processingOff) {
             Item(stringResource(R.string.hp_processing_off),
-                stringResource(R.string.hp_processing_off_summary), enabled) {
+                stringResource(R.string.hp_processing_off_summary), headphonesEnabled) {
                 Icon(painterResource(R.drawable.ic_lock), contentDescription = null,
                     modifier = Modifier.size(24.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else if (!onSpeaker) {
             SwitchItem(stringResource(R.string.dolby_hp_virtualizer), state.hpVirt,
-                enabled = enabled) {
+                enabled = headphonesEnabled) {
                 controller.setHeadphoneVirtEnabled(it)
                 refresh()
             }
             Choice(stringResource(R.string.dolby_stereo_widening),
                 options(context, R.array.dolby_stereo_entries, R.array.dolby_stereo_values),
-                state.stereo, enabled && state.hpVirt) {
+                state.stereo, headphonesEnabled && state.hpVirt) {
                 controller.setStereoWideningAmount(it)
                 refresh()
             }
             SwitchItem(stringResource(R.string.dolby_bass_enhancer), state.bass,
-                enabled = enabled) {
+                enabled = headphonesEnabled) {
                 controller.setBassEnhancerEnabled(it)
                 refresh()
             }

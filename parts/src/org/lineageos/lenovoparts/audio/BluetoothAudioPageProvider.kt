@@ -69,6 +69,10 @@ private val CODEC_ORDER = listOf(
 private const val AUTO_ID = -1
 /** LDAC quality in the order of the bitrate; the default and adaptive have none. */
 private val LDAC_VALUES = listOf(-1L, 1002L, 1001L, 1000L, 1003L)
+/** The sample rates of a profile; the first is automatic. */
+private val PROFILE_RATES = listOf(BluetoothProfiles.RATE_AUTO,
+    BluetoothCodecConfig.SAMPLE_RATE_44100, BluetoothCodecConfig.SAMPLE_RATE_48000,
+    BluetoothCodecConfig.SAMPLE_RATE_88200, BluetoothCodecConfig.SAMPLE_RATE_96000)
 private val XQ_RATES = listOf("452", "512", "552", "617")
 private const val XQ_DEFAULT = 2
 
@@ -173,6 +177,21 @@ private fun CodecSettings(s: BluetoothAudioState, profile: BluetoothProfiles.Pro
                     }
                 }) { select(codec.codecType) }
         }
+        val codecInUse = if (selected != AUTO_ID) selected else s.codec?.codecType
+        val supported = codecs.find { it.codecType == codecInUse }?.sampleRate ?: 0
+        val rate = profile.sampleRate
+        PickItem(
+            title = stringResource(R.string.bt_sample_rate_title),
+            labels = PROFILE_RATES.map {
+                range(it, RATE_BITS, RATES_KHZ) ?: stringResource(R.string.bt_sample_rate_auto)
+            },
+            selected = PROFILE_RATES.indexOf(rate).coerceAtLeast(0),
+            // The profile keeps such a rate for another codec, this one plays at its default.
+            detail = range(rate, RATE_BITS, RATES_KHZ)?.takeIf { supported and rate == 0 }?.let {
+                stringResource(R.string.bt_sample_rate_unsupported,
+                    stringResource(R.string.unit_khz, it))
+            } ?: stringResource(R.string.unit_khz_name),
+        ) { i -> BluetoothAudioRepository.update(context) { it.sampleRate = PROFILE_RATES[i] } }
         if (codecs.any { it.codecType == BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC }) {
             PickItem(
                 title = stringResource(R.string.ldac_quality_title),

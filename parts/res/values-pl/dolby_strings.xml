@@ -8,6 +8,8 @@
     <string name="dolby_preset_custom">Własny</string>
     <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Profil</string>
+    <string name="dolby_bluetooth">Dolby w słuchawkach Bluetooth</string>
+    <string name="dolby_bluetooth_summary">Po wyłączeniu dźwięk w słuchawkach i głośnikach Bluetooth nie jest przetwarzany</string>
     <string name="dolby_preset">Korektor graficzny</string>
     <string name="dolby_off">Wył.</string>
     <string name="dolby_low">Niskie</string>

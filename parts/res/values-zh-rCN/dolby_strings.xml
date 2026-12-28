@@ -9,6 +9,8 @@
     <string name="dolby_preset_custom">自定义</string>
     <string name="dolby_enable">杜比全景声</string>
     <string name="dolby_profile_title">模式</string>
+    <string name="dolby_bluetooth">蓝牙耳机使用杜比音效</string>
+    <string name="dolby_bluetooth_summary">关闭后，不处理蓝牙耳机和音箱的声音</string>
     <string name="dolby_preset">图形均衡器</string>
     <string name="dolby_off">关</string>
     <string name="dolby_low">低</string>

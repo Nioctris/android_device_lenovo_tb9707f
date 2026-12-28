@@ -33,6 +33,7 @@ class DolbyConstants {
         const val UNITS_PER_DB = 16
 
         const val PREF_ENABLE = "dolby_enable"
+        const val PREF_BLUETOOTH = "dolby_bluetooth"
         const val PREF_PROFILE = "dolby_profile"
         const val PREF_PRESET = "dolby_preset"
         const val PREF_IEQ = "dolby_ieq"

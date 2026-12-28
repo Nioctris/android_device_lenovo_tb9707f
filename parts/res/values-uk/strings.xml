@@ -139,6 +139,10 @@
     <string name="bt_ldac_adaptive">адаптивний бітрейт</string>
     <string name="sbc_xq_bitrate_title">Бітрейт SBC XQ</string>
     <string name="bt_codec_auto">Автоматично</string>
+    <string name="bt_sample_rate_title">Частота дискретизації</string>
+    <string name="bt_sample_rate_auto">Авто</string>
+    <string name="unit_khz_name">кГц</string>
+    <string name="bt_sample_rate_unsupported">%1$s: не підтримується кодеком</string>
     <string name="ldac_quality_title">Якість LDAC</string>
     <string name="bt_ldac_default">Звичайна</string>
     <string name="bt_profile_hint">Налаштування запам’ятовуються для %1$s і застосовуються під час кожного підключення.</string>

@@ -134,6 +134,10 @@
     <string name="bt_ldac_adaptive">adaptacyjna przepływność</string>
     <string name="sbc_xq_bitrate_title">Przepływność SBC XQ</string>
     <string name="bt_codec_auto">Automatycznie</string>
+    <string name="bt_sample_rate_title">Częstotliwość próbkowania</string>
+    <string name="bt_sample_rate_auto">Auto</string>
+    <string name="unit_khz_name">kHz</string>
+    <string name="bt_sample_rate_unsupported">%1$s: nieobsługiwane przez kodek</string>
     <string name="ldac_quality_title">Jakość LDAC</string>
     <string name="bt_ldac_default">Domyślna</string>
     <string name="bt_profile_hint">Ustawienia są zapamiętywane dla %1$s i stosowane przy każdym połączeniu.</string>

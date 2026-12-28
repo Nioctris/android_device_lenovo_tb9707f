@@ -124,9 +124,12 @@ object BluetoothAudioRepository {
             val device = app.getSystemService(BluetoothManager::class.java)?.adapter
                 ?.getActiveDevices(BluetoothProfile.A2DP)?.firstOrNull() ?: return@launch
             val profile = BluetoothProfiles.load(app, device)
+            val oldRate = profile.sampleRate
             change(profile)
             BluetoothProfiles.save(app, device, profile)
-            BluetoothProfiles.apply(proxy, device, profile)
+            val resetRate = oldRate != BluetoothProfiles.RATE_AUTO &&
+                profile.sampleRate == BluetoothProfiles.RATE_AUTO
+            BluetoothProfiles.apply(proxy, device, profile, resetRate)
         }
     }
 }

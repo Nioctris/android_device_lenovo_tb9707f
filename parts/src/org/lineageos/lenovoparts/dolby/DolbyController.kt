@@ -43,12 +43,16 @@ internal class DolbyController private constructor(
     var processingOff = false
         private set
 
+    /** The effect is held off on the current output; the saved [dsOn] is untouched. */
+    var bypassed = false
+        private set
+
     /** Whether the effect has the settings that belong to the current output. */
     private var outputApplied = false
 
     // The correction belongs to one pair of headphones and must not reach another output
     private val outputListener =
-        AudioManager.OnDevicesForAttributesChangedListener { _, _ -> applyOutput() }
+        AudioManager.OnDevicesForAttributesChangedListener { _, _ -> onOutputChanged() }
 
     // Restore current profile on every media session
     private val playbackCallback = object : AudioPlaybackCallback() {
@@ -57,7 +61,7 @@ internal class DolbyController private constructor(
                 it.playerState == AudioPlaybackConfiguration.PLAYER_STATE_STARTED
             }
             dlog(TAG, "onPlaybackConfigChanged: isPlaying=$isPlaying")
-            if (isPlaying)
+            if (isPlaying && !bypassed)
                 setCurrentProfile()
         }
     }
@@ -66,12 +70,16 @@ internal class DolbyController private constructor(
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
             dlog(TAG, "onAudioDevicesAdded")
-            setCurrentProfile()
+            updateBypass()
+            if (!bypassed)
+                setCurrentProfile()
         }
 
         override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
             dlog(TAG, "onAudioDevicesRemoved")
-            setCurrentProfile()
+            updateBypass()
+            if (!bypassed)
+                setCurrentProfile()
         }
     }
 
@@ -109,9 +117,10 @@ internal class DolbyController private constructor(
         }.apply()
     }
 
+    /** The user's choice: stays on while the effect is bypassed on Bluetooth. */
     var dsOn: Boolean
         get() =
-            dolbyEffect.dsOn.also {
+            (bypassed || dolbyEffect.dsOn).also {
                 dlog(TAG, "getDsOn: $it")
             }
         set(value) {
@@ -120,6 +129,18 @@ internal class DolbyController private constructor(
             turn(value)
             if (value)
                 applyOutput()
+        }
+
+    /** Whether the effect also processes the sound of Bluetooth A2DP devices. */
+    var bluetoothOn: Boolean
+        get() = mainPrefs.getBoolean(DolbyConstants.PREF_BLUETOOTH, true)
+        set(value) {
+            dlog(TAG, "setBluetoothOn: $value")
+            mainPrefs.edit().putBoolean(DolbyConstants.PREF_BLUETOOTH, value).apply()
+            if (dsOn) {
+                registerCallbacks = true
+                updateBypass()
+            }
         }
 
     var profile: Int
@@ -139,10 +160,49 @@ internal class DolbyController private constructor(
 
     private fun turn(on: Boolean) {
         checkEffect()
-        dolbyEffect.dsOn = on
+        bypassed = on && shouldBypass()
+        dolbyEffect.dsOn = on && !bypassed
         registerCallbacks = on
-        if (on)
+        if (on && !bypassed)
             setCurrentProfile()
+    }
+
+    /** True when media plays to an A2DP device, not when one is merely connected. */
+    private fun shouldBypass() = !bluetoothOn &&
+        audioManager!!.getDevicesForAttributes(ATTRIBUTES_MEDIA).any {
+            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+        }
+
+    /** Follows the output while Dolby is on, without changing the saved settings. */
+    private fun updateBypass() {
+        // A queued callback may still arrive after Dolby was turned off
+        if (!registerCallbacks) return
+        val bypass = shouldBypass()
+        if (bypass == bypassed) return
+        dlog(TAG, "updateBypass: $bypass")
+        try {
+            checkEffect()
+            // The settings of the new output come first, so that it never
+            // plays with the correction of the headphones
+            if (!bypass)
+                applyOutput()
+            dolbyEffect.dsOn = !bypass
+            bypassed = bypass
+            if (!bypass) {
+                setCurrentProfile()
+                outputApplied = false
+                applyOutput()
+            }
+        } catch (e: RuntimeException) {
+            // As in applyOutput: tried again with the next change
+            Log.e(TAG, "failed to follow the output", e)
+        }
+    }
+
+    /** Call it when media moves to another output. */
+    fun onOutputChanged() {
+        updateBypass()
+        applyOutput()
     }
 
     fun onBootCompleted() {

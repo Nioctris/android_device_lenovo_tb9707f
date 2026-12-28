@@ -8,6 +8,8 @@
     <string name="dolby_preset_custom">Benutzerdefiniert</string>
     <string name="dolby_enable">Dolby Atmos</string>
     <string name="dolby_profile_title">Profil</string>
+    <string name="dolby_bluetooth">Dolby bei Bluetooth-Kopfhörern</string>
+    <string name="dolby_bluetooth_summary">Wenn deaktiviert, wird der Ton auf Bluetooth-Kopfhörern und -Lautsprechern nicht bearbeitet</string>
     <string name="dolby_preset">Grafischer Equalizer</string>
     <string name="dolby_off">Aus</string>
     <string name="dolby_low">Niedrig</string>
