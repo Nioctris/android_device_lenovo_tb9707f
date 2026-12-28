@@ -107,6 +107,7 @@
     <string name="power_card_capacity">Kapazität</string>
     <string name="power_capacity_detail">%1$d von %2$d mAh\n%3$d Zyklen</string>
     <string name="power_capacity_reduced">verringert</string>
+    <string name="power_capacity_none">Messung nach vollständiger Ladung</string>
     <string name="power_pump_on">Aktiv</string>
     <string name="perf_card_silver">Kerne 0–3</string>
     <string name="perf_card_gold">Kerne 4–6</string>

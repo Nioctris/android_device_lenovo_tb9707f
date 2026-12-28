@@ -413,18 +413,16 @@ private fun powerFacts(context: Context, s: PowerStats?): List<Fact> {
         Fact(str(R.string.power_card_pumps), str(R.string.power_pump_off),
             if (s.usbPresent) null else str(R.string.power_pump_wait))
     }
-    // The averaged estimate if there is one, the gauge's own value until then.
-    val estimate = BatteryHealth.get(context)
-    val full = estimate?.uah ?: s.chargeFullUah
-    val design = estimate?.designUah ?: s.chargeDesignUah
-    val capacity = if (PowerStats.valid(full) && design > 0) {
-        val percent = estimate?.percent ?: Math.round(100.0 * full / design).toInt()
-        val detail = str(R.string.power_capacity_detail, full / 1000, design / 1000, s.cycles)
+    val fullUah = BatteryHealth.getFullUah(context)
+    val capacity = if (fullUah > 0 && s.chargeDesignUah > 0) {
+        val percent = Math.round(100.0 * fullUah / s.chargeDesignUah).toInt().coerceAtMost(100)
+        val detail = str(R.string.power_capacity_detail, fullUah / 1000,
+            s.chargeDesignUah / 1000, s.cycles)
         Fact(str(R.string.power_card_capacity), "$percent%",
-            if (estimate != null && percent < 80) str(R.string.power_capacity_reduced) + "\n" + detail
+            if (percent < 80) str(R.string.power_capacity_reduced) + "\n" + detail
             else detail, percent / 100f, R.color.graph_charge)
     } else {
-        Fact(str(R.string.power_card_capacity), NO_VALUE)
+        Fact(str(R.string.power_card_capacity), NO_VALUE, str(R.string.power_capacity_none))
     }
     return listOf(charger, pumps, capacity)
 }

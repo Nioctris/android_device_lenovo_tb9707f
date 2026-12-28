@@ -110,6 +110,7 @@
     <string name="power_card_capacity">Ємність</string>
     <string name="power_capacity_detail">%1$d з %2$d мА·год\n%3$d циклів</string>
     <string name="power_capacity_reduced">знижена</string>
+    <string name="power_capacity_none">Вимірюється після повного заряджання</string>
     <string name="power_pump_on">Працюють</string>
     <string name="perf_card_silver">Ядра 0–3</string>
     <string name="perf_card_gold">Ядра 4–6</string>

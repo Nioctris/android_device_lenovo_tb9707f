@@ -107,6 +107,7 @@
     <string name="power_card_capacity">容量</string>
     <string name="power_capacity_detail">%1$d / %2$d mAh\n%3$d 次循环</string>
     <string name="power_capacity_reduced">已下降</string>
+    <string name="power_capacity_none">完全充电后测量</string>
     <string name="power_pump_on">工作中</string>
     <string name="perf_card_silver">核心 0–3</string>
     <string name="perf_card_gold">核心 4–6</string>

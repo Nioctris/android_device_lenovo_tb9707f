@@ -108,6 +108,7 @@
     <string name="power_card_capacity">Ёмкость</string>
     <string name="power_capacity_detail">%1$d из %2$d мА·ч\n%3$d циклов</string>
     <string name="power_capacity_reduced">снижена</string>
+    <string name="power_capacity_none">Измеряется после полной зарядки</string>
     <string name="power_pump_on">Работают</string>
     <string name="perf_card_silver">Ядра 0–3</string>
     <string name="perf_card_gold">Ядра 4–6</string>

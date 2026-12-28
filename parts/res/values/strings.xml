@@ -108,6 +108,7 @@
     <string name="power_card_capacity">Capacity</string>
     <string name="power_capacity_detail">%1$d of %2$d mAh\n%3$d cycles</string>
     <string name="power_capacity_reduced">reduced</string>
+    <string name="power_capacity_none">Measured after a full charge</string>
     <string name="power_pump_on">On</string>
     <string name="perf_card_silver">Cores 0–3</string>
     <string name="perf_card_gold">Cores 4–6</string>

@@ -107,6 +107,7 @@
     <string name="power_card_capacity">Pojemność</string>
     <string name="power_capacity_detail">%1$d z %2$d mAh\n%3$d cykli</string>
     <string name="power_capacity_reduced">zmniejszona</string>
+    <string name="power_capacity_none">Pomiar po pełnym naładowaniu</string>
     <string name="power_pump_on">Pracują</string>
     <string name="perf_card_silver">Rdzenie 0–3</string>
     <string name="perf_card_gold">Rdzenie 4–6</string>

@@ -1,6 +1,7 @@
 # Novatek touch double-tap wake switch (/proc/gesture_control)
 type proc_touchpanel, fs_type, proc_type;
 
-# The two battery nodes LenovoParts may write: manual bypass and the
-# charging power cap. The rest of the battery supply stays read-only.
+# The battery nodes LenovoParts may write: manual bypass, the charging
+# power cap and the measured full capacity. The rest of the battery
+# supply stays read-only.
 type vendor_sysfs_lenovo_charge_ctl, fs_type, sysfs_type;
