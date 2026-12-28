@@ -14,6 +14,7 @@ import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.compose.LocalNavController
 import com.android.settingslib.spa.framework.compose.NavControllerWrapper
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import org.lineageos.lenovoparts.ui.SectionTheme
 
 /**
  * Shows one section page on its own: the entries in the system Settings and
@@ -32,7 +33,8 @@ abstract class SpaPageActivity(private val provider: SettingsPageProvider) : Com
         setContent {
             SettingsTheme {
                 CompositionLocalProvider(LocalNavController provides nav) {
-                    provider.Page(null)
+                    val section = Sections.all.firstOrNull { it.provider === provider }
+                    SectionTheme(section?.color ?: 0) { provider.Page(null) }
                 }
             }
         }

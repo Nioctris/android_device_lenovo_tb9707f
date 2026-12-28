@@ -17,6 +17,7 @@ import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,6 +44,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,15 +57,20 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
+import kotlin.math.abs
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.dolby.geq.EqualizerActivity
+import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.ClickItem
+import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Item
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.PartsSwitch
 import org.lineageos.lenovoparts.ui.PickItem
 import org.lineageos.lenovoparts.ui.SwitchItem
+import org.lineageos.lenovoparts.ui.TitleText
+import org.lineageos.lenovoparts.ui.accentText
 import org.lineageos.lenovoparts.ui.partsText
 
 object DolbyPageProvider : SettingsPageProvider {
@@ -166,9 +175,16 @@ private fun DolbySettings() {
             controller.selectProfile(it)
             refresh()
         }
-        ClickItem(stringResource(R.string.dolby_preset), state.preset, enabled, onClick = {
+        val openEqualizer = {
             context.startActivity(Intent(context, EqualizerActivity::class.java))
-        }) { GainBars(state.gains, enabled) }
+        }
+        // With headphones on, their options need the room.
+        if (onSpeaker) {
+            EqualizerCell(state.preset, state.gains, enabled, openEqualizer)
+        } else {
+            ClickItem(stringResource(R.string.dolby_preset), state.preset, enabled,
+                onClick = openEqualizer) { GainBars(state.gains, enabled) }
+        }
         Choice(stringResource(R.string.dolby_ieq),
             options(context, R.array.dolby_ieq_entries, R.array.dolby_ieq_values),
             state.ieq, enabled) {
@@ -253,6 +269,54 @@ private fun MainSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
             style = partsText(19, 500),
             color = if (checked) colors.onPrimaryContainer else colors.onSurface)
         PartsSwitch(checked)
+    }
+}
+
+/** The graphic equalizer as a curve around 0 dB; a tap opens it. */
+@Composable
+private fun EqualizerCell(preset: String, gains: List<Int>, enabled: Boolean, onClick: () -> Unit) {
+    val color = accentText()
+    val grid = MaterialTheme.colorScheme.outlineVariant
+    Cell(action = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)) {
+        Row(Modifier.alpha(if (enabled) 1f else 0.38f),
+            verticalAlignment = Alignment.CenterVertically) {
+            TitleText(stringResource(R.string.dolby_preset), Modifier.weight(1f))
+            DetailText(preset)
+        }
+        Canvas(Modifier.padding(top = 12.dp).fillMaxWidth().height(116.dp)
+            .alpha(if (enabled) 1f else 0.38f)) {
+            if (gains.size < 2) return@Canvas
+            val inset = 6.dp.toPx()
+            val span = maxOf(70, gains.maxOf { abs(it) }).toFloat()
+            val mid = size.height / 2
+            val step = (size.width - 2 * inset) / (gains.size - 1)
+            val points = gains.mapIndexed { i, g ->
+                Offset(inset + i * step, mid - (mid - inset) * g / span)
+            }
+            for (p in points) {
+                drawLine(grid, Offset(p.x, 0f), Offset(p.x, size.height), 1.dp.toPx())
+            }
+            drawLine(grid, Offset(0f, mid), Offset(size.width, mid), 2.dp.toPx())
+            val line = Path()
+            line.moveTo(points[0].x, points[0].y)
+            for (i in 1 until points.size) {
+                val a = points[i - 1]
+                val b = points[i]
+                line.cubicTo((a.x + b.x) / 2, a.y, (a.x + b.x) / 2, b.y, b.x, b.y)
+            }
+            val area = Path()
+            area.addPath(line)
+            area.lineTo(points.last().x, mid)
+            area.lineTo(points[0].x, mid)
+            area.close()
+            drawPath(area, color.copy(alpha = 0.2f))
+            drawPath(line, color, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+            for (p in points) drawCircle(color, 4.5.dp.toPx(), p)
+        }
+        Row(Modifier.padding(top = 6.dp).alpha(if (enabled) 1f else 0.38f)) {
+            DetailText(stringResource(R.string.eq_bass), Modifier.weight(1f), size = 13)
+            DetailText(stringResource(R.string.eq_treble), size = 13)
+        }
     }
 }
 

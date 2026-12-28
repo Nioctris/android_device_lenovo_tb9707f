@@ -91,8 +91,6 @@
     <string name="fast_charging_title">快速充电</string>
     <string name="fast_charging_summary">关闭后使用标准 2 A 电流</string>
     <string name="charging_power_title">最大功率</string>
-    <string name="charging_power_high_title">35 W 以上功率</string>
-    <string name="charging_power_high_summary">充电时平板发热更明显</string>
     <string name="charging_power_warning_title">允许以 35 W 以上功率充电？</string>
     <string name="charging_power_warning_text">35 W 以上的充电功率会明显升高设备温度。长时间高功率充电可能损坏设备。请仅在必要时使用此模式，并避免在高负载下充电。</string>
     <string name="charging_power_warning_confirm">允许</string>
@@ -219,4 +217,10 @@
     <string name="bt_encoding_cpu_detail">由软件处理</string>
     <string name="bt_ldac_auto">自适应</string>
     <string name="sbc_xq_bitrate_detail">推荐 %1$s</string>
+    <string name="overlay_corner_hint">点按平板的一角</string>
+    <string name="charging_power_high_locked">超过 35 W 时平板发热更明显。点按锁可解除限制</string>
+    <string name="charging_power_high_on">超过 35 W 时平板发热更明显</string>
+    <string name="charging_power_lock">重新锁定</string>
+    <string name="eq_bass">低音</string>
+    <string name="eq_treble">高音</string>
 </resources>

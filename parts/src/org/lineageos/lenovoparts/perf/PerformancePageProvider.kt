@@ -84,14 +84,20 @@ private fun PerformancePage() {
             LoadCell(stringResource(R.string.load_gpu), state?.gpuHistory, now,
                 colorResource(R.color.graph_gpu))
             LoadCell(stringResource(R.string.load_ram), state?.ramHistory, now,
-                colorResource(R.color.graph_ram))
+                colorResource(R.color.graph_ram), flat = true)
         }
         Hint(stringResource(R.string.perf_profile_hint))
     }
 }
 
 @Composable
-private fun LoadCell(label: String, history: Samples?, now: Long, color: Color) {
+private fun LoadCell(
+    label: String,
+    history: Samples?,
+    now: Long,
+    color: Color,
+    flat: Boolean = false,
+) {
     val samples = history ?: Samples.EMPTY
     Cell {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,9 +116,10 @@ private fun LoadCell(label: String, history: Samples?, now: Long, color: Color) 
         }
         AreaChart(
             samples = samples, now = now, min = 0f, max = 100f, color = color,
-            gridLines = listOf(100f to "100%", 50f to "50%", 0f to "0%"),
+            gridLines = if (flat) listOf(100f to "100%", 0f to "0%")
+                else listOf(100f to "100%", 50f to "50%", 0f to "0%"),
             format = { "${it.roundToInt()}%" },
-            height = 112.dp,
+            height = if (flat) 76.dp else 140.dp,
             markPeak = true,
         )
     }

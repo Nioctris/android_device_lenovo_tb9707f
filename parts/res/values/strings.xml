@@ -91,8 +91,6 @@
     <string name="fast_charging_summary">Without it the current is the standard 2 A</string>
     <string name="charging_power_title">Maximum power</string>
     <string name="charging_power_summary">%1$d W</string>
-    <string name="charging_power_high_title">Power above 35 W</string>
-    <string name="charging_power_high_summary">The tablet heats up more while charging</string>
     <string name="charging_power_warning_title">Allow charging above 35 W?</string>
     <string name="charging_power_warning_text">Charging above 35 W significantly raises the device temperature. Prolonged charging at high power may damage the device. Use this mode only when necessary and do not charge the device under load.</string>
     <string name="charging_power_warning_confirm">Allow</string>
@@ -233,4 +231,10 @@
     <string name="bt_encoding_cpu_detail">in software</string>
     <string name="bt_ldac_auto">Adaptive</string>
     <string name="sbc_xq_bitrate_detail">%1$s recommended</string>
+    <string name="overlay_corner_hint">Tap a corner of the tablet</string>
+    <string name="charging_power_high_locked">Above 35 W the tablet heats up more. The lock lifts the limit</string>
+    <string name="charging_power_high_on">Above 35 W the tablet heats up more</string>
+    <string name="charging_power_lock">Lock again</string>
+    <string name="eq_bass">Bass</string>
+    <string name="eq_treble">Treble</string>
 </resources>

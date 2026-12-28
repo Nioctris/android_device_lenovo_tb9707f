@@ -6,6 +6,7 @@
 package org.lineageos.lenovoparts.overlay
 
 import android.os.Bundle
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,9 +17,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -34,8 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -47,10 +54,15 @@ import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.ui.Cell
+import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.PickItem
 import org.lineageos.lenovoparts.ui.SwitchItem
+import org.lineageos.lenovoparts.ui.TitleText
+import org.lineageos.lenovoparts.ui.accentText
+import org.lineageos.lenovoparts.ui.partsText
 import org.lineageos.lenovoparts.ui.rememberSystemSettings
 
 /** Colors a row can use instead of the default coloring. */
@@ -118,8 +130,20 @@ private fun OverlaySettings() {
             title = stringResource(R.string.overlay_enable_title),
             summary = stringResource(R.string.overlay_enable_summary),
             checked = state.enabled,
-            start = { OverlayPreview(state) },
         ) { StatsOverlay.setEnabled(context, it) }
+        Cell {
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                OverlayPreview(state) { StatsOverlay.setCorner(context, it) }
+                Column(Modifier.weight(1f)) {
+                    TitleText(stringResource(R.string.overlay_corner_title))
+                    Text(stringResource(CORNERS.first { it.first == state.corner }.second),
+                        style = partsText(20, 500), color = accentText())
+                    DetailText(stringResource(R.string.overlay_corner_hint),
+                        Modifier.padding(top = 4.dp))
+                }
+            }
+        }
     }
 
     Group(stringResource(R.string.overlay_rows_title)) {
@@ -142,12 +166,6 @@ private fun OverlaySettings() {
             labels = rates.map { pluralStringResource(R.plurals.overlay_rate_value, it, it) },
             selected = rates.indexOf(state.rateHz),
         ) { StatsOverlay.setRateHz(context, rates[it]) }
-        PickItem(
-            title = stringResource(R.string.overlay_corner_title),
-            labels = CORNERS.map { stringResource(it.second) },
-            selected = CORNERS.indexOfFirst { it.first == state.corner },
-            columns = 2,
-        ) { StatsOverlay.setCorner(context, CORNERS[it].first) }
         SwitchItem(
             title = stringResource(R.string.overlay_compact_title),
             summary = stringResource(R.string.overlay_compact_summary),
@@ -169,38 +187,67 @@ private fun OverlaySettings() {
     }
 }
 
-/** The tablet in small: which rows the overlay shows, in what colors and where. */
+/**
+ * The tablet in small: which rows the overlay shows, in what colors and where.
+ * A tap on a corner moves the overlay there.
+ */
 @Composable
-private fun OverlayPreview(state: OverlayState) {
-    val alignment = when (state.corner) {
-        StatsOverlay.CORNER_TOP_START -> Alignment.TopStart
-        StatsOverlay.CORNER_TOP_END -> Alignment.TopEnd
-        StatsOverlay.CORNER_BOTTOM_START -> Alignment.BottomStart
-        else -> Alignment.BottomEnd
-    }
+private fun OverlayPreview(state: OverlayState, onCorner: (Int) -> Unit) {
     val rows = StatsOverlay.ROWS.filter { state.rows and it != 0 }
     Box(
-        Modifier.padding(vertical = 12.dp).size(width = 160.dp, height = 100.dp)
-            .clip(RoundedCornerShape(12.dp))
+        Modifier.size(width = 236.dp, height = 148.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(Color(0xFF0B0C10))
-            .padding(4.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .padding(5.dp)
+            .clip(RoundedCornerShape(11.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF1F5B47), Color(0xFF27456B))))
-            .padding(6.dp)
-            .alpha(if (state.enabled) 1f else 0.6f),
-        contentAlignment = alignment,
+            .selectableGroup(),
     ) {
-        val panel = Modifier.clip(RoundedCornerShape(5.dp)).background(Color(0xB3000000))
-            .padding(horizontal = 6.dp, vertical = 5.dp)
-        if (state.compact) {
-            Row(panel, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                for (row in rows) PreviewLine(state.colors[row] ?: 0, 13.dp)
+        for ((corner, name) in CORNERS) {
+            val description = stringResource(name)
+            val alignment = when (corner) {
+                StatsOverlay.CORNER_TOP_START -> Alignment.TopStart
+                StatsOverlay.CORNER_TOP_END -> Alignment.TopEnd
+                StatsOverlay.CORNER_BOTTOM_START -> Alignment.BottomStart
+                else -> Alignment.BottomEnd
             }
-        } else {
-            Column(panel, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                rows.forEachIndexed { i, row ->
-                    PreviewLine(state.colors[row] ?: 0, if (i % 2 == 0) 44.dp else 34.dp)
+            Box(
+                Modifier.align(alignment).fillMaxSize(0.5f)
+                    .selectable(corner == state.corner, role = Role.RadioButton) {
+                        onCorner(corner)
+                    }
+                    .semantics { contentDescription = description }
+                    .padding(9.dp),
+                contentAlignment = alignment,
+            ) {
+                if (corner == state.corner) {
+                    PreviewPanel(state, rows, Modifier.alpha(if (state.enabled) 1f else 0.6f))
+                } else {
+                    // An empty place the overlay can move to.
+                    Canvas(Modifier.size(width = 62.dp, height = 36.dp)) {
+                        drawRoundRect(Color(0x8CFFFFFF), cornerRadius = CornerRadius(6.dp.toPx()),
+                            style = Stroke(1.5.dp.toPx(),
+                                pathEffect = PathEffect.dashPathEffect(
+                                    floatArrayOf(4.dp.toPx(), 4.dp.toPx()))))
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewPanel(state: OverlayState, rows: List<Int>, modifier: Modifier) {
+    val panel = modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000))
+        .padding(horizontal = 8.dp, vertical = 7.dp)
+    if (state.compact) {
+        Row(panel, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (row in rows) PreviewLine(state.colors[row] ?: 0, 11.dp)
+        }
+    } else {
+        Column(panel, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            rows.forEachIndexed { i, row ->
+                PreviewLine(state.colors[row] ?: 0, if (i % 2 == 0) 54.dp else 42.dp)
             }
         }
     }
