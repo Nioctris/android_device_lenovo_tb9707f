@@ -28,6 +28,6 @@ gains in the 20-band equalizer. `DolbyController.applyOutput()` runs when the
 media output changes; the speakers get no correction. `res/raw/autoeq.txt` is
 written by `tools/autoeq/update.py`.
 
-The gains are sent in 1/16 dB (`UNITS_PER_DB`), the unit of the levels in
-`dax-default.xml`. This is not measured yet. The equalizer screen shows its
-gains as 0.1 dB, as the original does, so one of the two is off.
+The gains are sent in 1/16 dB (`UNITS_PER_DB`): `libswdap.so` limits each one
+to +-576 and divides it by 16 on the way to the filters. The equalizer screen
+shows its gains as 0.1 dB, as the original does, so its numbers are too high.

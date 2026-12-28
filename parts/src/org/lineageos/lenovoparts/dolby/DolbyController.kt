@@ -14,6 +14,7 @@ import android.media.AudioManager
 import android.media.AudioManager.AudioPlaybackCallback
 import android.media.AudioPlaybackConfiguration
 import android.os.Handler
+import android.os.SystemProperties
 import android.util.Log
 import kotlin.math.roundToInt
 import org.lineageos.lenovoparts.dolby.DolbyConstants.Companion.dlog
@@ -473,5 +474,19 @@ internal class DolbyController private constructor(
             instance ?: synchronized(this) {
                 instance ?: DolbyController(context.applicationContext).also { instance = it }
             }
+
+        /**
+         * Call it when the process starts. After a crash there is no boot
+         * broadcast, and nobody would take a correction back on the speakers.
+         */
+        fun onProcessStarted(context: Context) {
+            if (!SystemProperties.getBoolean("sys.boot_completed", false)) return
+            try {
+                getInstance(context).onBootCompleted()
+            } catch (e: RuntimeException) {
+                // Must not crash the process that has just come back
+                Log.e(TAG, "failed to restore the settings", e)
+            }
+        }
     }
 }
