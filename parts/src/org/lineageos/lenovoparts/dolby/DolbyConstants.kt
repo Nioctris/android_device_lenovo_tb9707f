@@ -28,6 +28,10 @@ class DolbyConstants {
 
     companion object {
         const val TAG = "XiaomiDolby"
+
+        /** The effect takes the gains of the equalizer in 1/16 dB, from -576 to 576. */
+        const val UNITS_PER_DB = 16
+
         const val PREF_ENABLE = "dolby_enable"
         const val PREF_PROFILE = "dolby_profile"
         const val PREF_PRESET = "dolby_preset"

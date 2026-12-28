@@ -210,7 +210,8 @@ internal class DolbyController private constructor(
         correction?.let { curve ->
             gains = gains.mapIndexed { i, gain ->
                 val tenths = curve.gains[i] - curve.headroom
-                (gain + tenths * UNITS_PER_DB / 10f).roundToInt().coerceAtLeast(MIN_GAIN)
+                (gain + tenths * DolbyConstants.UNITS_PER_DB / 10f).roundToInt()
+                    .coerceAtLeast(MIN_GAIN)
             }
         }
         dolbyEffect.setDapParameter(DsParam.GEQ_BAND_GAINS, gains.toIntArray(), profile)
@@ -456,8 +457,6 @@ internal class DolbyController private constructor(
         private const val TAG = "DolbyController"
         private const val EFFECT_PRIORITY = 100
         private val FLAT = List(DOLBY_BANDS.size) { 0 }.joinToString(",")
-        /** The effect takes gains in 1/16 dB, like the levels in dax-default.xml. */
-        private const val UNITS_PER_DB = 16
         /** The lowest gain the effect takes, -36 dB. */
         private const val MIN_GAIN = -576
         private val ATTRIBUTES_MEDIA = AudioAttributes.Builder()
