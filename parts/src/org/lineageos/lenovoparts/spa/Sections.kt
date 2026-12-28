@@ -5,6 +5,9 @@
 
 package org.lineageos.lenovoparts.spa
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import org.lineageos.lenovoparts.R
@@ -15,6 +18,7 @@ import org.lineageos.lenovoparts.display.DisplayPageProvider
 import org.lineageos.lenovoparts.dolby.DolbyPageProvider
 import org.lineageos.lenovoparts.overlay.OverlayPageProvider
 import org.lineageos.lenovoparts.perf.PerformancePageProvider
+import org.lineageos.lenovoparts.perf.Speedometer
 import org.lineageos.lenovoparts.sideswitch.SideSwitchPageProvider
 import org.lineageos.lenovoparts.ui.WavyShape
 
@@ -31,6 +35,8 @@ class Section(
     val provider: SettingsPageProvider,
     /** The page shows the power draw or the load, which an animation would raise. */
     val measures: Boolean = false,
+    /** Draws the icon where it shows a state. */
+    val liveIcon: (@Composable (Modifier, Color) -> Unit)? = null,
 )
 
 object Sections {
@@ -40,7 +46,8 @@ object Sections {
             PowerPageProvider, measures = true),
         Section(R.string.perf_profile_title, R.string.perf_short, R.string.perf_tab,
             R.drawable.ic_perf_profile_mid, R.color.section_perf, WavyShape(8, 0.09f),
-            PerformancePageProvider, measures = true),
+            PerformancePageProvider, measures = true,
+            liveIcon = { modifier, color -> Speedometer(modifier, color) }),
         Section(R.string.display_title, R.string.display_short, R.string.display_tab,
             R.drawable.ic_display, R.color.section_display, WavyShape(4, 0.13f),
             DisplayPageProvider),

@@ -111,7 +111,10 @@ fun SectionTheme(accent: Int, content: @Composable () -> Unit) {
     }
 }
 
-/** The icon of a section on its own color and shape, so that it is found at a glance. */
+/**
+ * The icon of a section on its own color and shape, so that it is found at a
+ * glance. [live] draws an icon that shows a state in place of [icon].
+ */
 @Composable
 fun SectionBadge(
     icon: Int,
@@ -119,6 +122,7 @@ fun SectionBadge(
     shape: Shape,
     size: Dp = 44.dp,
     selected: Boolean = false,
+    live: (@Composable (Modifier, Color) -> Unit)? = null,
 ) {
     // Choosing a section gives its badge one springy turn; the icon stays upright.
     val turn by animateFloatAsState(if (selected) 90f else 0f,
@@ -126,7 +130,9 @@ fun SectionBadge(
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Box(Modifier.matchParentSize().graphicsLayer { rotationZ = turn }
             .background(colorResource(color), shape))
-        Icon(painterResource(icon), contentDescription = null,
-            modifier = Modifier.size(size * 0.54f), tint = colorResource(R.color.section_ink))
+        val ink = colorResource(R.color.section_ink)
+        if (live != null) live(Modifier.size(size * 0.54f), ink)
+        else Icon(painterResource(icon), contentDescription = null,
+            modifier = Modifier.size(size * 0.54f), tint = ink)
     }
 }
