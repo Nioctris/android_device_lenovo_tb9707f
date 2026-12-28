@@ -20,6 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -101,6 +104,7 @@ private fun BluetoothAudioPage() {
         }
 
         if (connected) CodecSettings(s!!, profile!!)
+        RateMatching()
 
         Group(stringResource(R.string.bt_sbc_category)) {
             SwitchItem(
@@ -121,6 +125,26 @@ private fun BluetoothAudioPage() {
         Hint(stringResource(R.string.sbc_xq_hint))
         if (connected) Hint(stringResource(R.string.bt_profile_hint, s!!.name ?: ""))
     }
+}
+
+/** Follows the sample rate of the track; for all headphones. */
+@Composable
+private fun RateMatching() {
+    val context = LocalContext.current
+    var mode by remember { mutableIntStateOf(BluetoothRateController.getMode(context)) }
+    Group {
+        PickItem(
+            title = stringResource(R.string.bt_rate_match_title),
+            labels = listOf(stringResource(R.string.bt_rate_match_off),
+                stringResource(R.string.bt_rate_match_pause),
+                stringResource(R.string.bt_rate_match_now)),
+            selected = mode,
+        ) {
+            mode = it
+            BluetoothRateController.setMode(context, it)
+        }
+    }
+    Hint(stringResource(R.string.bt_rate_match_hint))
 }
 
 @Composable

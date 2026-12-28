@@ -11,7 +11,7 @@
     <string name="smart_cover_title">Mit der Hülle schlafen</string>
     <string name="smart_cover_summary">Die Magnethülle schaltet den Bildschirm aus und ein</string>
     <string name="refresh_rate_idle_title">Auf 30 Hz senken</string>
-    <string name="refresh_rate_idle_summary">Deaktivieren, wenn der Bildschirm flackert</string>
+    <string name="refresh_rate_idle_summary">Deaktivieren, wenn der Bildschirm flackert. In Browsern kann die Bildwiederholrate bei der Videowiedergabe springen</string>
     <string name="refresh_rate_idle_disabled">Erfordert die adaptive Bildwiederholrate</string>
     <string name="side_switch_title">Seitlicher Schalter</string>
     <string name="side_switch_action_title">Wenn der Schalter unten ist</string>
@@ -138,6 +138,11 @@
     <string name="bt_sample_rate_auto">Auto</string>
     <string name="unit_khz_name">kHz</string>
     <string name="bt_sample_rate_unsupported">%1$s wird vom Codec nicht unterstützt</string>
+    <string name="bt_rate_match_title">Abtastrate des Titels übernehmen</string>
+    <string name="bt_rate_match_off">Aus</string>
+    <string name="bt_rate_match_pause">Bei Pause</string>
+    <string name="bt_rate_match_now">Sofort</string>
+    <string name="bt_rate_match_hint">Codec und Systemmixer wechseln passend zum Titel auf 44,1 oder 48 kHz. Bei Pause: nur wenn nichts wiedergegeben wird. Sofort: Der Ton wird für etwa 2 Sekunden unterbrochen. Eine oben gewählte Abtastrate wird nicht geändert.</string>
     <string name="ldac_quality_title">LDAC-Qualität</string>
     <string name="bt_ldac_default">Standard</string>
     <string name="bt_profile_hint">Die Einstellungen werden für %1$s gespeichert und bei jeder Verbindung angewendet.</string>

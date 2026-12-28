@@ -9,7 +9,7 @@
     <string name="refresh_rate_adaptive_summary">画面静止时使用 60 Hz</string>
     <string name="refresh_rate_adaptive_disabled">仅在 120 Hz 时可用</string>
     <string name="refresh_rate_idle_title">降至 30 Hz</string>
-    <string name="refresh_rate_idle_summary">如果屏幕闪烁，请关闭</string>
+    <string name="refresh_rate_idle_summary">如果屏幕闪烁，请关闭。在浏览器中观看视频时，刷新率可能会跳变</string>
     <string name="refresh_rate_idle_disabled">需要开启自适应刷新率</string>
     <string name="smart_cover_title">保护套控制屏幕</string>
     <string name="smart_cover_summary">磁吸保护套可关闭和唤醒屏幕</string>
@@ -140,6 +140,11 @@
     <string name="bt_sample_rate_auto">自动</string>
     <string name="unit_khz_name">kHz</string>
     <string name="bt_sample_rate_unsupported">编解码器不支持 %1$s</string>
+    <string name="bt_rate_match_title">跟随曲目采样率</string>
+    <string name="bt_rate_match_off">关闭</string>
+    <string name="bt_rate_match_pause">暂停时</string>
+    <string name="bt_rate_match_now">立即</string>
+    <string name="bt_rate_match_hint">编解码器和系统混音器会根据曲目切换到 44.1 或 48 kHz。暂停时：仅在没有播放时切换。立即：声音会中断约 2 秒。上方选定的采样率不会改变。</string>
     <string name="ldac_quality_title">LDAC 音质</string>
     <string name="bt_ldac_default">默认</string>
     <string name="bt_profile_hint">设置会为 %1$s 保存，并在每次连接时应用。</string>

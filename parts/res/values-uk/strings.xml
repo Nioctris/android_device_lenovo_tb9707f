@@ -9,7 +9,7 @@
     <string name="refresh_rate_adaptive_summary">60 Гц, поки зображення не змінюється</string>
     <string name="refresh_rate_adaptive_disabled">Доступно лише за 120 Гц</string>
     <string name="refresh_rate_idle_title">Знижувати до 30 Гц</string>
-    <string name="refresh_rate_idle_summary">Вимкніть, якщо екран мерехтить</string>
+    <string name="refresh_rate_idle_summary">Вимкніть, якщо екран мерехтить. У браузерах під час перегляду відео частота може стрибати</string>
     <string name="refresh_rate_idle_disabled">Потрібна адаптивна частота</string>
     <string name="smart_cover_title">Вимикати екран чохлом</string>
     <string name="smart_cover_summary">Магнітний чохол гасить і вмикає екран</string>
@@ -143,6 +143,11 @@
     <string name="bt_sample_rate_auto">Авто</string>
     <string name="unit_khz_name">кГц</string>
     <string name="bt_sample_rate_unsupported">%1$s: не підтримується кодеком</string>
+    <string name="bt_rate_match_title">Частота за треком</string>
+    <string name="bt_rate_match_off">Вимкнено</string>
+    <string name="bt_rate_match_pause">На паузі</string>
+    <string name="bt_rate_match_now">Одразу</string>
+    <string name="bt_rate_match_hint">Кодек і системний мікшер перемикаються на 44,1 або 48 кГц за частотою треку. На паузі: лише коли нічого не відтворюється. Одразу: звук перерветься приблизно на 2 секунди. Частота, вибрана вище, не змінюється.</string>
     <string name="ldac_quality_title">Якість LDAC</string>
     <string name="bt_ldac_default">Звичайна</string>
     <string name="bt_profile_hint">Налаштування запам’ятовуються для %1$s і застосовуються під час кожного підключення.</string>

@@ -1,0 +1,181 @@
+diff --git a/services/audiopolicy/managerdefault/AudioPolicyManager.cpp b/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
+index 2b588eceec..ad11eda543 100644
+--- a/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
++++ b/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
+@@ -443,6 +443,9 @@ status_t AudioPolicyManager::setDeviceConnectionStateInt(const sp<DeviceDescript
+         }
+ 
+         if (state == AUDIO_POLICY_DEVICE_STATE_UNAVAILABLE) {
++            if (audio_is_a2dp_out_device(device->type())) {
++                resetA2dpMixerRate();
++            }
+             cleanUpForDevice(device);
+         }
+ 
+@@ -2773,6 +2776,11 @@ status_t AudioPolicyManager::startSource(const sp<SwAudioOutputDescriptor>& outp
+             // changed.
+             return DEAD_OBJECT;
+         }
++        if (isA2dpMixerRateSet(outputDesc)
++                && (devices.size() != 1 || !audio_is_a2dp_out_device(devices.itemAt(0)->type()))) {
++            // The output was moved to another device while it was not active.
++            return DEAD_OBJECT;
++        }
+         for (auto& outputToReopen : outputsToReopen) {
+             reopenOutput(outputToReopen, nullptr /*config*/, AUDIO_OUTPUT_FLAG_NONE, __func__);
+         }
+@@ -5433,6 +5441,9 @@ status_t AudioPolicyManager::setPreferredMixerAttributes(
+         ALOGE("%s the requested device is currently unavailable", __func__);
+         return BAD_VALUE;
+     }
++    if (audio_is_a2dp_out_device(deviceDescriptor->type())) {
++        return setA2dpMixerRate(deviceDescriptor, uid, *mixerAttributes);
++    }
+     if (!audio_is_usb_out_device(deviceDescriptor->type())) {
+         ALOGE("%s(%d), type=%d, is not a usb output device",
+               __func__, portId, deviceDescriptor->type());
+@@ -5538,6 +5549,10 @@ status_t AudioPolicyManager::getPreferredMixerAttributes(
+         audio_port_handle_t portId,
+         uid_t uid,
+         audio_mixer_attributes_t* mixerAttributes) {
++    sp<DeviceDescriptor> deviceDescriptor = mAvailableOutputDevices.getDeviceFromId(portId);
++    if (deviceDescriptor != nullptr && audio_is_a2dp_out_device(deviceDescriptor->type())) {
++        return getA2dpMixerRate(deviceDescriptor, mixerAttributes);
++    }
+     sp<PreferredMixerAttributesInfo> info = getPreferredMixerAttributesInfo(
+             portId, mEngine->getProductStrategyForAttributes(*attr, uid));
+     if (info == nullptr) {
+@@ -10022,6 +10037,114 @@ sp<SwAudioOutputDescriptor> AudioPolicyManager::reopenOutput(sp<SwAudioOutputDes
+     return preferredOutput;
+ }
+ 
++status_t AudioPolicyManager::setA2dpMixerRate(const sp<DeviceDescriptor>& device, uid_t uid,
++                                              const audio_mixer_attributes_t& mixerAttributes) {
++    // Unlike USB, where an app only sets up its own playback, this changes the output shared by
++    // all media: for the system only.
++    if (multiuser_get_app_id(uid) != AID_SYSTEM) {
++        ALOGE("%s uid=%d is not allowed to set the mixer rate", __func__, uid);
++        return PERMISSION_DENIED;
++    }
++    if (mEngine->getPhoneState() != AUDIO_MODE_NORMAL) {
++        return INVALID_OPERATION;
++    }
++    const uint32_t rate = mixerAttributes.config.sample_rate;
++    sp<SwAudioOutputDescriptor> outputDesc;
++    for (size_t i = 0; i < mOutputs.size(); i++) {
++        const auto desc = mOutputs.valueAt(i);
++        if (!desc->isDuplicated() && (desc->mFlags & AUDIO_OUTPUT_FLAG_DEEP_BUFFER) != 0
++                && desc->mProfile->routesToDevice(device)) {
++            outputDesc = desc;
++            break;
++        }
++    }
++    if (outputDesc == nullptr) {
++        ALOGE("%s no deep buffer output for %s", __func__, device->toString().c_str());
++        return NAME_NOT_FOUND;
++    }
++    const bool onDevice = outputDesc->devices().onlyContainsDevice(device);
++    if (outputDesc->isActive() && !onDevice) {
++        // Media plays elsewhere, for example on the speaker.
++        return INVALID_OPERATION;
++    }
++    if (onDevice && outputDesc->getSamplingRate() == rate) {
++        return NO_ERROR;
++    }
++
++    const sp<IOProfile> profile = outputDesc->mProfile;
++    const DeviceVector devices(device);
++    audio_config_t config = AUDIO_CONFIG_INITIALIZER;
++    config.sample_rate = rate;
++    config.channel_mask = outputDesc->getChannelMask();
++    config.format = outputDesc->getFormat();
++    if (profile->getCompatibilityScore(devices, rate, nullptr /*updatedSamplingRate*/,
++                config.format, nullptr /*updatedFormat*/, config.channel_mask,
++                nullptr /*updatedChannelMask*/, AUDIO_OUTPUT_FLAG_DEEP_BUFFER)
++            != IOProfile::EXACT_MATCH) {
++        ALOGE("%s rate %u is not supported by %s", __func__, rate, profile->getName().c_str());
++        return BAD_VALUE;
++    }
++
++    closeOutput(outputDesc->mIoHandle);
++    sp<SwAudioOutputDescriptor> desc = openOutputWithProfileAndDevice(
++            profile, devices, nullptr /*mixerConfig*/, &config, AUDIO_OUTPUT_FLAG_DEEP_BUFFER);
++    if (desc == nullptr) {
++        ALOGE("%s failed to open the output at %u, using the default rate", __func__, rate);
++        openOutputWithProfileAndDevice(profile, devices);
++        return NO_INIT;
++    }
++    // Makes the output reopen with the default configuration when media is routed to another
++    // device or a call starts. The info is not added to mPreferredMixerAttrInfos: it would apply
++    // to the clients of one uid only.
++    audio_mixer_attributes_t attributes = AUDIO_MIXER_ATTRIBUTES_INITIALIZER;
++    attributes.config.sample_rate = config.sample_rate;
++    attributes.config.channel_mask = config.channel_mask;
++    attributes.config.format = config.format;
++    desc->mPreferredAttrInfo = sp<PreferredMixerAttributesInfo>::make(
++            uid, device->getId(), profile, AUDIO_OUTPUT_FLAG_DEEP_BUFFER, attributes);
++    ALOGI("%s output %d opened at %u", __func__, desc->mIoHandle, desc->getSamplingRate());
++    return desc->getSamplingRate() == rate ? NO_ERROR : BAD_VALUE;
++}
++
++status_t AudioPolicyManager::getA2dpMixerRate(const sp<DeviceDescriptor>& device,
++                                              audio_mixer_attributes_t* mixerAttributes) const {
++    for (size_t i = 0; i < mOutputs.size(); i++) {
++        const auto desc = mOutputs.valueAt(i);
++        if (!desc->isDuplicated() && (desc->mFlags & AUDIO_OUTPUT_FLAG_DEEP_BUFFER) != 0
++                && desc->devices().onlyContainsDevice(device)) {
++            *mixerAttributes = AUDIO_MIXER_ATTRIBUTES_INITIALIZER;
++            mixerAttributes->config.sample_rate = desc->getSamplingRate();
++            mixerAttributes->config.channel_mask = desc->getChannelMask();
++            mixerAttributes->config.format = desc->getFormat();
++            return NO_ERROR;
++        }
++    }
++    return NAME_NOT_FOUND;
++}
++
++bool AudioPolicyManager::isA2dpMixerRateSet(const sp<SwAudioOutputDescriptor>& desc) const {
++    // Only setA2dpMixerRate() uses the flag here, not the USB mixer attributes.
++    return desc->mPreferredAttrInfo != nullptr
++            && (desc->mPreferredAttrInfo->getFlags() & AUDIO_OUTPUT_FLAG_DEEP_BUFFER) != 0;
++}
++
++void AudioPolicyManager::resetA2dpMixerRate() {
++    // Active outputs may have been reopened already: such ones have no attributes.
++    std::map<audio_io_handle_t, DeviceVector> outputsToReopen;
++    const DeviceVector newDevices = mEngine->getOutputDevicesForAttributes(
++            attributes_initializer(AUDIO_USAGE_MEDIA), 0 /*uid*/, nullptr, false /*fromCache*/);
++    for (size_t i = 0; i < mOutputs.size(); i++) {
++        const auto desc = mOutputs.valueAt(i);
++        if (desc->isDuplicated() || !isA2dpMixerRateSet(desc)) {
++            continue;
++        }
++        const DeviceVector routable = desc->filterRoutableDevices(newDevices);
++        outputsToReopen.emplace(mOutputs.keyAt(i),
++                routable.isEmpty() ? DeviceVector(mConfig->getDefaultOutputDevice()) : routable);
++    }
++    reopenOutputsWithDevices(outputsToReopen);
++}
++
+ void AudioPolicyManager::reopenOutputsWithDevices(
+         const std::map<audio_io_handle_t, DeviceVector> &outputsToReopen) {
+     for (const auto& [output, devices] : outputsToReopen) {
+diff --git a/services/audiopolicy/managerdefault/AudioPolicyManager.h b/services/audiopolicy/managerdefault/AudioPolicyManager.h
+index bdd656a28c..3e949008da 100644
+--- a/services/audiopolicy/managerdefault/AudioPolicyManager.h
++++ b/services/audiopolicy/managerdefault/AudioPolicyManager.h
+@@ -1518,6 +1518,14 @@ private:
+                 audio_output_flags_t flags,
+                 const char* caller);
+ 
++        // The deep buffer output, opened for A2DP media at the requested sample rate.
++        status_t setA2dpMixerRate(const sp<DeviceDescriptor>& device, uid_t uid,
++                                  const audio_mixer_attributes_t& mixerAttributes);
++        status_t getA2dpMixerRate(const sp<DeviceDescriptor>& device,
++                                  audio_mixer_attributes_t* mixerAttributes) const;
++        bool isA2dpMixerRateSet(const sp<SwAudioOutputDescriptor>& desc) const;
++        void resetA2dpMixerRate();
++
+         void reopenOutputsWithDevices(
+                 const std::map<audio_io_handle_t, DeviceVector>& outputsToReopen);
+ 

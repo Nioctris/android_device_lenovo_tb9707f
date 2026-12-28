@@ -7,6 +7,7 @@ package org.lineageos.lenovoparts
 
 import android.app.Application
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
+import org.lineageos.lenovoparts.audio.BluetoothRateController
 import org.lineageos.lenovoparts.charging.BatteryHealth
 import org.lineageos.lenovoparts.display.SmartCover
 import org.lineageos.lenovoparts.dolby.DolbyController
@@ -22,5 +23,6 @@ class LenovoPartsApplication : Application() {
         StatsOverlay.restore(this)
         SmartCover.start(this)
         DolbyController.onProcessStarted(this)
+        BluetoothRateController.start(this)
     }
 }

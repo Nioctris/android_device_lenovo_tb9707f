@@ -117,6 +117,32 @@ public final class BluetoothProfiles {
         return null;
     }
 
+    private static BluetoothCodecConfig withRate(BluetoothCodecConfig current, int rate) {
+        return new BluetoothCodecConfig.Builder()
+                .setCodecType(current.getCodecType())
+                .setCodecPriority(current.getCodecPriority())
+                .setSampleRate(rate)
+                .setBitsPerSample(current.getBitsPerSample())
+                .setChannelMode(current.getChannelMode())
+                .setCodecSpecific1(current.getCodecSpecific1())
+                .build();
+    }
+
+    /** Whether the headphones support the rate with the codec. */
+    static boolean supportsRate(BluetoothCodecStatus status, int codecType, int rate) {
+        BluetoothCodecConfig capability = findCodec(status, codecType);
+        return capability != null && (capability.getSampleRate() & rate) != 0;
+    }
+
+    /** Changes the rate of the current stream only: the codec and its quality stay. */
+    static void setRate(BluetoothA2dp a2dp, BluetoothDevice device, int rate) {
+        BluetoothCodecStatus status = a2dp.getCodecStatus(device);
+        BluetoothCodecConfig current = status != null ? status.getCodecConfig() : null;
+        if (current != null) {
+            a2dp.setCodecConfigPreference(device, withRate(current, rate));
+        }
+    }
+
     /** Applies the profile to a device that has just connected. */
     public static void apply(BluetoothA2dp a2dp, BluetoothDevice device, Profile profile) {
         apply(a2dp, device, profile, false);
@@ -146,14 +172,7 @@ public final class BluetoothProfiles {
                     ? requestRate(capability, profile, resetRate) : RATE_AUTO;
             if (rate != RATE_AUTO && rate != current.getSampleRate()) {
                 // Only the rate changes: keep the codec and its quality.
-                target = new BluetoothCodecConfig.Builder()
-                        .setCodecType(current.getCodecType())
-                        .setCodecPriority(current.getCodecPriority())
-                        .setSampleRate(rate)
-                        .setBitsPerSample(current.getBitsPerSample())
-                        .setChannelMode(current.getChannelMode())
-                        .setCodecSpecific1(current.getCodecSpecific1())
-                        .build();
+                target = withRate(current, rate);
             } else if (current != null && profile.sbcXq
                     && current.getCodecType() == BluetoothCodecConfig.SOURCE_CODEC_TYPE_SBC) {
                 // Reconfigure the SBC stream so that SBC XQ takes effect.

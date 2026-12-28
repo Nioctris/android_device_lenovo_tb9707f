@@ -9,7 +9,7 @@
     <string name="refresh_rate_adaptive_summary">60 Hz, gdy obraz się nie zmienia</string>
     <string name="refresh_rate_adaptive_disabled">Dostępne tylko przy 120 Hz</string>
     <string name="refresh_rate_idle_title">Obniżaj do 30 Hz</string>
-    <string name="refresh_rate_idle_summary">Wyłącz, jeśli ekran migocze</string>
+    <string name="refresh_rate_idle_summary">Wyłącz, jeśli ekran migocze. W przeglądarkach częstotliwość może skakać podczas odtwarzania wideo</string>
     <string name="refresh_rate_idle_disabled">Wymaga adaptacyjnej częstotliwości</string>
     <string name="smart_cover_title">Wyłączanie ekranu etui</string>
     <string name="smart_cover_summary">Etui magnetyczne wyłącza i włącza ekran</string>
@@ -138,6 +138,11 @@
     <string name="bt_sample_rate_auto">Auto</string>
     <string name="unit_khz_name">kHz</string>
     <string name="bt_sample_rate_unsupported">%1$s: nieobsługiwane przez kodek</string>
+    <string name="bt_rate_match_title">Częstotliwość według utworu</string>
+    <string name="bt_rate_match_off">Wyłączone</string>
+    <string name="bt_rate_match_pause">W pauzie</string>
+    <string name="bt_rate_match_now">Od razu</string>
+    <string name="bt_rate_match_hint">Kodek i mikser systemowy przełączają się na 44,1 lub 48 kHz zgodnie z utworem. W pauzie: tylko gdy nic nie jest odtwarzane. Od razu: dźwięk zostanie przerwany na około 2 sekundy. Częstotliwość wybrana powyżej nie jest zmieniana.</string>
     <string name="ldac_quality_title">Jakość LDAC</string>
     <string name="bt_ldac_default">Domyślna</string>
     <string name="bt_profile_hint">Ustawienia są zapamiętywane dla %1$s i stosowane przy każdym połączeniu.</string>

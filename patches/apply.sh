@@ -13,6 +13,7 @@ projects=(
 	external/XMP-Toolkit-SDK
 	external/google-highway
 	external/skia
+	frameworks/av
 	frameworks/base
 	frameworks/native
 	hardware/interfaces
