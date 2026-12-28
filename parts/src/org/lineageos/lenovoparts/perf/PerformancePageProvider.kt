@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import kotlin.math.roundToInt
@@ -64,7 +63,7 @@ private val PROFILES = listOf(
 @Composable
 private fun PerformancePage() {
     val context = LocalContext.current
-    val state by PerfRepository.state(context).collectAsStateWithLifecycle()
+    val state by PerfRepository.state()
     val profile by rememberSystemSettings(PerfProfile.SETTING) {
         PerfProfile.get(it.contentResolver)
     }
