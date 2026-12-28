@@ -204,9 +204,10 @@ private fun BatteryCell(state: PowerState?) {
 
 private const val WAVE_STEPS = 32
 
-/** The clock of the badge without a charger: calm waves, about 60 frames per second. */
+/** The clock of the badge without a charger: calm waves. */
 private const val CALM_SPEED = 0.5f
-private const val CALM_FRAME_NANOS = 15_000_000L
+/** About 60 frames per second: the page shows the power draw itself. */
+private const val FRAME_NANOS = 15_000_000L
 
 /** Red when nearly empty, over orange and yellow to green. */
 private val CHARGE_COLORS = listOf(
@@ -263,7 +264,7 @@ private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var last = withFrameNanos { it }
             while (true) withFrameNanos { now ->
-                if (charging || now - last >= CALM_FRAME_NANOS) {
+                if (now - last >= FRAME_NANOS) {
                     // A pause of the frames does not make the waves jump.
                     val step = min(now - last, 100_000_000L)
                     clock.longValue += if (charging) step else (step * CALM_SPEED).toLong()
