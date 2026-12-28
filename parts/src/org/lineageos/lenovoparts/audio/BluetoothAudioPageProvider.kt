@@ -13,8 +13,8 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,12 +42,11 @@ import org.lineageos.lenovoparts.ui.Fact
 import org.lineageos.lenovoparts.ui.Facts
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Hint
-import org.lineageos.lenovoparts.ui.LevelBar
 import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.PickItem
-import org.lineageos.lenovoparts.ui.RadioItem
 import org.lineageos.lenovoparts.ui.SectionBadge
+import org.lineageos.lenovoparts.ui.Segmented
 import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.Units
 import org.lineageos.lenovoparts.ui.WavyShape
@@ -72,12 +71,14 @@ private val CODEC_ORDER = listOf(
 private const val AUTO_ID = -1
 /** LDAC quality in the order of the bitrate; the default and adaptive have none. */
 private val LDAC_VALUES = listOf(-1L, 1002L, 1001L, 1000L, 1003L)
-/** The sample rates of a profile; the first is automatic. */
-private val PROFILE_RATES = listOf(BluetoothProfiles.RATE_AUTO,
+/** The sample rates that can be fixed in a profile. */
+private val PROFILE_RATES = listOf(
     BluetoothCodecConfig.SAMPLE_RATE_44100, BluetoothCodecConfig.SAMPLE_RATE_48000,
     BluetoothCodecConfig.SAMPLE_RATE_88200, BluetoothCodecConfig.SAMPLE_RATE_96000)
 private val XQ_RATES = listOf("452", "512", "552", "617")
 private const val XQ_DEFAULT = 2
+/** The button after the automatic rate. */
+private const val RATE_BY_TRACK = 1
 
 @Composable
 private fun BluetoothAudioPage() {
@@ -103,48 +104,8 @@ private fun BluetoothAudioPage() {
             }
         }
 
-        if (connected) CodecSettings(s!!, profile!!)
-        RateMatching()
-
-        Group(stringResource(R.string.bt_sbc_category)) {
-            SwitchItem(
-                title = stringResource(R.string.sbc_xq_title),
-                summary = stringResource(R.string.sbc_xq_summary),
-                checked = profile?.sbcXq == true,
-                enabled = connected,
-            ) { on -> BluetoothAudioRepository.update(context) { it.sbcXq = on } }
-            PickItem(
-                title = stringResource(R.string.sbc_xq_bitrate_title),
-                labels = XQ_RATES,
-                selected = XQ_RATES.indexOf(profile?.sbcXqBitrate)
-                    .let { if (it < 0) XQ_DEFAULT else it },
-                enabled = connected && profile?.sbcXq == true,
-                detail = stringResource(R.string.sbc_xq_bitrate_detail, XQ_RATES[XQ_DEFAULT]),
-            ) { i -> BluetoothAudioRepository.update(context) { it.sbcXqBitrate = XQ_RATES[i] } }
-        }
-        Hint(stringResource(R.string.sbc_xq_hint))
-        if (connected) Hint(stringResource(R.string.bt_profile_hint, s!!.name ?: ""))
+        if (connected) Settings(s!!, profile!!)
     }
-}
-
-/** Follows the sample rate of the track; for all headphones. */
-@Composable
-private fun RateMatching() {
-    val context = LocalContext.current
-    var mode by remember { mutableIntStateOf(BluetoothRateController.getMode(context)) }
-    Group {
-        PickItem(
-            title = stringResource(R.string.bt_rate_match_title),
-            labels = listOf(stringResource(R.string.bt_rate_match_off),
-                stringResource(R.string.bt_rate_match_pause),
-                stringResource(R.string.bt_rate_match_now)),
-            selected = mode,
-        ) {
-            mode = it
-            BluetoothRateController.setMode(context, it)
-        }
-    }
-    Hint(stringResource(R.string.bt_rate_match_hint))
 }
 
 @Composable
@@ -181,56 +142,125 @@ private fun DeviceCell(s: BluetoothAudioState) {
     }
 }
 
+/** The codec, then only the settings that work with it. */
 @Composable
-private fun CodecSettings(s: BluetoothAudioState, profile: BluetoothProfiles.Profile) {
+private fun Settings(s: BluetoothAudioState, profile: BluetoothProfiles.Profile) {
     val context = LocalContext.current
+    fun update(change: (BluetoothProfiles.Profile) -> Unit) =
+        BluetoothAudioRepository.update(context, change)
+
     val codecs = s.selectable.sortedBy { CODEC_ORDER.indexOf(it.codecType) }
-    val selected = profile.codec.toIntOrNull() ?: AUTO_ID
-    fun select(id: Int) = BluetoothAudioRepository.update(context) {
-        it.codec = if (id == AUTO_ID) BluetoothProfiles.CODEC_AUTO else id.toString()
-    }
+    val ids = listOf(AUTO_ID) + codecs.map { it.codecType }
+    val selected = profile.codec.toIntOrNull()?.takeIf { it in ids } ?: AUTO_ID
+    val auto = selected == AUTO_ID
+    val inUse = if (auto) s.codec?.codecType else selected
+    val capability = codecs.find { it.codecType == inUse }
+
     Group(stringResource(R.string.bt_codec_category)) {
-        RadioItem(stringResource(R.string.bt_codec_auto), selected == AUTO_ID,
-            stringResource(R.string.bt_codec_auto_detail)) { select(AUTO_ID) }
-        for (codec in codecs) {
-            RadioItem(codecName(codec.codecType), selected == codec.codecType,
-                codecSummary(context, s, codec), end = {
-                    topKbps(s, codec.codecType)?.let {
-                        LevelBar(it / 990f, colorResource(R.color.section_bt_audio),
-                            Modifier.width(72.dp))
-                    }
-                }) { select(codec.codecType) }
+        Cell {
+            Segmented(
+                labels = ids.map {
+                    if (it == AUTO_ID) stringResource(R.string.bt_auto) else codecName(it)
+                },
+                selected = ids.indexOf(selected),
+            ) { i ->
+                update {
+                    it.codec = if (ids[i] == AUTO_ID) BluetoothProfiles.CODEC_AUTO
+                        else ids[i].toString()
+                }
+            }
+            if (capability != null) {
+                val summary = codecSummary(context, s, capability)
+                DetailText(if (auto) stringResource(R.string.bt_codec_auto_detail,
+                        codecName(capability.codecType) + " · " + summary) else summary,
+                    Modifier.padding(top = 10.dp))
+            }
         }
-        val codecInUse = if (selected != AUTO_ID) selected else s.codec?.codecType
-        val supported = codecs.find { it.codecType == codecInUse }?.sampleRate ?: 0
-        val rate = profile.sampleRate
-        PickItem(
-            title = stringResource(R.string.bt_sample_rate_title),
-            labels = PROFILE_RATES.map {
-                range(it, RATE_BITS, RATES_KHZ) ?: stringResource(R.string.bt_sample_rate_auto)
-            },
-            selected = PROFILE_RATES.indexOf(rate).coerceAtLeast(0),
-            // The profile keeps such a rate for another codec, this one plays at its default.
-            detail = range(rate, RATE_BITS, RATES_KHZ)?.takeIf { supported and rate == 0 }?.let {
-                stringResource(R.string.bt_sample_rate_unsupported,
-                    stringResource(R.string.unit_khz, it))
-            } ?: stringResource(R.string.unit_khz_name),
-        ) { i -> BluetoothAudioRepository.update(context) { it.sampleRate = PROFILE_RATES[i] } }
-        if (codecs.any { it.codecType == BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC }) {
-            PickItem(
+        when (inUse) {
+            BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC -> PickItem(
                 title = stringResource(R.string.ldac_quality_title),
                 labels = listOf(stringResource(R.string.bt_ldac_default), "330", "660", "990",
                     stringResource(R.string.bt_ldac_auto)),
-                selected = LDAC_VALUES.indexOf(profile.ldacQuality).coerceAtLeast(0),
+                // The stack takes a quality only together with the codec.
+                selected = if (auto) 0 else LDAC_VALUES.indexOf(profile.ldacQuality)
+                    .coerceAtLeast(0),
                 detail = stringResource(R.string.unit_kbps_name),
             ) { i ->
-                BluetoothAudioRepository.update(context) {
+                if (!auto || i > 0) update {
                     it.ldacQuality = LDAC_VALUES[i]
                     it.codec = BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC.toString()
                 }
             }
+            BluetoothCodecConfig.SOURCE_CODEC_TYPE_SBC -> PickItem(
+                title = stringResource(R.string.sbc_xq_title),
+                labels = listOf(stringResource(R.string.dolby_off)) + XQ_RATES,
+                selected = if (!profile.sbcXq) 0 else 1 + XQ_RATES.indexOf(profile.sbcXqBitrate)
+                    .let { if (it < 0) XQ_DEFAULT else it },
+                detail = stringResource(R.string.sbc_xq_bitrate_detail, XQ_RATES[XQ_DEFAULT]),
+            ) { i ->
+                update {
+                    it.sbcXq = i > 0
+                    if (i > 0) it.sbcXqBitrate = XQ_RATES[i - 1]
+                }
+            }
         }
     }
+
+    var matching by remember { mutableIntStateOf(BluetoothRateController.getMode(context)) }
+    val rates = PROFILE_RATES.filter { (capability?.sampleRate ?: 0) and it != 0 }
+    // A rate kept for another codec: this one plays at its default.
+    val unsupported = profile.sampleRate != BluetoothProfiles.RATE_AUTO &&
+        profile.sampleRate !in rates
+    val byTrack = profile.sampleRate == BluetoothProfiles.RATE_AUTO &&
+        matching != BluetoothRateController.MODE_OFF
+    if (capability != null) Group {
+        if (rates.size < 2) {
+            Cell {
+                DetailText(stringResource(R.string.bt_rate_only, stringResource(R.string.unit_khz,
+                    range(capability.sampleRate, RATE_BITS, RATES_KHZ) ?: NO_VALUE)))
+            }
+            return@Group
+        }
+        fun match(mode: Int) {
+            matching = mode
+            BluetoothRateController.setMode(context, mode)
+        }
+        PickItem(
+            title = stringResource(R.string.bt_sample_rate_title),
+            labels = listOf(stringResource(R.string.bt_auto),
+                stringResource(R.string.bt_rate_track)) +
+                rates.map { range(it, RATE_BITS, RATES_KHZ) ?: NO_VALUE },
+            selected = when {
+                byTrack -> RATE_BY_TRACK
+                unsupported || profile.sampleRate == BluetoothProfiles.RATE_AUTO -> 0
+                else -> 2 + rates.indexOf(profile.sampleRate)
+            },
+            detail = if (unsupported) stringResource(R.string.bt_sample_rate_unsupported,
+                stringResource(R.string.unit_khz,
+                    range(profile.sampleRate, RATE_BITS, RATES_KHZ) ?: NO_VALUE))
+                else stringResource(R.string.unit_khz_name),
+        ) { i ->
+            val rate = if (i > RATE_BY_TRACK) rates[i - 2] else BluetoothProfiles.RATE_AUTO
+            if (rate != profile.sampleRate) update { it.sampleRate = rate }
+            // With a fixed rate the matching goes on for the mixer alone.
+            val off = matching == BluetoothRateController.MODE_OFF
+            if (i == 0 && !off) match(BluetoothRateController.MODE_OFF)
+            if (i == RATE_BY_TRACK && off) match(BluetoothRateController.MODE_PAUSE)
+        }
+        if (byTrack) {
+            SwitchItem(
+                title = stringResource(R.string.bt_rate_now_title),
+                summary = stringResource(R.string.bt_rate_now_summary),
+                checked = matching == BluetoothRateController.MODE_NOW,
+            ) { on ->
+                match(if (on) BluetoothRateController.MODE_NOW
+                    else BluetoothRateController.MODE_PAUSE)
+            }
+        }
+    }
+    val kept = stringResource(R.string.bt_profile_hint, s.name ?: "")
+    Hint(if (byTrack && rates.size > 1) kept + " " + stringResource(R.string.bt_rate_track_hint)
+        else kept)
 }
 
 /** What the headphones support with [c]: rates, depths and the highest bitrate. */
@@ -245,18 +275,6 @@ private fun codecSummary(context: Context, s: BluetoothAudioState, c: BluetoothC
     }
     peerRate(context, s, c.codecType)?.let { parts += it }
     return parts.joinToString(" · ")
-}
-
-/** The same as a number, to compare the codecs by a bar. */
-private fun topKbps(s: BluetoothAudioState, type: Int): Long? = when (type) {
-    BluetoothCodecConfig.SOURCE_CODEC_TYPE_SBC ->
-        if (s.peerSbcBitpool > 0) sbcKbps(minOf(s.peerSbcBitpool, 53), false) else null
-    BluetoothCodecConfig.SOURCE_CODEC_TYPE_AAC ->
-        if (s.peerAacBitrateBps > 0) s.peerAacBitrateBps / 1000 else null
-    BluetoothCodecConfig.SOURCE_CODEC_TYPE_LDAC -> 990
-    BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX -> 384
-    BluetoothCodecConfig.SOURCE_CODEC_TYPE_APTX_HD -> 576
-    else -> null
 }
 
 /** The highest bitrate the headphones accept for a codec, if known. */
