@@ -216,7 +216,8 @@ private fun RailItem(section: Section, selected: Boolean, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        SectionBadge(section.icon, section.color, section.shape, selected = selected)
+        SectionBadge(section.icon, section.color, section.shape, selected = selected,
+            live = section.liveIcon)
         Text(stringResource(section.tab), Modifier.padding(top = 4.dp),
             style = partsText(13, if (selected) 700 else 500),
             color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,

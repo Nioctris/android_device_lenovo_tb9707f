@@ -33,8 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -213,7 +218,16 @@ private fun chargeColor(level: Float): Color {
     return lerp(low, high, (level - from) / (to - from))
 }
 
-/** A round gauge filled up to the charge, with waves that run faster while charging. */
+/** Bubbles of the charging badge: place across, size in dp, head start. */
+private val BUBBLES = listOf(
+    Triple(0.24f, 1.8f, 0.1f), Triple(0.38f, 2.6f, 0.62f), Triple(0.55f, 1.6f, 0.34f),
+    Triple(0.66f, 2.4f, 0.86f), Triple(0.79f, 1.8f, 0.5f),
+)
+
+/**
+ * A round gauge filled up to the charge. While charging the waves run faster,
+ * bubbles rise and a light runs around the rim.
+ */
 @Composable
 private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
     val level by animateFloatAsState(stats.capacity / 100f, label = "charge")
@@ -221,7 +235,8 @@ private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
     val surface = MaterialTheme.colorScheme.surfaceBright
     val empty = lerp(surface, color, 0.35f)
     val back = lerp(surface, color, 0.65f)
-    val period = if (stats.status == "Charging") 1800 else 4000
+    val charging = stats.status == "Charging" && ValueAnimator.areAnimatorsEnabled()
+    val period = if (charging) 1800 else 4000
     // Read only while drawing: a frame of the waves composes nothing anew. 30 frames per
     // second and none in the background, because this page shows the power draw itself.
     val phase = remember { mutableFloatStateOf(0f) }
@@ -236,6 +251,11 @@ private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
         }
     }
     val path = remember { Path() }
+    // The head of the light is at the end of the turn, its tail fades out behind it.
+    val light = remember {
+        Brush.sweepGradient(0f to Color.Transparent, 0.45f to Color.Transparent,
+            1f to Color.White)
+    }
     Box(modifier.size(64.dp).clip(CircleShape).drawBehind {
         drawRect(empty)
         val y = size.height * (1 - level)
@@ -254,6 +274,18 @@ private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
         }
         wave(0.4f - phase.floatValue, back)
         wave(phase.floatValue, color)
+        if (!charging) return@drawBehind
+        for ((x, radius, start) in BUBBLES) {
+            // From the bottom to the surface, fading at both ends.
+            val way = (phase.floatValue + start) % 1f
+            drawCircle(Color.White.copy(alpha = 0.6f * sin(PI * way).toFloat()), radius.dp.toPx(),
+                Offset(x * size.width, size.height - way * (size.height - y)))
+        }
+        val rim = 3.5.dp.toPx()
+        rotate(360 * phase.floatValue - 90) {
+            drawArc(light, 0f, 360f, false, Offset(rim / 2, rim / 2),
+                Size(size.width - rim, size.height - rim), style = Stroke(rim))
+        }
     }, contentAlignment = Alignment.Center) {
         Icon(painterResource(R.drawable.ic_bypass_charging), contentDescription = null,
             modifier = Modifier.size(32.dp), tint = colorResource(R.color.section_ink))

@@ -68,7 +68,8 @@ private fun SectionRow(section: Section, selected: Boolean, onClick: () -> Unit)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SectionBadge(section.icon, section.color, section.shape, selected = selected)
+        SectionBadge(section.icon, section.color, section.shape, selected = selected,
+            live = section.liveIcon)
         Column(Modifier.padding(start = 12.dp)) {
             TitleText(stringResource(section.title))
             DetailText(stringResource(section.summary))
