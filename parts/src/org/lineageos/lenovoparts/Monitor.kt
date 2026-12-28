@@ -14,7 +14,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.lineageos.lenovoparts.charging.PowerStats
 import org.lineageos.lenovoparts.perf.PerfStats
 import org.lineageos.lenovoparts.ui.Series
@@ -28,6 +30,8 @@ import org.lineageos.lenovoparts.ui.Series
 object Monitor {
     const val PERIOD_MS = 500L
     const val WINDOW_MS = 10 * 60 * 1000L
+    /** A shorter time between two samples gives no useful CPU load. */
+    private const val MIN_PERIOD_MS = 100L
     private const val CAPACITY = (WINDOW_MS / PERIOD_MS).toInt() + 16
 
     class Reading(
@@ -48,6 +52,19 @@ object Monitor {
     /** The newest full reading while observed; a new value means the series have grown. */
     val latest: StateFlow<Reading?> = _latest.asStateFlow()
 
+    /** The last full reading, also when nobody observes any more. */
+    @Volatile private var lastFull: Reading? = null
+    /** Time of the newest sample in the series. */
+    @Volatile private var newest = 0L
+
+    /**
+     * What a page can show until its first own reading: the series are up to date,
+     * the rest is from the last full reading. Null if there was none yet.
+     */
+    fun current(): Reading? = lastFull?.let {
+        Reading(newest, it.power, it.perf, it.cpuLoad, it.ramLoad)
+    }
+
     private var started = false
 
     @Synchronized
@@ -57,13 +74,18 @@ object Monitor {
         val sampler = PerfStats.Sampler(context.applicationContext)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             while (true) {
-                sample(sampler)
-                delay(PERIOD_MS)
+                if (sample(sampler)) delay(PERIOD_MS)
+                // A page that opens meanwhile gets its full reading at once.
+                else withTimeoutOrNull(PERIOD_MS) {
+                    delay(MIN_PERIOD_MS)
+                    _latest.subscriptionCount.first { it > 0 }
+                }
             }
         }
     }
 
-    private fun sample(sampler: PerfStats.Sampler) {
+    /** Takes one sample; returns whether it was a full reading. */
+    private fun sample(sampler: PerfStats.Sampler): Boolean {
         val time = SystemClock.elapsedRealtime()
         // Full readings only while a page shows them; the charts alone need
         // just a handful of nodes.
@@ -93,6 +115,10 @@ object Monitor {
         ram.add(time, if (ramLoad >= 0) ramLoad else ram.last() ?: 0f)
         // Without a page, drop the last reading so the next one to subscribe
         // waits for a full reading instead of getting a stale one.
-        _latest.value = if (p != null) Reading(time, p, s, cpuLoad, ramLoad) else null
+        val reading = if (p != null) Reading(time, p, s, cpuLoad, ramLoad) else null
+        if (reading != null) lastFull = reading
+        _latest.value = reading
+        newest = time
+        return full
     }
 }

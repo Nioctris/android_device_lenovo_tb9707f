@@ -54,7 +54,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
@@ -93,7 +92,7 @@ object PowerPageProvider : SettingsPageProvider {
 @Composable
 private fun PowerPage() {
     val context = LocalContext.current
-    val state by PowerRepository.state(context).collectAsStateWithLifecycle()
+    val state by PowerRepository.state(context)
     var askHigh by remember { mutableStateOf(false) }
 
     PartsScaffold(stringResource(R.string.charging_title)) {
