@@ -15,6 +15,7 @@ import android.os.Looper
 import android.provider.OpenableColumns
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -40,12 +41,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +68,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.android.settingslib.spa.framework.compose.LocalNavController
+import com.android.settingslib.spa.framework.compose.NavControllerWrapper
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
@@ -89,6 +94,31 @@ import org.lineageos.lenovoparts.ui.snowDrift
 private const val TAG = "HeadphonesScreen"
 /** More than any GraphicEQ.txt has. */
 private const val MAX_FILE_SIZE = 256 * 1024
+
+/** The correction of each pair of headphones, and the list of models to choose one from. */
+@Composable
+fun HeadphonesPages(onClose: () -> Unit) {
+    // The key of the headphones that get a model; null on the main page.
+    var choosing by rememberSaveable { mutableStateOf<String?>(null) }
+    // The headphones on the main page; null for the connected ones.
+    var shown by rememberSaveable { mutableStateOf<String?>(null) }
+    val nav = object : NavControllerWrapper {
+        override fun navigate(route: String, popUpCurrent: Boolean) {}
+
+        override fun navigateBack() {
+            if (choosing != null) choosing = null else onClose()
+        }
+    }
+    BackHandler(enabled = choosing != null) { choosing = null }
+    CompositionLocalProvider(LocalNavController provides nav) {
+        val key = choosing
+        if (key == null) {
+            HeadphonesScreen(shown, onShow = { shown = it }, onChoose = { choosing = it })
+        } else {
+            ModelScreen(key, onDone = { choosing = null })
+        }
+    }
+}
 
 /** The headphones with the key [shown], or the connected ones, and all others under them. */
 @Composable

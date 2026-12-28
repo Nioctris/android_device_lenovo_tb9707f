@@ -61,7 +61,6 @@ import kotlin.math.abs
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.dolby.geq.EqualizerActivity
 import org.lineageos.lenovoparts.dolby.headphones.HeadphoneCurve
-import org.lineageos.lenovoparts.dolby.headphones.HeadphonesActivity
 import org.lineageos.lenovoparts.dolby.headphones.MiniCurve
 import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.ClickItem
@@ -144,7 +143,8 @@ private fun DolbySettings() {
     var state by remember { mutableStateOf(read(controller)) }
     val refresh = { state = read(controller) }
     val openHeadphones = {
-        context.startActivity(Intent(context, HeadphonesActivity::class.java))
+        context.startActivity(Intent(context, EqualizerActivity::class.java)
+            .putExtra(EqualizerActivity.EXTRA_HEADPHONES, true))
     }
 
     // Headphone-only options follow the current media output.
