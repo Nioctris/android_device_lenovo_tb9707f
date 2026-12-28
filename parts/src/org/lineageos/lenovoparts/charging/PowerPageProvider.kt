@@ -9,6 +9,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.os.Bundle
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,22 +25,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -57,8 +61,8 @@ import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.min
 import kotlin.math.sin
-import kotlinx.coroutines.delay
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AreaChart
 import org.lineageos.lenovoparts.ui.Cell
@@ -198,8 +202,11 @@ private fun BatteryCell(state: PowerState?) {
     }
 }
 
-private const val WAVE_STEPS = 24
-private const val WAVE_FRAME_MS = 33L
+private const val WAVE_STEPS = 32
+
+/** The clock of the badge without a charger: calm waves, about 60 frames per second. */
+private const val CALM_SPEED = 0.5f
+private const val CALM_FRAME_NANOS = 15_000_000L
 
 /** Red when nearly empty, over orange and yellow to green. */
 private val CHARGE_COLORS = listOf(
@@ -218,77 +225,122 @@ private fun chargeColor(level: Float): Color {
     return lerp(low, high, (level - from) / (to - from))
 }
 
-/** Bubbles of the charging badge: place across, size in dp, head start. */
+/** A bubble of the charging badge: place across from the center, dp, head start, seconds. */
+private class Bubble(val x: Float, val radius: Float, val start: Float, val period: Float)
+
 private val BUBBLES = listOf(
-    Triple(0.24f, 1.8f, 0.1f), Triple(0.38f, 2.6f, 0.62f), Triple(0.55f, 1.6f, 0.34f),
-    Triple(0.66f, 2.4f, 0.86f), Triple(0.79f, 1.8f, 0.5f),
+    Bubble(-0.52f, 1.3f, 0.1f, 2.6f), Bubble(-0.3f, 2f, 0.55f, 3.1f),
+    Bubble(-0.08f, 1.2f, 0.3f, 2.3f), Bubble(0.2f, 1.7f, 0.8f, 2.9f),
+    Bubble(0.42f, 1.3f, 0.45f, 2.5f), Bubble(0.6f, 1f, 0f, 3.3f),
 )
 
+/** Head starts of the two rings that spread around the charging badge. */
+private val RINGS = listOf(0f, 0.5f)
+
+private fun wave(turn: Float) = sin(2 * PI * turn).toFloat()
+
 /**
- * A round gauge filled up to the charge. While charging the waves run faster,
- * bubbles rise and a light runs around the rim.
+ * A round gauge filled up to the charge. While charging rings spread around it, bubbles
+ * rise and a light goes up through the liquid.
  */
 @Composable
 private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
     val level by animateFloatAsState(stats.capacity / 100f, label = "charge")
     val color = chargeColor(level)
     val surface = MaterialTheme.colorScheme.surfaceBright
-    val empty = lerp(surface, color, 0.35f)
+    val empty = lerp(surface, color, 0.32f)
     val back = lerp(surface, color, 0.65f)
-    val charging = stats.status == "Charging" && ValueAnimator.areAnimatorsEnabled()
-    val period = if (charging) 1800 else 4000
-    // Read only while drawing: a frame of the waves composes nothing anew. 30 frames per
-    // second and none in the background, because this page shows the power draw itself.
-    val phase = remember { mutableFloatStateOf(0f) }
+    val ring = if (surface.luminance() > 0.5f) lerp(color, Color.Black, 0.12f)
+        else lerp(color, Color.White, 0.45f)
+    val moving = ValueAnimator.areAnimatorsEnabled()
+    val charging = stats.status == "Charging" && moving
+    // Fades the charging part in and out with the charger.
+    val pulse = animateFloatAsState(if (charging) 1f else 0f, tween(600), label = "pulse")
+    // Read only while drawing: a frame composes nothing anew. None in the background.
+    val clock = remember { mutableLongStateOf(0L) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, period) {
-        if (!ValueAnimator.areAnimatorsEnabled()) return@LaunchedEffect
+    if (moving) LaunchedEffect(lifecycle, charging) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (true) {
-                delay(WAVE_FRAME_MS)
-                phase.floatValue = (phase.floatValue + WAVE_FRAME_MS.toFloat() / period) % 1f
+            var last = withFrameNanos { it }
+            while (true) withFrameNanos { now ->
+                if (charging || now - last >= CALM_FRAME_NANOS) {
+                    // A pause of the frames does not make the waves jump.
+                    val step = min(now - last, 100_000_000L)
+                    clock.longValue += if (charging) step else (step * CALM_SPEED).toLong()
+                    last = now
+                }
             }
         }
     }
-    val path = remember { Path() }
-    // The head of the light is at the end of the turn, its tail fades out behind it.
-    val light = remember {
-        Brush.sweepGradient(0f to Color.Transparent, 0.45f to Color.Transparent,
-            1f to Color.White)
-    }
-    Box(modifier.size(64.dp).clip(CircleShape).drawBehind {
-        drawRect(empty)
-        val y = size.height * (1 - level)
-        val height = if (level < 1f) 3.dp.toPx() else 0f
-        // Two waves as wide as the badge; whole turns only, so that the loop has no seam.
-        fun wave(turn: Float, color: Color) {
-            path.rewind()
-            path.moveTo(0f, size.height)
-            for (i in 0..WAVE_STEPS) {
-                val f = i / WAVE_STEPS.toFloat()
-                path.lineTo(f * size.width, y + height * sin(2 * PI * (f + turn)).toFloat())
+    val liquid = remember { Path() }
+    val disc = remember { Path() }
+    Box(modifier.size(64.dp).drawWithCache {
+        val center = Offset(size.width / 2, size.height / 2)
+        val radius = size.width / 2 - 2.dp.toPx()
+        val bottom = center.y + radius
+        val depth = 2 * radius * level
+        disc.rewind()
+        disc.addOval(Rect(center, radius))
+        val depthLight = Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), bottom - depth, bottom)
+        val band = 10.dp.toPx()
+        val bandLight = Brush.verticalGradient(
+            listOf(Color.Transparent, Color.White.copy(alpha = 0.38f), Color.Transparent),
+            0f, 2 * band)
+        onDrawBehind {
+            val shown = pulse.value
+            // Part of the current turn of something that takes so many seconds.
+            fun turn(seconds: Float, start: Float = 0f): Float {
+                val nanos = (seconds * 1e9f).toLong()
+                return ((clock.longValue % nanos).toFloat() / nanos + start) % 1f
             }
-            path.lineTo(size.width, size.height)
-            path.close()
-            drawPath(path, color)
-        }
-        wave(0.4f - phase.floatValue, back)
-        wave(phase.floatValue, color)
-        if (!charging) return@drawBehind
-        for ((x, radius, start) in BUBBLES) {
-            // From the bottom to the surface, fading at both ends.
-            val way = (phase.floatValue + start) % 1f
-            drawCircle(Color.White.copy(alpha = 0.6f * sin(PI * way).toFloat()), radius.dp.toPx(),
-                Offset(x * size.width, size.height - way * (size.height - y)))
-        }
-        val rim = 3.5.dp.toPx()
-        rotate(360 * phase.floatValue - 90) {
-            drawArc(light, 0f, 360f, false, Offset(rim / 2, rim / 2),
-                Size(size.width - rim, size.height - rim), style = Stroke(rim))
+            if (shown > 0f) for (start in RINGS) {
+                val way = turn(2.4f, start)
+                val spread = 1 - (1 - way) * (1 - way)
+                drawCircle(ring.copy(alpha = 0.55f * shown * (1 - way) * min(1f, way * 8)),
+                    radius + spread * 9.dp.toPx(), center,
+                    style = Stroke((2.6f - 1.8f * way).dp.toPx()))
+            }
+            fun fill(turn: Float, height: Float, color: Color) {
+                liquid.rewind()
+                liquid.moveTo(center.x - radius, bottom)
+                for (i in 0..WAVE_STEPS) {
+                    val f = i / WAVE_STEPS.toFloat()
+                    liquid.lineTo(center.x - radius + 2 * radius * f,
+                        bottom - depth + height * wave(f + turn))
+                }
+                liquid.lineTo(center.x + radius, bottom)
+                liquid.close()
+                drawPath(liquid, color)
+            }
+            clipPath(disc) {
+                drawRect(empty)
+                val height = if (level < 1f) 2.5.dp.toPx() else 0f
+                fill(0.4f - turn(2.7f), height, back)
+                fill(turn(2.1f), height, color)
+                clipPath(liquid) {
+                    drawRect(depthLight)
+                    if (shown > 0f) {
+                        val top = bottom - turn(2.4f) * (depth + 2 * band)
+                        translate(top = top) {
+                            drawRect(bandLight, size = Size(size.width, 2 * band), alpha = shown)
+                        }
+                    }
+                }
+                if (shown > 0f) for (bubble in BUBBLES) {
+                    // From the bottom to the surface, fading at both ends.
+                    val way = turn(bubble.period, bubble.start)
+                    val sway = 1.2.dp.toPx() * wave(turn(1.7f, bubble.start))
+                    drawCircle(
+                        Color.White.copy(alpha = 0.6f * shown * minOf(1f, way * 5, (1 - way) * 6)),
+                        bubble.radius.dp.toPx() * (0.7f + 0.5f * way),
+                        Offset(center.x + bubble.x * radius + sway, bottom - way * depth))
+                }
+            }
         }
     }, contentAlignment = Alignment.Center) {
         Icon(painterResource(R.drawable.ic_bypass_charging), contentDescription = null,
-            modifier = Modifier.size(32.dp), tint = colorResource(R.color.section_ink))
+            modifier = Modifier.size(28.dp), tint = colorResource(R.color.section_ink))
     }
 }
 
