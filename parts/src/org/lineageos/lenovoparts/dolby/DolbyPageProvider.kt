@@ -114,7 +114,9 @@ private fun read(c: DolbyController) = DolbyState(
     on = c.dsOn,
     profile = c.profile,
     preset = c.getPresetName(),
-    gains = c.getPreset().split(",").mapNotNull { it.toIntOrNull() },
+    // The effect has 20 bands, the equalizer sets every other one of them.
+    gains = c.getPreset().split(",").mapNotNull { it.toIntOrNull() }
+        .filterIndexed { i, _ -> i % 2 == 0 },
     ieq = c.getIeqPreset(),
     spkVirt = c.getSpeakerVirtEnabled(),
     hpVirt = c.getHeadphoneVirtEnabled(),
