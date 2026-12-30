@@ -263,6 +263,8 @@ fun PickItem(
 private val CHECK_SIZE = 18.dp
 private val CHECK_GAP = 5.dp
 private val SEGMENT_PADDING = 8.dp
+/** At the sides of a label with its icon above. */
+private val TIGHT_PADDING = 5.dp
 
 /**
  * Connected buttons, [columns] in a row. Labels are never cut: if they do not
@@ -295,6 +297,33 @@ fun Segmented(
                 it.sum() + GAP.value * (it.size - 1) > maxWidth.value }) {
             perRow = if (perRow <= 3) 1 else (perRow + 1) / 2
         }
+        if (icons != null && perRow < columns && columns == labels.size) {
+            // Icons over the labels still fit in one row where icons beside them do not.
+            for (size in intArrayOf(15, 14, 13)) {
+                val small = partsText(size, 500)
+                val widths = labels.map {
+                    with(density) { ceil(measurer.measure(it, small).size.width.toDp().value) } +
+                        2 * TIGHT_PADDING.value
+                }
+                val gaps = GAP.value * (labels.size - 1)
+                if (widths.sum() + gaps > maxWidth.value) continue
+                val even = widths.max() * labels.size + gaps <= maxWidth.value
+                Row(
+                    Modifier.selectableGroup().fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(GAP),
+                ) {
+                    for (i in labels.indices) {
+                        Segment(labels[i], icons[i], i == selected, enabled, small, container,
+                            first = i == 0, last = i == labels.lastIndex,
+                            Modifier.weight(if (even) 1f else widths[i])
+                                .heightIn(min = height + 8.dp).fillMaxHeight(),
+                            stacked = true,
+                        ) { onSelect(i) }
+                    }
+                }
+                return@BoxWithConstraints
+            }
+        }
         val equal = needed.max() * perRow + GAP.value * (perRow - 1) <= maxWidth.value
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (row in labels.indices.chunked(perRow)) {
@@ -326,6 +355,8 @@ private fun Segment(
     first: Boolean,
     last: Boolean,
     modifier: Modifier,
+    /** The icon above the label. */
+    stacked: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -333,13 +364,23 @@ private fun Segment(
     val start by animateDpAsState(if (selected || first) 24.dp else 6.dp, label = "start")
     val end by animateDpAsState(if (selected || last) 24.dp else 6.dp, label = "end")
     val content = if (selected) colors.onPrimary else colors.onSurface
+    val button = modifier
+        .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end,
+            bottomEnd = end))
+        .background(fill)
+        .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    if (stacked && icon != null) {
+        Column(button, verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(painterResource(icon), contentDescription = null,
+                modifier = Modifier.size(22.dp), tint = content)
+            Text(label, Modifier.padding(top = 2.dp), style = style, color = content,
+                maxLines = 1)
+        }
+        return
+    }
     Row(
-        modifier
-            .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end,
-                bottomEnd = end))
-            .background(fill)
-            .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = SEGMENT_PADDING),
+        button.padding(horizontal = SEGMENT_PADDING),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -405,7 +446,13 @@ fun Facts(facts: List<Fact>) {
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(GAP),
                 ) {
-                    for (fact in row) {
+                    val last = row.singleOrNull()
+                    if (last != null && columns == 2 && last.reading == null &&
+                            last.detailReading == null &&
+                            this@BoxWithConstraints.maxWidth / LocalDensity.current.fontScale >=
+                            300.dp) {
+                        WideFact(last, Modifier.weight(1f))
+                    } else for (fact in row) {
                         Cell(Modifier.weight(1f).fillMaxHeight()
                             .semantics(mergeDescendants = true) {}, vertical = 12.dp) {
                             Text(fact.label, style = partsText(14), maxLines = 1,
@@ -433,6 +480,30 @@ fun Facts(facts: List<Fact>) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** A fact with a row to itself: the detail, or the value without one, goes to the right. */
+@Composable
+private fun WideFact(fact: Fact, modifier: Modifier) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    val value = @Composable {
+        Text(fact.value, style = partsText(20, 500), color = MaterialTheme.colorScheme.onSurface)
+    }
+    Cell(modifier.semantics(mergeDescendants = true) {}, vertical = 12.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(fact.label, style = partsText(14), color = quiet)
+                if (fact.detail != null) value()
+            }
+            if (fact.detail == null) value()
+            else Text(fact.detail, style = partsText(13), color = quiet, textAlign = TextAlign.End)
+        }
+        if (fact.level != null) {
+            LevelBar(fact.level, colorResource(fact.color),
+                Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 2.dp))
         }
     }
 }
