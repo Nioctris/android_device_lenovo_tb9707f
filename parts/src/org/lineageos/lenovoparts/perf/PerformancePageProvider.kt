@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,6 +30,7 @@ import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Fact
 import org.lineageos.lenovoparts.ui.Facts
+import org.lineageos.lenovoparts.ui.FitWidth
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Hint
 import org.lineageos.lenovoparts.ui.NO_VALUE
@@ -101,21 +101,19 @@ private fun LoadCell(
 ) {
     val samples = history ?: Samples.EMPTY
     Cell {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        FitWidth(360.dp) { roomy -> Row(verticalAlignment = Alignment.CenterVertically) {
             val summary = if (samples.size == 0) null else stringResource(
                 R.string.load_average_peak, samples.values.average().roundToInt(),
                 samples.values.max().roundToInt())
-            // A large font leaves no room for the summary beside the title.
-            val stacked = LocalDensity.current.fontScale >= 1.4f
             Column(Modifier.weight(1f)) {
                 TitleText(label)
-                if (stacked && summary != null) DetailText(summary)
+                if (!roomy && summary != null) DetailText(summary)
             }
-            if (!stacked && summary != null) DetailText(summary, Modifier.padding(end = 14.dp))
+            if (roomy && summary != null) DetailText(summary, Modifier.padding(end = 14.dp))
             val last = samples.lastOrNull()
             if (last == null) Text(NO_VALUE, style = partsText(20, 600), color = color)
             else ReadingText(Reading(last) { "${it.roundToInt()}%" }, partsText(20, 600), color)
-        }
+        } }
         AreaChart(
             samples = samples, now = now, min = 0f, max = 100f, color = color,
             gridLines = if (flat) listOf(100f to "100%", 0f to "0%")

@@ -383,6 +383,17 @@ fun LevelBar(level: Float, color: Color, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Tells [content] whether it has [width] to itself, as wide as text of the normal size
+ * needs: a small window and a large font both leave less.
+ */
+@Composable
+fun FitWidth(width: Dp, content: @Composable (fits: Boolean) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        content(maxWidth / LocalDensity.current.fontScale >= width)
+    }
+}
+
 /** Read-only values in cells of a [Group], three in a row where they fit. */
 @Composable
 fun Facts(facts: List<Fact>) {
