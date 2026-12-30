@@ -68,6 +68,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
 import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
@@ -187,69 +188,123 @@ private fun BatteryCell(state: PowerState?) {
     val charge = colorResource(R.color.graph_charge)
     val discharge = colorResource(R.color.graph_discharge)
     Cell(vertical = 16.dp) {
-        FitWidth(480.dp) { roomy ->
-            Row(verticalAlignment = if (roomy) Alignment.Bottom else Alignment.CenterVertically) {
-                if (stats != null) {
-                    ChargeBadge(stats,
-                        Modifier.padding(end = 16.dp).align(Alignment.CenterVertically))
-                }
-                val charged: @Composable () -> Unit = {
-                    Text(if (stats != null) "${stats.capacity}%" else NO_VALUE,
-                        style = partsText(if (roomy) 52 else 40, 500),
-                        color = MaterialTheme.colorScheme.onSurface)
-                }
-                if (stats == null || roomy) charged()
-                if (stats != null) {
-                    Column(Modifier.weight(1f)
-                        .padding(start = if (roomy) 16.dp else 0.dp,
-                            bottom = if (roomy) 7.dp else 0.dp)) {
-                        // The status goes under the charge where there is no room beside it.
-                        if (!roomy) charged()
-                        TitleText(stringResource(statusText(stats)))
-                        modeText(stats)?.let { DetailText(stringResource(it)) }
-                        DetailText(listOfNotNull(Units.celsius(context, stats.batteryTemp / 10f),
-                            healthText(stats)?.let { stringResource(it) }).joinToString(" · "))
-                        state?.minutesLeft?.let {
-                            DetailText(stringResource(R.string.power_time_left,
-                                BatteryLife.text(context, it)))
-                        }
-                        if (!roomy) BatteryPower(stats)
-                    }
-                    if (roomy) {
-                        Column(Modifier.padding(start = 12.dp, bottom = 7.dp),
-                            horizontalAlignment = Alignment.End) { BatteryPower(stats) }
-                    }
-                }
+        FitWidth(480.dp) { roomy -> Column {
+            when {
+                roomy || stats == null -> RoomyHeader(state)
+                // Too narrow for two columns, or a large font.
+                else -> FitWidth(300.dp) { beside -> CompactHeader(state, stats, beside) }
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        var window by rememberSaveable { mutableIntStateOf(0) }
-        val long = window > 0
-        val since = (state?.now ?: 0L) - WINDOWS_MIN[window] * 60_000L
-        val history = (if (long) state?.longHistory?.since(since) else state?.history)
-            ?: Samples.EMPTY
-        val max = ceil(maxOf(5f, history.values.maxOrNull() ?: 0f) / 5f) * 5f
-        val min = floor(minOf(-5f, history.values.minOrNull() ?: 0f) / 5f) * 5f
-        fun mark(watts: Float) = context.getString(R.string.unit_w,
-            if (watts > 0) "+${watts.toInt()}" else "−${-watts.toInt()}")
-        AreaChart(
-            samples = history, now = state?.now ?: 0L, min = min, max = max, base = 0f,
-            color = charge, negativeColor = discharge,
-            format = { Units.signedWatts(context, it.toDouble()) },
-            gridLines = listOf(max to mark(max), 0f to "0", min to mark(min)),
-            // As much as a portrait screen has to spare.
-            height = if (LocalConfiguration.current.screenHeightDp >= 900) 250.dp else 150.dp,
-            window = WINDOWS_MIN[window] * 60_000L,
-            period = if (long) Monitor.LONG_PERIOD_MS else Monitor.PERIOD_MS,
-        )
-        Spacer(Modifier.height(12.dp))
-        Segmented(
-            labels = WINDOWS_MIN.map { BatteryLife.text(context, it) },
-            selected = window,
-            height = 40.dp,
-        ) { window = it }
+            Spacer(Modifier.height(10.dp))
+            var window by rememberSaveable { mutableIntStateOf(0) }
+            val long = window > 0
+            val since = (state?.now ?: 0L) - WINDOWS_MIN[window] * 60_000L
+            val history = (if (long) state?.longHistory?.since(since) else state?.history)
+                ?: Samples.EMPTY
+            val highest = history.values.maxOrNull() ?: 0f
+            val lowest = history.values.minOrNull() ?: 0f
+            // In a small window a side of zero with nothing to show takes no room.
+            val onlyCharge = !roomy && lowest >= -QUIET_WATTS
+            val onlyDischarge = !roomy && !onlyCharge && highest <= QUIET_WATTS
+            val max = if (onlyDischarge) 0f else ceil(maxOf(5f, highest) / 5f) * 5f
+            val min = if (onlyCharge) 0f else floor(minOf(-5f, lowest) / 5f) * 5f
+            fun mark(watts: Float): String {
+                val size = Units.short(abs(watts).toDouble())
+                return context.getString(R.string.unit_w, if (watts > 0) "+$size" else "−$size")
+            }
+            AreaChart(
+                samples = history, now = state?.now ?: 0L, min = min, max = max, base = 0f,
+                color = charge, negativeColor = discharge,
+                format = { Units.signedWatts(context, it.toDouble()) },
+                gridLines = when {
+                    onlyCharge -> listOf(max to mark(max), max / 2 to mark(max / 2), 0f to "0")
+                    onlyDischarge -> listOf(0f to "0", min / 2 to mark(min / 2), min to mark(min))
+                    else -> listOf(max to mark(max), 0f to "0", min to mark(min))
+                },
+                // As much as a portrait screen has to spare.
+                height = when {
+                    !roomy -> 132.dp
+                    LocalConfiguration.current.screenHeightDp >= 900 -> 250.dp
+                    else -> 150.dp
+                },
+                window = WINDOWS_MIN[window] * 60_000L,
+                period = if (long) Monitor.LONG_PERIOD_MS else Monitor.PERIOD_MS,
+            )
+            Spacer(Modifier.height(12.dp))
+            Segmented(
+                labels = WINDOWS_MIN.map { BatteryLife.text(context, it) },
+                selected = window,
+                height = 40.dp,
+            ) { window = it }
+        } }
     }
 }
+
+/** The charge, the state beside it and the power at the end of the line. */
+@Composable
+private fun RoomyHeader(state: PowerState?) {
+    val stats = state?.stats
+    Row(verticalAlignment = Alignment.Bottom) {
+        if (stats != null) {
+            ChargeBadge(stats, Modifier.padding(end = 16.dp).align(Alignment.CenterVertically))
+        }
+        Text(if (stats != null) "${stats.capacity}%" else NO_VALUE,
+            style = partsText(52, 500), color = MaterialTheme.colorScheme.onSurface)
+        if (stats != null) {
+            Column(Modifier.weight(1f).padding(start = 16.dp, bottom = 7.dp)) {
+                TitleText(stringResource(statusText(stats)))
+                StateDetails(state)
+            }
+            Column(Modifier.padding(start = 12.dp, bottom = 7.dp),
+                horizontalAlignment = Alignment.End) { BatteryPower(stats) }
+        }
+    }
+}
+
+/** The state goes under the charge; the power stays [beside] it or goes under it too. */
+@Composable
+private fun CompactHeader(state: PowerState?, stats: PowerStats, beside: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ChargeBadge(stats, Modifier.padding(end = 16.dp))
+        val charged = @Composable { modifier: Modifier ->
+            Text("${stats.capacity}%", modifier, style = partsText(if (beside) 46 else 40, 500),
+                color = MaterialTheme.colorScheme.onSurface)
+        }
+        Column(Modifier.weight(1f)) {
+            if (beside) {
+                Row {
+                    charged(Modifier.weight(1f).alignByBaseline())
+                    PowerText(stats, 24, Modifier.alignByBaseline())
+                }
+                Row {
+                    TitleText(stringResource(statusText(stats)),
+                        Modifier.weight(1f).alignByBaseline())
+                    PowerDetail(stats, Modifier.padding(start = 8.dp).alignByBaseline())
+                }
+                StateDetails(state)
+            } else {
+                charged(Modifier)
+                TitleText(stringResource(statusText(stats)))
+                StateDetails(state)
+                BatteryPower(stats)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StateDetails(state: PowerState?) {
+    val context = LocalContext.current
+    val stats = state?.stats ?: return
+    modeText(stats)?.let { DetailText(stringResource(it)) }
+    DetailText(listOfNotNull(Units.celsius(context, stats.batteryTemp / 10f),
+        healthText(stats)?.let { stringResource(it) }).joinToString(" · "))
+    state.minutesLeft?.let {
+        DetailText(stringResource(R.string.power_time_left, BatteryLife.text(context, it)))
+    }
+}
+
+/** Less than this in either direction does not open a side of the chart of its own. */
+private const val QUIET_WATTS = 0.5f
 
 /** What the chart can show, in minutes: the first is every sample, the rest means. */
 private val WINDOWS_MIN = listOf(10, 60, 360)
@@ -399,16 +454,27 @@ private fun ChargeBadge(stats: PowerStats, modifier: Modifier) {
 
 @Composable
 private fun BatteryPower(stats: PowerStats) {
-    val context = LocalContext.current
+    PowerText(stats, 17)
+    PowerDetail(stats)
+}
+
+@Composable
+private fun PowerText(stats: PowerStats, size: Int, modifier: Modifier = Modifier) {
     val watts = stats.batteryWatts()
-    Text(Units.signedWatts(context, watts), style = partsText(17, 600),
+    Text(Units.signedWatts(LocalContext.current, watts), modifier, style = partsText(size, 600),
         color = when {
             watts.isNaN() -> MaterialTheme.colorScheme.onSurface
             watts < 0 -> colorResource(R.color.graph_discharge)
             else -> colorResource(R.color.graph_charge)
         })
+}
+
+@Composable
+private fun PowerDetail(stats: PowerStats, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     DetailText(stringResource(R.string.power_card_power_detail,
-        Units.signedAmps(context, stats.batteryUa), Units.volts(context, stats.batteryUv)))
+        Units.signedAmps(context, stats.batteryUa), Units.volts(context, stats.batteryUv)),
+        modifier)
 }
 
 private class AppFace(val label: String, val icon: ImageBitmap)

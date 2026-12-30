@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.common.SettingsPageProvider
@@ -150,15 +152,17 @@ private fun OverlaySettings() {
             checked = state.enabled,
         ) { StatsOverlay.setEnabled(context, it) }
         Cell {
-            val preview = @Composable {
-                OverlayPreview(state) { StatsOverlay.setCorner(context, it) }
+            val preview = @Composable { scale: Float ->
+                OverlayPreview(state, scale) { StatsOverlay.setCorner(context, it) }
             }
-            val settings = @Composable {
+            val position = @Composable {
                 TitleText(stringResource(R.string.overlay_corner_title))
                 Text(stringResource(CORNERS.first { it.first == state.corner }.second),
                     style = partsText(20, 500), color = accentText())
                 DetailText(stringResource(R.string.overlay_corner_hint),
                     Modifier.padding(top = 1.dp))
+            }
+            val transparency = @Composable {
                 TransparencySlider(state.transparency) {
                     StatsOverlay.setTransparency(context, it)
                 }
@@ -167,13 +171,27 @@ private fun OverlaySettings() {
                 if (maxWidth >= 420.dp) {
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        preview()
-                        Column(Modifier.weight(1f)) { settings() }
+                        preview(1f)
+                        Column(Modifier.weight(1f)) {
+                            position()
+                            transparency()
+                        }
                     }
                 } else {
+                    // A smaller tablet leaves room for the position beside it.
+                    val beside = maxWidth / LocalDensity.current.fontScale >= 300.dp
                     Column {
-                        preview()
-                        Column(Modifier.padding(top = 12.dp)) { settings() }
+                        if (beside) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                preview(0.76f)
+                                Column(Modifier.weight(1f)) { position() }
+                            }
+                        } else {
+                            preview(1f)
+                            Column(Modifier.padding(top = 12.dp)) { position() }
+                        }
+                        transparency()
                     }
                 }
             }
@@ -273,8 +291,17 @@ private fun Pick(title: String, labels: List<String>, selected: Int, onSelect: (
 
 /**
  * The tablet in small: which rows the overlay shows, in what colors and where.
- * A tap on a corner moves the overlay there.
+ * A tap on a corner moves the overlay there. [scale] makes the whole picture smaller.
  */
+@Composable
+private fun OverlayPreview(state: OverlayState, scale: Float, onCorner: (Int) -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides
+            Density(density.density * scale, density.fontScale)) {
+        OverlayPreview(state, onCorner)
+    }
+}
+
 @Composable
 private fun OverlayPreview(state: OverlayState, onCorner: (Int) -> Unit) {
     val rows = StatsOverlay.ROWS.filter { state.rows and it != 0 }
