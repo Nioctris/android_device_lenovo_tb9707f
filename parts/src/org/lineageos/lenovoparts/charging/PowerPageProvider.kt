@@ -7,13 +7,17 @@ package org.lineageos.lenovoparts.charging
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,9 +29,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -38,7 +46,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -47,11 +57,11 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -62,18 +72,23 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.lineageos.lenovoparts.Monitor
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.AreaChart
 import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.DetailText
 import org.lineageos.lenovoparts.ui.Fact
 import org.lineageos.lenovoparts.ui.Facts
+import org.lineageos.lenovoparts.ui.FitWidth
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.Hint
 import org.lineageos.lenovoparts.ui.LockedSlider
 import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.Samples
+import org.lineageos.lenovoparts.ui.Segmented
 import org.lineageos.lenovoparts.ui.SwitchItem
 import org.lineageos.lenovoparts.ui.TitleText
 import org.lineageos.lenovoparts.ui.Units
@@ -132,6 +147,16 @@ private fun PowerPage() {
             }
         }
         Hint(stringResource(R.string.charging_hint))
+        val apps = state?.apps.orEmpty()
+        if (apps.isNotEmpty()) {
+            Group(stringResource(R.string.power_apps_title)) {
+                for (app in apps) key(app.packageName) { AppCell(app) }
+            }
+            Hint(stringResource(R.string.power_apps_hint, AppPower.DAYS))
+            TextButton(onClick = { AppPower.clear() }) {
+                Text(stringResource(R.string.power_apps_clear))
+            }
+        }
     }
 
     if (askHigh) {
@@ -162,30 +187,47 @@ private fun BatteryCell(state: PowerState?) {
     val charge = colorResource(R.color.graph_charge)
     val discharge = colorResource(R.color.graph_discharge)
     Cell(vertical = 16.dp) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (stats != null) {
-                ChargeBadge(stats, Modifier.padding(end = 16.dp).align(Alignment.CenterVertically))
-            }
-            Text(if (stats != null) "${stats.capacity}%" else NO_VALUE,
-                style = partsText(52, 500), color = MaterialTheme.colorScheme.onSurface)
-            if (stats != null) {
-                // A large font leaves no room for two columns beside the charge.
-                val stacked = LocalDensity.current.fontScale >= 1.4f
-                Column(Modifier.weight(1f).padding(start = 16.dp, bottom = 7.dp)) {
-                    TitleText(stringResource(statusText(stats)))
-                    modeText(stats)?.let { DetailText(stringResource(it)) }
-                    DetailText(listOfNotNull(Units.celsius(context, stats.batteryTemp / 10f),
-                        healthText(stats)?.let { stringResource(it) }).joinToString(" · "))
-                    if (stacked) BatteryPower(stats)
+        FitWidth(480.dp) { roomy ->
+            Row(verticalAlignment = if (roomy) Alignment.Bottom else Alignment.CenterVertically) {
+                if (stats != null) {
+                    ChargeBadge(stats,
+                        Modifier.padding(end = 16.dp).align(Alignment.CenterVertically))
                 }
-                if (!stacked) {
-                    Column(Modifier.padding(start = 12.dp, bottom = 7.dp),
-                        horizontalAlignment = Alignment.End) { BatteryPower(stats) }
+                val charged: @Composable () -> Unit = {
+                    Text(if (stats != null) "${stats.capacity}%" else NO_VALUE,
+                        style = partsText(if (roomy) 52 else 40, 500),
+                        color = MaterialTheme.colorScheme.onSurface)
+                }
+                if (stats == null || roomy) charged()
+                if (stats != null) {
+                    Column(Modifier.weight(1f)
+                        .padding(start = if (roomy) 16.dp else 0.dp,
+                            bottom = if (roomy) 7.dp else 0.dp)) {
+                        // The status goes under the charge where there is no room beside it.
+                        if (!roomy) charged()
+                        TitleText(stringResource(statusText(stats)))
+                        modeText(stats)?.let { DetailText(stringResource(it)) }
+                        DetailText(listOfNotNull(Units.celsius(context, stats.batteryTemp / 10f),
+                            healthText(stats)?.let { stringResource(it) }).joinToString(" · "))
+                        state?.minutesLeft?.let {
+                            DetailText(stringResource(R.string.power_time_left,
+                                BatteryLife.text(context, it)))
+                        }
+                        if (!roomy) BatteryPower(stats)
+                    }
+                    if (roomy) {
+                        Column(Modifier.padding(start = 12.dp, bottom = 7.dp),
+                            horizontalAlignment = Alignment.End) { BatteryPower(stats) }
+                    }
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
-        val history = state?.history ?: Samples.EMPTY
+        var window by rememberSaveable { mutableIntStateOf(0) }
+        val long = window > 0
+        val since = (state?.now ?: 0L) - WINDOWS_MIN[window] * 60_000L
+        val history = (if (long) state?.longHistory?.since(since) else state?.history)
+            ?: Samples.EMPTY
         val max = ceil(maxOf(5f, history.values.maxOrNull() ?: 0f) / 5f) * 5f
         val min = floor(minOf(-5f, history.values.minOrNull() ?: 0f) / 5f) * 5f
         fun mark(watts: Float) = context.getString(R.string.unit_w,
@@ -197,9 +239,20 @@ private fun BatteryCell(state: PowerState?) {
             gridLines = listOf(max to mark(max), 0f to "0", min to mark(min)),
             // As much as a portrait screen has to spare.
             height = if (LocalConfiguration.current.screenHeightDp >= 900) 250.dp else 150.dp,
+            window = WINDOWS_MIN[window] * 60_000L,
+            period = if (long) Monitor.LONG_PERIOD_MS else Monitor.PERIOD_MS,
         )
+        Spacer(Modifier.height(12.dp))
+        Segmented(
+            labels = WINDOWS_MIN.map { BatteryLife.text(context, it) },
+            selected = window,
+            height = 40.dp,
+        ) { window = it }
     }
 }
+
+/** What the chart can show, in minutes: the first is every sample, the rest means. */
+private val WINDOWS_MIN = listOf(10, 60, 360)
 
 private const val WAVE_STEPS = 32
 
@@ -357,6 +410,48 @@ private fun BatteryPower(stats: PowerStats) {
     DetailText(stringResource(R.string.power_card_power_detail,
         Units.signedAmps(context, stats.batteryUa), Units.volts(context, stats.batteryUv)))
 }
+
+private class AppFace(val label: String, val icon: ImageBitmap)
+
+/** An app, how long it was in front and what the tablet drew meanwhile. */
+@Composable
+private fun AppCell(app: AppUse) {
+    val context = LocalContext.current
+    val face by produceState<AppFace?>(null, app.packageName) {
+        value = withContext(Dispatchers.IO) {
+            try {
+                val pm = context.packageManager
+                val info = pm.getApplicationInfo(app.packageName, 0)
+                AppFace(info.loadLabel(pm).toString(),
+                    info.loadIcon(pm).toBitmap(ICON_PX, ICON_PX).asImageBitmap())
+            } catch (e: PackageManager.NameNotFoundException) {
+                null // removed since
+            }
+        }
+    }
+    Cell(vertical = 10.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp)) {
+                face?.let { Image(it.icon, contentDescription = null, Modifier.fillMaxSize()) }
+            }
+            Column(Modifier.weight(1f)) {
+                TitleText(face?.label ?: app.packageName)
+                DetailText(stringResource(R.string.power_app_time,
+                    BatteryLife.text(context, app.minutes)))
+                app.minutesLeft?.let {
+                    DetailText(stringResource(R.string.power_app_left,
+                        BatteryLife.text(context, it)))
+                }
+            }
+            Text(Units.watts(context, app.tenthWatts / 10.0), style = partsText(17, 600),
+                color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+/** Side of an app icon in pixels, enough for 40 dp. */
+private const val ICON_PX = 120
 
 private fun statusText(s: PowerStats) = when (s.status) {
     null -> R.string.power_status_unknown

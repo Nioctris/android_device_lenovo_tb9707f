@@ -86,6 +86,11 @@ public final class PowerStats {
         return watts(ua, uv);
     }
 
+    /** Whether a charger is connected. */
+    static boolean isPlugged() {
+        return USB_PRESENT.readLong() == 1;
+    }
+
     /** One rule for both readings: a failed node gives NaN, not a spike. */
     private static double watts(long ua, long uv) {
         return valid(ua) && valid(uv) ? ua * (double) uv / 1e12 : Double.NaN;

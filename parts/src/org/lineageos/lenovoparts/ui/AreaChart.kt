@@ -75,6 +75,8 @@ fun AreaChart(
     format: (Float) -> String,
     modifier: Modifier = Modifier,
     window: Long = Monitor.WINDOW_MS,
+    /** Time between two samples. */
+    period: Long = Monitor.PERIOD_MS,
     height: Dp = 160.dp,
     base: Float = min,
     negativeColor: Color? = null,
@@ -93,6 +95,7 @@ fun AreaChart(
     val measurer = rememberTextMeasurer()
     val nowLabel = stringResource(R.string.chart_now)
     val minutes = stringResource(R.string.chart_minutes)
+    val hours = stringResource(R.string.chart_hours)
     val seconds = stringResource(R.string.chart_seconds)
     val ago = stringResource(R.string.chart_ago)
     var touchX by remember { mutableStateOf<Float?>(null) }
@@ -150,17 +153,19 @@ fun AreaChart(
                 }
                 val axisY = size.height - axisHeight
                 val windowMin = (window / 60000).toInt()
-                val marks = listOf(0f to "−$windowMin $minutes",
-                    0.5f to "−${windowMin / 2} $minutes", 1f to nowLabel).map { (f, label) ->
+                fun mark(min: Int) =
+                    if (min >= 120) "−${min / 60} $hours" else "−$min $minutes"
+                val marks = listOf(0f to mark(windowMin),
+                    0.5f to mark(windowMin / 2), 1f to nowLabel).map { (f, label) ->
                     val text = measurer.measure(label, labelStyle)
                     text to (f * right - f * text.size.width).coerceIn(0f, right - text.size.width)
                 }
 
                 // Average into buckets about 2 px wide, aligned to whole multiples
                 // of the bucket length so they stay the same between frames.
-                val bucketMs = (ceil(2.dp.toPx() / pxPerMs / Monitor.PERIOD_MS).toLong()
-                    .coerceAtLeast(1)) * Monitor.PERIOD_MS
-                val gapMs = 3 * Monitor.PERIOD_MS + bucketMs
+                val bucketMs = (ceil(2.dp.toPx() / pxPerMs / period).toLong()
+                    .coerceAtLeast(1)) * period
+                val gapMs = 3 * period + bucketMs
                 val from = now - window - bucketMs
                 val ts = ArrayList<Long>()
                 val vs = ArrayList<Float>()
@@ -322,7 +327,8 @@ fun AreaChart(
                     val whenText = when {
                         nearest == n -> nowLabel
                         secondsAgo < 60 -> "$secondsAgo $seconds $ago"
-                        else -> "${secondsAgo / 60} $minutes $ago"
+                        secondsAgo < 3600 -> "${secondsAgo / 60} $minutes $ago"
+                        else -> "${secondsAgo / 3600} $hours ${secondsAgo / 60 % 60} $minutes $ago"
                     }
                     val lowText = format(lows[nearest])
                     val highText = format(highs[nearest])

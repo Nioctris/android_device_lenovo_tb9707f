@@ -83,6 +83,7 @@
     <string name="power_status_not_charging">Lädt nicht</string>
     <string name="power_status_discharging">Wird entladen</string>
     <string name="power_status_unknown">Unbekannt</string>
+    <string name="power_time_left">Noch etwa %1$s</string>
     <string name="power_mode_bypass">Bypass-Laden</string>
     <string name="power_mode_limit">Ladelimit erreicht</string>
     <string name="power_charger_none">Keines</string>
@@ -243,4 +244,11 @@
         <item>Türkis</item>
         <item>Weiß</item>
     </string-array>
+    <string name="chart_hours">h</string>
+    <string name="overlay_row_time">Verbleibende Zeit</string>
+    <string name="power_apps_title">Verbrauch nach App</string>
+    <string name="power_app_time">%1$s auf dem Bildschirm</string>
+    <string name="power_app_left">Die aktuelle Ladung reicht für etwa %1$s</string>
+    <string name="power_apps_hint">Verbrauch des gesamten Tablets, während die App auf dem Bildschirm ist, einschließlich Display, WLAN und Ton. Gezählt ohne Ladegerät über die letzten %1$d Tage und nur auf dem Tablet gespeichert.</string>
+    <string name="power_apps_clear">Liste leeren</string>
 </resources>

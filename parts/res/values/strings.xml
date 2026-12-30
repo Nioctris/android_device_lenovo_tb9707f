@@ -82,6 +82,7 @@
     <string name="power_status_not_charging">Not charging</string>
     <string name="power_status_discharging">Discharging</string>
     <string name="power_status_unknown">Unknown</string>
+    <string name="power_time_left">About %1$s left</string>
     <string name="power_mode_bypass">Bypass charging</string>
     <string name="power_mode_limit">Charging limit reached</string>
     <string name="power_charger_none">None</string>
@@ -259,4 +260,11 @@
         <item>Teal</item>
         <item>White</item>
     </string-array>
+    <string name="chart_hours">h</string>
+    <string name="overlay_row_time">Time left</string>
+    <string name="power_apps_title">Power use by app</string>
+    <string name="power_app_time">%1$s on screen</string>
+    <string name="power_app_left">This charge lasts about %1$s</string>
+    <string name="power_apps_hint">What the whole tablet draws while the app is on screen, with the display, Wi-Fi and sound. Counted without a charger over the last %1$d days and kept only on the tablet.</string>
+    <string name="power_apps_clear">Clear the list</string>
 </resources>

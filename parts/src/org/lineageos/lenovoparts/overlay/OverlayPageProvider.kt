@@ -68,6 +68,7 @@ import kotlin.math.roundToInt
 import org.lineageos.lenovoparts.R
 import org.lineageos.lenovoparts.ui.Cell
 import org.lineageos.lenovoparts.ui.DetailText
+import org.lineageos.lenovoparts.ui.FitWidth
 import org.lineageos.lenovoparts.ui.Group
 import org.lineageos.lenovoparts.ui.PartsScaffold
 import org.lineageos.lenovoparts.ui.Segmented
@@ -90,6 +91,7 @@ private val ROW_TITLES = mapOf(
     StatsOverlay.ROW_RAM to R.string.overlay_row_ram,
     StatsOverlay.ROW_INPUT to R.string.overlay_row_input,
     StatsOverlay.ROW_BATTERY to R.string.overlay_row_battery,
+    StatsOverlay.ROW_TIME to R.string.overlay_row_time,
 )
 
 /** As on the screen: two on top, two at the bottom. */
@@ -379,13 +381,12 @@ private fun ColorButton(title: String, row: Int, color: Int, open: Boolean, onCl
 @Composable
 private fun Palette(row: Int, selected: Int, onSelect: (Int) -> Unit) {
     val names = stringArrayResource(R.array.overlay_color_names)
-    // A large font needs the whole width for the first button.
-    val stacked = LocalDensity.current.fontScale >= 1.4f
     Cell(vertical = 8.dp) {
-        Column(Modifier.selectableGroup()) {
-            if (stacked) AutoButton(row, selected == 0, Modifier.fillMaxWidth()) { onSelect(0) }
+        // Without the room the first button gets a line of its own.
+        FitWidth(400.dp) { roomy -> Column(Modifier.selectableGroup()) {
+            if (!roomy) AutoButton(row, selected == 0, Modifier.fillMaxWidth()) { onSelect(0) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!stacked) {
+                if (roomy) {
                     AutoButton(row, selected == 0, Modifier.weight(2.6f)) { onSelect(0) }
                 }
                 PALETTE.forEachIndexed { i, color ->
@@ -394,7 +395,7 @@ private fun Palette(row: Int, selected: Int, onSelect: (Int) -> Unit) {
                     }
                 }
             }
-        }
+        } }
     }
 }
 

@@ -82,6 +82,7 @@
     <string name="power_status_not_charging">Не заряжается</string>
     <string name="power_status_discharging">Разряжается</string>
     <string name="power_status_unknown">Неизвестно</string>
+    <string name="power_time_left">Осталось около %1$s</string>
     <string name="power_mode_bypass">обходная зарядка</string>
     <string name="power_mode_limit">лимит зарядки</string>
     <string name="power_charger_none">Нет</string>
@@ -256,4 +257,11 @@
         <item>Бирюзовый</item>
         <item>Белый</item>
     </string-array>
+    <string name="chart_hours">ч</string>
+    <string name="overlay_row_time">Оставшееся время</string>
+    <string name="power_apps_title">Расход по приложениям</string>
+    <string name="power_app_time">%1$s на экране</string>
+    <string name="power_app_left">Текущего заряда хватит примерно на %1$s</string>
+    <string name="power_apps_hint">Расход всего планшета, пока приложение на экране, вместе с дисплеем, Wi-Fi и звуком. Учитывается без зарядки за последние %1$d дней и хранится только на планшете.</string>
+    <string name="power_apps_clear">Очистить список</string>
 </resources>

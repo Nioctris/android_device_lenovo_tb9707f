@@ -85,6 +85,7 @@
     <string name="power_status_not_charging">Не заряджається</string>
     <string name="power_status_discharging">Розряджається</string>
     <string name="power_status_unknown">Невідомо</string>
+    <string name="power_time_left">Залишилося близько %1$s</string>
     <string name="power_mode_bypass">Байпас заряджання</string>
     <string name="power_mode_limit">Досягнуто ліміту заряджання</string>
     <string name="power_charger_none">Немає</string>
@@ -255,4 +256,11 @@
         <item>Бірюзовий</item>
         <item>Білий</item>
     </string-array>
+    <string name="chart_hours">год</string>
+    <string name="overlay_row_time">Час, що залишився</string>
+    <string name="power_apps_title">Споживання за застосунками</string>
+    <string name="power_app_time">%1$s на екрані</string>
+    <string name="power_app_left">Поточного заряду вистачить приблизно на %1$s</string>
+    <string name="power_apps_hint">Споживання всього планшета, поки застосунок на екрані, разом із дисплеєм, Wi-Fi та звуком. Враховується без зарядки за останні %1$d днів і зберігається лише на планшеті.</string>
+    <string name="power_apps_clear">Очистити список</string>
 </resources>

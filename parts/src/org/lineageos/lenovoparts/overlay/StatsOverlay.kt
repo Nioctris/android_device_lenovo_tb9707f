@@ -41,8 +41,10 @@ import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.roundToInt
 import org.lineageos.lenovoparts.R
+import org.lineageos.lenovoparts.charging.BatteryLife
 import org.lineageos.lenovoparts.charging.PowerStats
 import org.lineageos.lenovoparts.perf.PerfStats
+import org.lineageos.lenovoparts.ui.NO_VALUE
 import org.lineageos.lenovoparts.ui.Units
 
 /**
@@ -87,7 +89,9 @@ object StatsOverlay {
     const val ROW_INPUT = 16
     /** Battery power, signed: + charging, - discharging. */
     const val ROW_BATTERY = 32
-    val ROWS = intArrayOf(ROW_FPS, ROW_CPU, ROW_GPU, ROW_RAM, ROW_INPUT, ROW_BATTERY)
+    /** How long the battery lasts at the present draw, in minutes; a number without a graph. */
+    const val ROW_TIME = 64
+    val ROWS = intArrayOf(ROW_FPS, ROW_CPU, ROW_GPU, ROW_RAM, ROW_INPUT, ROW_BATTERY, ROW_TIME)
 
     private val GREEN = Color.rgb(102, 220, 120)
     private val RED = Color.rgb(240, 80, 70)
@@ -105,6 +109,9 @@ object StatsOverlay {
     private const val WINDOW_S = 15
     /** The thermal zones are many files: read them less often than the load. */
     private const val DETAILS_MS = 1000L
+    /** The time left is a mean over minutes: no need to work it out more often. */
+    private const val TIME_LEFT_MS = 5000L
+    private const val UNKNOWN = -1f
     /** SurfaceFlinger reports every 100 ms: longer without one, and nothing is drawn. */
     private const val IDLE_MS = 300L
     /**
@@ -137,6 +144,8 @@ object StatsOverlay {
     /** Worker thread: the last clocks and temperatures, and when they were read. */
     private var mDetails = arrayOfNulls<String>(ROWS.size)
     private var mDetailsTime = 0L
+    private var mTimeLeft = UNKNOWN
+    private var mTimeLeftTime = 0L
 
     private var mTaskId = -1
     @Volatile private var mLastFps = 0f
@@ -420,7 +429,13 @@ object StatsOverlay {
             else Float.NaN
         val battery = if (mRows and ROW_BATTERY != 0) PowerStats.readBatteryWatts().toFloat()
             else Float.NaN
-        val values = floatArrayOf(fps, cpu, gpu, ram, input, battery)
+        if (mRows and ROW_TIME != 0 &&
+                (mTimeLeftTime == 0L || now - mTimeLeftTime >= TIME_LEFT_MS)) {
+            mTimeLeftTime = now
+            mTimeLeft = BatteryLife.minutesLeft(context, PowerStats.read(), now)?.toFloat()
+                ?: UNKNOWN
+        }
+        val values = floatArrayOf(fps, cpu, gpu, ram, input, battery, mTimeLeft)
         val low = mLowFps.getAndSet(Float.NaN)
         val details = mDetails
         view.post { view.add(refresh, values, low, details) }
@@ -492,7 +507,8 @@ object StatsOverlay {
         private val mRect = RectF()
 
         private val pad get() = 8 * d
-        private val rowHeight get() = if (mCompact) 22 * d else 52 * d
+        private fun rowHeight(i: Int) =
+            if (mCompact || ROWS[i] == ROW_TIME) 22 * d else 52 * d
         private val panelW get() = if (mCompact) 0f else 170 * d
 
         private var mColors = IntArray(ROWS.size)
@@ -558,8 +574,8 @@ object StatsOverlay {
         }
 
         fun panelHeight(): Int {
-            val rows = if (mCompact) 1 else shown().size
-            return (pad * 2 + rows * rowHeight).roundToInt()
+            val rows = if (mCompact) shown().take(1) else shown()
+            return (pad * 2 + rows.sumOf { rowHeight(it).toDouble() }).roundToInt()
         }
 
         fun add(refresh: Float, values: FloatArray, low: Float, details: Array<String?>) {
@@ -574,7 +590,7 @@ object StatsOverlay {
                 val v = if (values[i].isNaN()) mCurrent[i] else values[i]
                 mCurrent[i] = v
                 // The frame rate starts and stops at once: a still picture is no slowdown.
-                val first = mEma[i].isNaN() ||
+                val first = mEma[i].isNaN() || ROWS[i] == ROW_TIME ||
                     ROWS[i] == ROW_FPS && (v == 0f || mEma[i] == 0f)
                 mGraph[i] = if (first) v else mGraph[i] + aGraph * (v - mGraph[i])
                 mEma[i] = if (first) v else mEma[i] + aShown * (v - mEma[i])
@@ -641,6 +657,8 @@ object StatsOverlay {
                 ROWS[i] == ROW_FPS -> if (value == 0f) return IDLE else value / mFpsTarget
                 ROWS[i] == ROW_INPUT -> return GREEN
                 ROWS[i] == ROW_BATTERY -> return if (value >= 0f) GREEN else RED
+                // An hour is short, three are plenty.
+                ROWS[i] == ROW_TIME -> if (value < 0f) return IDLE else value / 180f
                 else -> 1f - value / 100f
             }
             return when {
@@ -657,15 +675,22 @@ object StatsOverlay {
             ROW_GPU -> "GPU"
             ROW_RAM -> "RAM"
             ROW_INPUT -> "IN"
-            else -> "BAT"
+            ROW_BATTERY -> "BAT"
+            else -> "LEFT"
         }
 
         /** The number as shown: frame rate and percentages whole, watts with a decimal. */
         private fun valueText(i: Int, value: Float) = when {
             ROWS[i] == ROW_FPS -> "${value.roundToInt()}"
+            ROWS[i] == ROW_TIME -> timeText(value)
             isWatts(i) -> String.format(java.util.Locale.ROOT, "%.1f W", abs(value))
             else -> "${value.roundToInt()}%"
         }
+
+        private fun timeText(minutes: Float) =
+            if (minutes < 0f) NO_VALUE
+            else String.format(java.util.Locale.ROOT, "%d:%02d", minutes.toInt() / 60,
+                minutes.toInt() % 60)
 
         /** The battery sign, always green for + and red for -, whatever the row color. */
         private fun drawSign(canvas: Canvas, i: Int, value: Float, x: Float, y: Float): Float {
@@ -686,15 +711,21 @@ object StatsOverlay {
         private fun prefix(i: Int) = if (ROWS[i] == ROW_FPS) "" else "${name(i)} "
         private fun suffix(i: Int) = when {
             ROWS[i] == ROW_FPS -> " FPS"
+            ROWS[i] == ROW_TIME -> ""
             isWatts(i) -> " W"
             else -> "%"
         }
         private fun number(i: Int, value: Float) = when {
+            ROWS[i] == ROW_TIME -> timeText(value)
             isWatts(i) -> String.format(java.util.Locale.ROOT, "%.1f", abs(value))
             else -> "${value.roundToInt()}"
         }
         /** The widest number a row can show, so the field never changes size. */
-        private fun widest(i: Int) = if (isWatts(i)) "88.8" else "888"
+        private fun widest(i: Int) = when {
+            ROWS[i] == ROW_TIME -> "88:88"
+            isWatts(i) -> "88.8"
+            else -> "888"
+        }
         private fun signWidth() = maxOf(mValue.measureText("+"), mValue.measureText("\u2212"))
 
         /**
@@ -756,8 +787,11 @@ object StatsOverlay {
                     canvas.drawText(it, right - mLabel.measureText(it), baseline, mLabel)
                 }
 
+                val rowTop = top
+                top += rowHeight(i)
+                if (ROWS[i] == ROW_TIME) continue
                 val gTop = baseline + mValue.descent() + 2 * d
-                val gBottom = top + rowHeight - 4 * d
+                val gBottom = rowTop + rowHeight(i) - 4 * d
                 val max = max(i) * 1.05f
                 // Battery: 0 in the middle, charging above it.
                 val lo = if (signed(i)) -max else 0f
@@ -783,7 +817,6 @@ object StatsOverlay {
                     mLine.color = color(i, value)
                     canvas.drawPath(mPath, mLine)
                 }
-                top += rowHeight
             }
         }
     }

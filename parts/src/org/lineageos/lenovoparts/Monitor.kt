@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.lineageos.lenovoparts.charging.AppPower
 import org.lineageos.lenovoparts.charging.PowerStats
 import org.lineageos.lenovoparts.perf.PerfStats
 import org.lineageos.lenovoparts.ui.Series
@@ -30,6 +31,9 @@ import org.lineageos.lenovoparts.ui.Series
 object Monitor {
     const val PERIOD_MS = 500L
     const val WINDOW_MS = 10 * 60 * 1000L
+    /** The long history of the battery power: a mean for every [LONG_PERIOD_MS]. */
+    const val LONG_PERIOD_MS = 10_000L
+    const val LONG_WINDOW_MS = 6 * 60 * 60 * 1000L
     /** A shorter time between two samples gives no useful CPU load. */
     private const val MIN_PERIOD_MS = 100L
     private const val CAPACITY = (WINDOW_MS / PERIOD_MS).toInt() + 16
@@ -44,6 +48,7 @@ object Monitor {
     )
 
     val power = Series(CAPACITY)
+    val powerLong = Series((LONG_WINDOW_MS / LONG_PERIOD_MS).toInt() + 16)
     val cpu = Series(CAPACITY)
     val gpu = Series(CAPACITY)
     val ram = Series(CAPACITY)
@@ -71,6 +76,7 @@ object Monitor {
     fun start(context: Context) {
         if (started) return
         started = true
+        AppPower.start(context)
         val sampler = PerfStats.Sampler(context.applicationContext)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             while (true) {
@@ -82,6 +88,25 @@ object Monitor {
                 }
             }
         }
+    }
+
+    private var longStart = 0L
+    private var longLast = 0L
+    private var longSum = 0.0
+    private var longCount = 0
+
+    private fun addLong(time: Long, watts: Double) {
+        // Also after a sleep, so that no mean reaches across it.
+        if (longCount > 0 && (time - longStart >= LONG_PERIOD_MS ||
+                time - longLast > 4 * PERIOD_MS)) {
+            powerLong.add((longStart + longLast) / 2, (longSum / longCount).toFloat())
+            longCount = 0
+            longSum = 0.0
+        }
+        if (longCount == 0) longStart = time
+        longLast = time
+        longSum += watts
+        longCount++
     }
 
     /** Takes one sample; returns whether it was a full reading. */
@@ -107,7 +132,11 @@ object Monitor {
         val ramLoad = if (s.memTotalKb > 0)
             100f * (s.memTotalKb - s.memAvailKb) / s.memTotalKb else -1f
 
-        if (!watts.isNaN()) power.add(time, watts.toFloat())
+        if (!watts.isNaN()) {
+            power.add(time, watts.toFloat())
+            addLong(time, watts)
+            AppPower.add(time, watts)
+        }
         // Unknown readings repeat the last value; the first CPU reading has
         // no previous one to compare with.
         (if (cpuLoad >= 0) cpuLoad else cpu.last())?.let { cpu.add(time, it) }

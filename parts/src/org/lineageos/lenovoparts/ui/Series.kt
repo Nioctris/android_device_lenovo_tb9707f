@@ -8,6 +8,13 @@ package org.lineageos.lenovoparts.ui
 /** Time-stamped samples, oldest first; times are elapsedRealtime in ms. */
 class Samples(val times: LongArray, val values: FloatArray) {
     val size get() = values.size
+    /** Without the samples before [time]. */
+    fun since(time: Long): Samples {
+        val from = times.indexOfFirst { it >= time }
+        return if (from < 0) EMPTY
+            else Samples(times.copyOfRange(from, size), values.copyOfRange(from, size))
+    }
+
     fun lastOrNull(): Float? = if (values.isEmpty()) null else values[values.size - 1]
 
     companion object {
