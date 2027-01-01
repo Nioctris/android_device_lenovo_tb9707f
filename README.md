@@ -210,9 +210,10 @@ Known issues:
 
 - USB-PD fast charging (PPS through the SMB1396 charge pumps) is being
   tuned: the pumps can trip their input current limit at full current.
-- Display output over USB-C: the monitor is detected and works, but DP AUX
-  only comes up on some plug-ins (the stock ROM is more reliable).
-- Pen pressure/axis scale for WGP pens is not calibrated yet.
+- Display output over USB-C: builds up to 20261228 work only on some
+  plug-ins. Fixed in the kernel source, the next build will include it.
+- WGP pens: the axis scale is corrected in the kernel source, but not yet
+  confirmed with a pen.
 - Headset button thresholds need calibration.
 
 ## Tools
